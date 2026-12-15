@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18241f">
+<title>三国 · 山河志</title>
+<link rel="icon" href="assets/drum.webp">
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf') format('truetype');font-display:swap}
+:root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
+*{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
+#cities{overflow:visible;pointer-events:none}
+.city{position:absolute;pointer-events:auto;width:7.1rem;height:7.7rem;transform:translate(-50%,-61%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;isolation:isolate;cursor:pointer;overflow:visible;line-height:1;touch-action:none}
+.city.capital{width:8.5rem}.site{position:absolute;bottom:37%;width:87%;height:56%;background:url(assets/towns.webp) no-repeat;background-size:300% 200%;filter:drop-shadow(0 3px 2px #28150591);transition:transform .18s;z-index:1}.capital .site{width:97%;height:73%;bottom:34%}.city:before{content:"";position:absolute;bottom:29%;width:110%;height:39%;background:radial-gradient(ellipse,#311e08c9,#3d381c70 40%,transparent 71%);z-index:-1}.city:hover .site{transform:translateY(-.19rem)}.city:hover,.city.chosen{z-index:3}
+.city .flag{position:absolute;width:2.45rem;height:4.4rem;right:.07rem;bottom:49%;z-index:2;filter:drop-shadow(.09rem .15rem .1rem #2f1e0fa1);transform-origin:bottom left;animation:breeze 5s infinite alternate ease-in-out}.capital .flag{bottom:58%;right:-.28rem;scale:1.09}@keyframes breeze{0%{transform:skewY(1deg) rotate(-2deg)}100%{transform:skewY(-3deg) rotate(1deg)}}
+.plaque{position:absolute;top:58%;z-index:3;display:flex;align-items:center;justify-content:center;background:linear-gradient(#f9dda0,#916731 48%,#e0b66b);height:1.93rem;width:5.5rem;clip-path:polygon(0 50%,6% 25%,6% 10%,14% 10%,17% 0,83% 0,86% 10%,94% 10%,94% 25%,100% 50%,94% 75%,94% 90%,86% 90%,83% 100%,17% 100%,14% 90%,6% 90%,6% 75%);font:1.45rem/1 var(--brush);letter-spacing:.14rem;text-indent:.14rem;color:#fff6d9;text-shadow:0 2px 2px #000}
+.plaque:before{content:"";position:absolute;inset:1.5px;clip-path:inherit;background:linear-gradient(180deg,color-mix(in srgb,var(--dark) 68%, #252321),#101614 95%);z-index:-1}.plaque:after{content:"";position:absolute;inset:48% 9% auto;height:.22rem;background:radial-gradient(circle closest-side,#ecc580 80%,transparent) left/.25rem .25rem no-repeat,radial-gradient(circle closest-side,#ecc580 80%,transparent) right/.25rem .25rem no-repeat}
+.army{position:absolute;top:81%;font:600 .94rem/1.15 Georgia,var(--serif);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,#191b15e6 14%,#171914da 86%,transparent);padding:.16rem .85rem .24rem;color:#fff4d2;text-shadow:0 1px 2px #000;gap:.25rem;letter-spacing:.015em;min-width:5rem}.army svg{width:.96rem;height:.94rem;color:#efd095}
+.halo{display:none;position:absolute;bottom:28%;width:124%;height:46%;border:.135rem solid #ffe16a;box-shadow:inset 0 0 .6rem .18rem #ffba11,0 0 .5rem .08rem #f80;background:#f1ad2740;border-radius:50%;animation:shine 1.7s infinite alternate}.halo:before,.halo:after{content:"";position:absolute;inset:-.4rem;border:1px solid #fff6a7;border-radius:50%}.halo:after{inset:.25rem;border-style:dashed}.chosen .halo{display:block}.chosen .plaque{color:#ffdf84;background:#fff2a5}.chosen .plaque:before{background:linear-gradient(#775423,#301b09)}.chosen .site{filter:drop-shadow(0 0 .38rem #ffdc64) drop-shadow(0 3px 1px #281505cc)}@keyframes shine{to{box-shadow:inset 0 0 .95rem .22rem #ffbf0b,0 0 .9rem .15rem #ffbb36;filter:brightness(1.24)}}
+.ico,.face,.spirit{background-repeat:no-repeat;display:inline-block;flex-shrink:0;vertical-align:middle}.ico{width:2rem;height:2rem;background-image:url(assets/items.webp);background-size:400% 300%;filter:drop-shadow(0 2px 2px #0007)}.face{background-image:url(assets/faces.webp);background-size:400% 400%;width:3.6rem;aspect-ratio:1;border:1px solid #d3ae6e;box-shadow:0 0 0 2px #160e08}.spirit{background-image:url(assets/spirits.webp);background-size:200% 200%;aspect-ratio:1;width:3rem}.ico,.site{pointer-events:none}
+#header{height:4.45rem;inset:0 0 auto;position:absolute;display:flex;align-items:center;justify-content:space-between;gap:1.1rem;padding:0 1.45rem 0 1.65rem;background:linear-gradient(90deg,#131a19f7,#172221ee 52%,#111a1bfa),url(assets/banner.webp) center/cover;box-shadow:0 .22rem .8rem #24190778;isolation:isolate;border-bottom:1px solid #644b2d}
+#header:before,#header:after,.goldrule{content:"";height:2px;background:var(--metal);position:absolute;inset:auto 0 0;z-index:-1}#header:after{bottom:.22rem;height:1px;opacity:.6}
+.lord{display:flex;align-items:center;gap:.85rem;text-align:left;padding-left:5.5rem;height:100%}.lord .face{position:absolute;left:0;top:.37rem;width:4.72rem;border-radius:50%;border:.15rem solid #d4a75c;box-shadow:0 0 0 .14rem #271d14,0 0 0 .21rem #b48943,0 5px 9px #241803bf;z-index:1}.lord .seal{position:absolute;bottom:-.65rem;left:3.16rem;z-index:2}.seal{display:inline-grid;place-items:center;font:1.35rem/1 var(--brush);width:1.73rem;height:1.86rem;background:linear-gradient(130deg,var(--color),var(--dark));border:1px solid #d7b370;box-shadow:0 0 0 2px #16201e, inset 0 0 0 2px #0004;color:#fff3c2;border-radius:2px}.lord .name{font:1.86rem/1.08 var(--brush);color:#ffedbf;letter-spacing:.1em}.lord small{color:#d8c5a0;display:block;font-size:.83rem;margin-top:.15rem;letter-spacing:.05em}.triangle{display:inline-block;border:.28rem solid transparent;border-top-color:#dfbc78;vertical-align:middle;transform:translateY(30%);margin-left:.27rem}.divider{width:1px;height:2.38rem;display:block;background:linear-gradient(transparent,#ae915b 30%,#ae915b 70%,transparent);position:relative}.divider:before{content:"";position:absolute;left:0;top:50%;width:.32rem;height:.32rem;background:#a98752;transform:translate(-47%,-50%) rotate(45deg)}
+.calendar,.stat,.tools,.resources{display:flex;align-items:center;white-space:nowrap}.calendar{gap:.7rem}.calendar .ico{width:2.4rem;height:2.4rem}.calendar b{display:block;font-size:1.08rem;letter-spacing:.07em}.calendar small{display:block;text-align:left;color:#ecce95;font-size:.89rem;letter-spacing:.1em;margin-top:.12rem}.resources{gap:2.6rem;flex-grow:0.28;justify-content:space-between}.stat{gap:.7rem}.stat>span{display:flex;flex-direction:column;align-items:flex-start}.stat .ico{width:2.5rem;height:2.45rem}.stat small{font-size:.86rem;color:#dec398;letter-spacing:.14em}.stat b{font:bold 1.32rem/1.15 Georgia,var(--serif);letter-spacing:.02em;color:#fff3d4;font-variant-numeric:tabular-nums}.stat b em{color:#cfbc93;font-size:.96rem}
+.tools{gap:.96rem}.tool{width:2.38rem;aspect-ratio:1;display:inline-grid;place-items:center;border:1px solid #b49256;border-radius:50%;box-shadow:inset 0 0 0 2px #17221f, inset 0 0 0 3px #b399634f,0 1px 3px #0004;background:radial-gradient(#2d3833,#171d19);color:#f1d29b}.tool svg{width:1.28rem;height:1.28rem}
+#dock{position:absolute;top:8rem;left:1.48rem;display:grid;gap:1.15rem;justify-items:center}.shortcut{display:grid;justify-items:center;width:4.1rem;height:4.72rem;align-items:start;filter:drop-shadow(0 3px 3px #1811098c)}.disc{position:relative;display:grid;place-items:center;width:3.92rem;height:3.92rem;background:linear-gradient(155deg,#fff2b8,#9e6426 35%,#fce09b 54%,#744919 85%,#e2bd7c);border-radius:50%;box-shadow:0 0 0 2px #493016}.disc:before{content:"";position:absolute;inset:.13rem;background:radial-gradient(ellipse at 35% 32%,#4f5142,#202822 58%,#080f0e);border-radius:inherit;border:.13rem solid #16170e;box-shadow:inset 0 0 0 1px #ab8248}.disc .ico{width:2.96rem;height:2.96rem;position:relative;top:-.23rem}.disc .spirit{position:relative;width:3.45rem;border-radius:50%;box-shadow:inset 0 0 8px #1d231d}.shortcut>span:last-child{position:absolute;bottom:.04rem;background:linear-gradient(#343128,#121714);border:1px solid #bea064;box-shadow:0 0 0 1px #312012;line-height:1.44rem;width:3.7rem;letter-spacing:.14em;text-indent:.14em;font-size:.99rem;color:#ffefc9;border-radius:2px}
+#detail{position:absolute;left:1.52rem;bottom:1.45rem;width:24.4rem;filter:drop-shadow(0 .25rem .65rem #120b0380)}.frame{position:relative;background:var(--panel);border:1px solid #e3bd72;box-shadow:0 0 0 .17rem #241c11,0 0 0 .25rem #b28b4f,inset 0 0 0 .18rem #111616,inset 0 0 0 .24rem #856a43}.corner{position:absolute;z-index:3;width:1.37rem;height:1.37rem;pointer-events:none;color:#e6be77}.corner:nth-last-child(4){left:-.16rem;top:-.16rem}.corner:nth-last-child(3){right:-.16rem;top:-.16rem;transform:rotate(90deg)}.corner:nth-last-child(2){right:-.16rem;bottom:-.16rem;transform:rotate(180deg)}.corner:nth-last-child(1){left:-.16rem;bottom:-.16rem;transform:rotate(270deg)}
+.townview{height:5rem;margin:.25rem .25rem 0;background:linear-gradient(90deg,#09130ff0,#10191574 45%,transparent 74%),linear-gradient(transparent 58%,#101a18ae),url(assets/banner.webp) right 53%/cover;display:flex;align-items:center;gap:.64rem;padding:0 1rem;border-bottom:1px solid #a3824c}.townview h1{font:2.38rem/1 var(--brush);text-shadow:0 2px 4px #000;letter-spacing:.06em}.townview .seal{font-size:1.22rem;width:1.44rem;height:1.69rem}.townview .rank{border:1px solid #d0ac69;color:#f2cd85;padding:.09rem .37rem;font-size:.8rem;background:#1618129e;letter-spacing:.09em}.collapse{position:absolute;right:.7rem;top:.68rem;width:1.55rem;height:1.55rem;background:#0a110fcf;border:1px solid #ab905c;display:grid;place-items:center}.collapse svg{width:1rem;height:1rem}.townstats{display:grid;grid-template-columns:1.08fr 1fr;row-gap:.53rem;margin:.8rem 1.32rem;font-size:.99rem}.pair{display:flex;align-items:center;gap:.9rem;white-space:nowrap}.pair span{color:#cab78e;letter-spacing:.14em}.pair b{color:#fff0cd;letter-spacing:.025em;font-size:1.07em}.pair b.num{font-family:Georgia,var(--serif)}.pair button{color:#f5d393;text-decoration:underline;text-decoration-color:#b58d52a3;text-underline-offset:.22rem}.townstats>:nth-child(even){border-left:1px solid #75613e;padding-left:1.35rem}.commands{display:flex;gap:.42rem;border-top:1px solid #5a5138;padding:.76rem .74rem .78rem;margin:0 .21rem}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.55rem;gap:.4rem;padding:.38rem 1.05rem;background:linear-gradient(#39423b,#212c29);border:1px solid #b29562;box-shadow:inset 0 0 0 2px #10151383,inset 0 0 10px #16110c45;color:#ffe4a7;font-size:1.06rem;letter-spacing:.07em;text-indent:.07em;border-radius:.13rem}.btn.red{background:linear-gradient(#a73923,#72241b);border-color:#e2ae60;color:#ffedbc}.btn.green{background:linear-gradient(#276448,#163c30)}.commands .btn{flex:1;padding:.27rem .1rem;font-weight:600}.btn .ico{width:1.3rem;height:1.3rem}.mini .townview{height:3.6rem}.mini .townstats,.mini .commands{display:none}.mini .collapse svg{transform:rotate(180deg)}.empty{padding:.85rem 1.1rem;color:#d3c6a6;line-height:1.8}
+#advance{position:absolute;right:1.7rem;bottom:1.4rem;width:8.55rem;height:8.55rem;background:url(assets/drum.webp) center/100% no-repeat;filter:drop-shadow(0 .32rem .42rem #281503b8);display:grid;place-items:center}#advance span{font:2rem/1.07 var(--brush);letter-spacing:.09em;padding:.4rem 0 0 .08em;color:#fff4c3;text-shadow:0 2px 3px #4d0c02,0 0 .33rem #851400}#advance:hover{filter:drop-shadow(0 0 .62rem #ffda72) brightness(1.14);scale:1.04}
+#maptools{position:absolute;right:2.1rem;bottom:11.5rem;display:flex;flex-direction:column;background:#15201ee8;box-shadow:0 0 0 2px #302319,0 2px 5px #37250a8c;border:1px solid #d8b678;border-radius:.17rem;padding:0 .24rem}#maptools button{display:grid;place-items:center;height:2.34rem;width:1.94rem;color:#f7deab}#maptools svg{width:1.22rem;height:1.22rem}#maptools button+button{border-top:1px solid #96845e99}
+
+
+#layer{display:grid;place-items:center;background:#060f10a3;z-index:30;backdrop-filter:blur(3px);padding:1.2rem;animation:dawn .19s ease-out}
+@keyframes dawn{from{opacity:0}to{opacity:1}}
+.window{width:min(38rem,100%);max-height:94dvh;display:flex;flex-direction:column;min-width:0;animation:rise .19s ease-out;padding:.26rem;box-shadow:0 0 0 .17rem #241c11,0 0 0 .25rem #b28b4f,0 1.1rem 3rem #0009,inset 0 0 0 .18rem #111616,inset 0 0 0 .24rem #856a43}
+.window.wide{width:min(45rem,100%)}@keyframes rise{from{transform:translateY(.6rem)}to{transform:none}}
+.window>header{position:relative;display:flex;align-items:center;min-height:4.55rem;background:linear-gradient(90deg,#0f1a18ed,#0b15118c 54%,#0f16123a),url(assets/banner.webp) center 48%/cover;border-bottom:1px solid #bc9858;padding:0 1.4rem;flex-shrink:0}
+.window h2{font:2rem/1 var(--brush);letter-spacing:.09em;color:#ffe7b1;text-shadow:0 2px 4px black}.x{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);display:grid;place-items:center;background:#161b18da;border:1px solid #b9945b;width:2rem;aspect-ratio:1}.x svg,.brief svg{width:1.35rem;height:1.35rem}
+.content{padding:1.1rem 1.55rem;overflow:auto;overscroll-behavior:contain;scrollbar-color:#957943 #18241f;scrollbar-width:thin}
+.window footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:.72rem;padding:.86rem 1.5rem;border-top:1px solid #79613d;background:#10171472}
+.window footer .btn{min-width:6.3rem}footer>.hint,footer>#cost{margin-right:auto}
+.hint,.content p,.window small,.row small{font-size:.94rem;line-height:1.65;color:#d4c5a6}
+.window h3{font-size:1.2rem;color:#fce6b8;line-height:1.5}
+.window h3 small{padding-left:.82rem;font-weight:500;color:#cebb95;font-size:.86rem}
+.window strong,.content b,.row strong,.hint strong,#cost,.money{color:#f0c779}
+.row,.choices,.rangehead,.brief,.leaders,.leader,.lords h3{display:flex;align-items:center;gap:.95rem}
+.row{padding:1rem 0}.row+.row{border-top:1px solid #c9a76c3d}.row>.ico{width:2.68rem;height:2.68rem}.row .btn{padding:.33rem .86rem}
+.row>.grow{flex:auto}.money{display:inline-flex;align-items:center;gap:.28rem;font-size:.94rem;font-family:Georgia,var(--serif)}
+.money .ico{width:1.35rem;height:1.35rem}.money .ico:not(:first-child){margin-left:.54rem}
+.row.hero .face{width:4.7rem}.chips{display:flex;flex-wrap:wrap;gap:.43rem;margin-top:.53rem}.chips .btn{min-height:1.94rem;font-size:.95rem;padding:.23rem .72rem}.free{border-top:1px solid #746346;padding-top:.72rem}
+.beasts,.lords,.report{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}.beast,.lords button,.leader{border:1px solid #856c45;background:#131e1b;padding:.52rem;display:flex;gap:.86rem;align-items:center;text-align:left;white-space:normal}.beast .spirit{width:5.35rem}.beast p{font-size:.83rem;line-height:1.45;margin:.2rem 0 .34rem}.beast strong{font-size:.85rem}.sel{border-color:#ffd481!important;box-shadow:inset 0 0 0 2px #96805154,inset 0 0 20px #d89e3742;background:linear-gradient(#544226,#312918);color:#ffe4a4}.lords{grid-template-columns:repeat(3,minmax(0,1fr))}.lords button{display:block;text-align:center;background:linear-gradient(0deg,var(--dark),#151b19)}.lords .face{width:100%}.lords h3{justify-content:center;margin-top:.86rem;gap:.5rem}.help h3{font-size:1.13rem;color:#f3ca82;margin:.35rem 0}.help p{margin-bottom:.9rem}.report{grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;margin:.5rem 0 1.2rem}.report .face,.report .ico,.ending .face{width:6.7rem;height:6.7rem;margin-bottom:.65rem}.report>b{font:1.8rem var(--brush);color:#c39b5b}.ending{text-align:center;padding:1rem 0}.report+.hint{text-align:center}
+.brief{justify-content:center;text-align:center;gap:1.7rem;border-bottom:1px solid #81613380;padding-bottom:1rem;color:#dfbc7e}.brief h3{font-size:1.35rem}.brief>div{min-width:6.2rem}.brief .seal{width:2.25rem;height:2.55rem;font-size:1.7rem}
+.choices{margin:1rem 0 .75rem;gap:.55rem;flex-wrap:wrap}.choices label,.rangehead label{letter-spacing:.06em;color:#f6daa3}.choices label{width:3.72rem}.choices .btn{font-size:.98rem;min-height:2.18rem;padding:.35rem .95rem}.leaders{display:flex;flex-wrap:wrap;flex:1;gap:.5rem}.leader{font-size:.96rem;padding:.23rem .54rem .23rem .23rem;gap:.4rem}.leader .face{width:2.57rem}.choices+.hint{padding-left:4.3rem;font-size:.91rem}.slab{border-top:1px solid #81613380;border-bottom:1px solid #81613380;padding:1rem 0 .85rem;margin-top:1rem}.rangehead{justify-content:space-between}.rangehead b{font:bold 1.24rem Georgia;color:#ffdf9a}input[type=range]{display:block;accent-color:#e1b66b;width:100%;height:1.2rem;cursor:pointer;margin:.6rem 0;touch-action:pan-y}.quick{display:flex;gap:.5rem}.quick button{border:1px solid #695e41;background:#191e1b;color:#e0c693;font-size:.86rem;padding:.24rem .72rem;flex:1}
+#toast{z-index:90;position:absolute;pointer-events:none;bottom:13%;left:50%;transform:translate(-50%,.7rem);opacity:0;transition:.23s ease;padding:.75rem 2.55rem;text-align:center;max-width:90%;width:max-content;font-size:1rem;background:linear-gradient(90deg,transparent,#101812ed 8%,#101812ed 92%,transparent);text-shadow:0 1px 2px #000;color:#ffe6b2}#toast.show{transform:translate(-50%,0);opacity:1}
+.flag text{stroke:none;fill:#fff3c7;text-shadow:none;font-weight:normal}.city .flag{filter:drop-shadow(1px 2px 2px #2611069e)}
+
+@media(max-aspect-ratio: 4/3),(max-width:980px){:root{font-size:clamp(12px,1.34vw,16px)}#header{padding:0 1.1rem;gap:.65rem}.resources{gap:1.5rem}.tools{gap:.5rem}.stat{gap:.44rem}.stat .ico,.calendar .ico{width:2rem;height:2rem}#dock{top:6.75rem;left:1rem;gap:.8rem}#world{font-size:14px}#detail{left:1rem;bottom:1rem}#advance{right:1.1rem;bottom:1rem}#maptools{right:1.2rem}}
+@media(max-width:850px){.resources{gap:1rem}.calendar .ico,.divider{display:none}.lord{gap:.4rem;padding-left:4.65rem}.lord .face{width:4rem}.lord .seal{left:2.66rem;bottom:-.26rem}.stat small{font-size:.86rem}.tools{gap:.4rem}}
+@media(max-width:720px){:root{font-size:13px}.calendar b{font-size:.93rem}.calendar small{font-size:.82rem}.calendar{gap:.2rem}.stat .ico{width:1.5rem;height:1.55rem}.stat b{font-size:1rem}.stat small{display:none}.resources{gap:.78rem}.lord .name{font-size:1.47rem}.lord small{font-size:.81rem}.tool{width:2.1rem}.lord{padding-left:3.9rem}.lord .face{width:3.36rem}.lord .seal{left:2.13rem;width:1.35rem;height:1.48rem;font-size:1rem}.tools .tool:nth-child(1){display:none}#header{gap:.55rem;padding:0 .78rem;height:4rem}#dock{top:5.78rem;left:.86rem;gap:.6rem}.shortcut{width:3.4rem;height:4.12rem}.disc{width:3.32rem;height:3.32rem}.disc .ico{width:2.58rem;height:2.58rem}.disc .spirit{width:2.95rem}.shortcut>span:last-child{width:3.32rem;font-size:.9rem}#detail{width:min(24rem,calc(100% - 8.75rem))}#advance{right:.48rem;bottom:.94rem;width:6.44rem;height:6.44rem}#advance span{font-size:1.54rem}#maptools{right:.82rem;bottom:9rem}.townview{height:3.66rem}.townstats{margin:.58rem .84rem;row-gap:.42rem}.commands{padding:.6rem .45rem}.commands .btn{font-size:.99rem}.pair{gap:.54rem}.townstats>:nth-child(even){padding-left:.78rem}.window{max-height:93dvh}.content{padding:1rem}.window footer{padding:.72rem 1rem}.row{gap:.6rem}.row .btn{padding:.26rem .53rem}.window h3{font-size:1.14rem}.window h3 small{display:block;padding:0}.row .ico{width:1.7rem;height:1.7rem}.row.hero .face{width:3.65rem}.money{gap:.14rem;font-size:.86rem}.money .ico{width:1.1rem;height:1.1rem}.beasts{grid-template-columns:1fr}.beast .spirit{width:4.5rem}.brief{gap:.85rem}.choices label{width:3.45rem}.choices .btn{padding:.34rem .59rem}.choices+.hint{padding-left:0}.leaders{gap:.4rem}.leader .face{width:2.3rem}.lords{gap:.5rem}.lords h3{font-size:1.03rem;gap:.25rem}}
+@media(max-width:550px){#header{height:5.1rem;align-items:flex-start;padding-top:.67rem}.lord{align-items:flex-start}.lord .face{top:.02rem}.lord .seal{bottom:.25rem}.calendar{position:absolute;left:41%;top:.54rem}.calendar b{font-size:1rem}.calendar small{display:inline;margin-left:.55rem}.resources{position:absolute;right:.95rem;bottom:.58rem;width:61%;gap:.33rem}.tools{margin-top:-.29rem}.tools .tool{width:1.84rem}.tools .tool svg{width:1.1rem;height:1.1rem}.stat{gap:.26rem}.stat b{font-size:.91rem}.stat b em{font-size:.75rem}.stat .ico{width:1.27rem;height:1.27rem}#dock{top:6.4rem}.townstats{font-size:.94rem;grid-template-columns:1fr 1fr}.townstats>:nth-child(even){padding-left:.54rem}.pair span{letter-spacing:0}.commands{gap:.3rem}.commands .btn{letter-spacing:0;padding:0;font-size:.92rem}.content .row{flex-wrap:wrap}.content .row .grow{flex:1}.content .row>.ico{display:none}.content .row>.money{flex-direction:column}.money .ico:not(:first-child){margin-left:0}.row .money{display:grid;grid-template-columns:auto auto;gap:.2rem}.choices .btn{font-size:.91rem}.window footer{gap:.75rem}.lords button{padding:.3rem}.lords .seal{display:none}#toast{bottom:26%}}
+@media(max-height:620px) and (min-width:551px){:root{font-size:clamp(10px,1.92vh,12px)}#dock{gap:.47rem;top:5.7rem}.window{font-size:1.14rem}#detail{width:22.8rem}.townview{height:3.15rem}.townstats{margin:.52rem 1rem;row-gap:.36rem}.commands{padding:.5rem}.window>header{min-height:3.5rem}.window footer{padding:.6rem 1.25rem}#advance{width:7rem;height:7rem}#maptools{bottom:9.2rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+
+#battle{z-index:10;background:#866c3c url(assets/field.webp) 50% center/100% 100%;isolation:isolate}#battle:before{pointer-events:none;position:absolute;inset:0;content:"";background:linear-gradient(#100e096e,transparent 32%,transparent 68%,#1910078a)}#battle canvas{position:absolute;inset:0;width:100%;height:100%}
+.battle-top,.battle-bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between}
+.battle-top{top:0;padding:1.3rem 2rem 3.5rem;align-items:flex-start;background:linear-gradient(#0a1518c4,transparent)}.camp{width:37%;display:flex;align-items:center;gap:1rem;background:linear-gradient(90deg,#111a1bea,#111a1bc9 65%,transparent);padding:.42rem 2.6rem .42rem .44rem;border-radius:.14rem}.camp.right{flex-direction:row-reverse;text-align:right;background:linear-gradient(-90deg,#111a1bea,#111a1bc9 65%,transparent);padding:.42rem .44rem .42rem 2.6rem}.camp .face,.camp>.ico{width:5.4rem;height:5.4rem}.camp-info{flex:1}.general{font:1.7rem/1 var(--brush);display:flex;align-items:center;gap:.72rem}.general small{font:600 .92rem var(--serif);color:#ebd59f;margin-left:auto}.right .general,.right .count{flex-direction:row-reverse}.right .general small{margin-right:auto;margin-left:0}.health{height:.9rem;margin:.42rem 0;border:1px solid #e8c178;box-shadow:0 0 0 2px #271a0f;background:#161814;display:flex}.health i{background:linear-gradient(var(--light),var(--color) 60%,var(--dark));width:100%;transition:width .12s}.right .health{justify-content:flex-end}
+.count{display:flex;justify-content:space-between;align-items:center;gap:.45rem}.count b{font:600 1.04rem Georgia,var(--serif)}.count span{color:#efd495;font-size:.94rem}.clock{text-align:center;text-shadow:0 2px 3px #120b08,0 0 9px #120c08}.clock h2{font:2rem/1.35 var(--brush);letter-spacing:.09em}.clock span{font:600 1.14rem Georgia,var(--serif);color:#ffe1a1}
+.battle-bottom{bottom:0;width:100%;background:linear-gradient(#202924f2,#101613fa);border-top:2px solid #cea460;padding:1.05rem 2rem;box-shadow:0 -4px 22px #1d100961;gap:1.2rem}
+.orders,.playback{display:flex;gap:.76rem;align-items:center;justify-content:center}.orders .btn{font-size:1.22rem;gap:.62rem;padding:.52rem 1rem;min-height:3.8rem}.orders .btn .ico,.orders .face,.orders .spirit{width:2.64rem;height:2.64rem}.playback .btn{font-size:.98rem;min-height:2.95rem}.battle-effect,.freeze{position:absolute;left:50%;top:21%;display:flex;align-items:center;justify-content:center;gap:.85rem;background:linear-gradient(90deg,transparent,#052e2af0 21%,#152718e3 80%,transparent);padding:.52rem 5rem;transform:translateX(-50%);font:2.4rem/1.1 var(--brush);text-shadow:0 2px 3px #110d08;color:#ffe2a0;white-space:nowrap;animation:spell 1.9s both;pointer-events:none}.battle-effect.adverse{background:linear-gradient(90deg,transparent,#721808f0 21%,#411716da 80%,transparent)}.battle-effect .spirit{width:4.25rem;border-radius:50%;box-shadow:0 0 14px #f6d78d}.freeze{top:42%;animation:none;background:linear-gradient(90deg,transparent,#181e18ea 27%,#181e18ea 73%,transparent)}
+@keyframes spell{0%{opacity:0;transform:translateX(-58%)}13%,72%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-44%)}}
+@media(max-width:1150px){.battle-bottom{gap:.6rem;padding:.8rem 1rem}.orders,.playback{gap:.5rem}.orders .btn{padding:.36rem .72rem;font-size:1.12rem}.playback .btn{padding:.38rem .6rem}}
+@media(max-width:850px){.battle-top{padding:.8rem 1rem 2rem}.camp,.camp.right{gap:.55rem;padding:.4rem .64rem;width:39%}.camp .face,.camp>.ico{width:4.1rem;height:4.1rem}.general{font-size:1.4rem}.count b{font-size:.94rem}.orders .btn .ico,.orders .face,.orders .spirit{width:1.98rem;height:1.98rem}.orders .btn{min-height:3.1rem;gap:.35rem}.clock h2{font-size:1.52rem}.battle-bottom{flex-wrap:wrap;justify-content:center}.playback .btn{min-height:2.36rem}}
+@media(max-width:620px){.battle-top{padding:.62rem .5rem}.clock{position:absolute;left:50%;transform:translateX(-50%);top:7.6rem}.camp,.camp.right{width:49%;flex-wrap:wrap;gap:.3rem}.general,.right .general{font-size:1.18rem;gap:.4rem;white-space:nowrap}.general small{display:none}.camp .face,.camp>.ico{width:3.35rem;height:3.35rem}.camp-info{min-width:6rem}.health{height:.68rem}.count b{font-size:.84rem}.count span{display:none}.battle-bottom{gap:.8rem;padding:.7rem .45rem}.orders,.playback{width:100%;gap:.45rem}.orders .btn{flex-direction:column;flex:1;padding:.44rem .22rem;gap:.35rem;min-height:4.85rem;font-size:1rem}.playback .btn{flex:1}.battle-effect{top:29%;font-size:1.95rem}#battle{background-size:auto 100%}}
+@media(max-width:550px){.calendar{display:flex;gap:.42rem;left:38%;top:.52rem}.calendar>span{display:flex;align-items:center}.calendar small{margin-top:0}.calendar b{font-size:.94rem}.calendar small{font-size:.76rem}.stat b{font-size:.94rem}}
+
+
+#terrain{transition:filter 1s}
+#terrain[data-season="夏"]{filter:hue-rotate(10deg) saturate(1.06)}
+#terrain[data-season="秋"]{filter:hue-rotate(-18deg) sepia(.13)}
+#terrain[data-season="冬"]{filter:saturate(.56) brightness(1.06) contrast(.96)}</style>
+</head>
+<body>
+<main id="game">
+  <section id="map" aria-label="天下舆图">
+    <div id="world"><div id="terrain"></div><svg id="roads" viewBox="0 0 1440 840" preserveAspectRatio="none" aria-hidden="true"></svg><div id="cities"></div></div>
+    <div class="vignette"></div><div id="mist"></div>
+  </section>
+  <header id="header"></header>
+  <nav id="dock" aria-label="军政"></nav>
+  <aside id="detail"></aside>
+  <div id="maptools"></div>
+  <button id="advance" data-act="next" title="结束本月，结算收支与各方行动"><span>结束<br>本月</span></button>
+  <section id="battle" hidden></section>
+</main>
+<div id="layer" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const Game = (() => {
+  const factions = [
+    {name:'蜀',lord:'刘备',head:0,capital:0,color:'#16765a',dark:'#0a3e32',light:'#79e6aa'},
+    {name:'魏',lord:'曹操',head:5,capital:6,color:'#285ba4',dark:'#122e62',light:'#88c5ff'},
+    {name:'吴',lord:'孙权',head:10,capital:8,color:'#b03324',dark:'#691b18',light:'#ff9582'}
+  ]
+  const places=[
+    ['成都',23,59,0,12000],['汉中',29.6,38,1,5800],['江州',40,76,0,6500],
+    ['江陵',50,60,0,8300],['长安',18.7,22.8,1,8200],['洛阳',43.5,26.4,1,9700],
+    ['许昌',60.3,32,1,13800],['广陵',78.5,23.6,2,6400],['建业',86,46,2,12800],
+    ['江夏',68,52.8,2,7400],['柴桑',77,73,2,8600],['长沙',56.6,79.5,0,5600]
+  ]
+  const roads=[[0,1],[0,2],[1,4],[1,5],[1,3],[2,3],[2,11],[3,6],[3,9],[3,11],[4,5],[5,6],[6,7],[6,9],[7,8],[8,9],[8,10],[9,10],[9,11],[10,11]]
+  const generals=[
+    ['刘备',0,76,83,'仁德济世','heal'],['关羽',0,98,79,'青龙偃月','hit'],
+    ['张飞',2,99,52,'长坂惊雷','shock'],['诸葛亮',0,45,100,'八阵奇谋','shock'],
+    ['赵云',3,96,82,'银龙破阵','hit'],['曹操',6,74,95,'魏武挥鞭','buff'],
+    ['夏侯惇',1,91,66,'苍狼突袭','hit'],['郭嘉',6,42,98,'奇谋连环','shock'],
+    ['张辽',4,94,81,'威震八方','buff'],['许褚',5,97,47,'虎痴怒吼','hit'],
+    ['孙权',8,70,89,'江东雄心','buff'],['周瑜',8,75,97,'业火燎原','hit'],
+    ['甘宁',9,94,73,'百骑劫营','shock'],['鲁肃',10,52,94,'安军固守','heal'],
+    ['黄忠',11,93,72,'落日流星','hit'],['陆逊',7,69,96,'连营烈火','hit']
+  ]
+  const formations=[['锋矢阵','攻势凌厉，克雁行阵',1.18,1.1],['方圆阵','减免伤害，克锋矢阵',0.92,0.81],['雁行阵','远射先发，克方圆阵',1,1]]
+  const spells={hit:'立即重创敌军',shock:'震慑敌军 4 秒并造成伤害',heal:'恢复最多 22% 的出战兵力',buff:'全军攻击提高 85%，持续 7 秒'}
+  const beasts=[['青龙','龙吟','15 秒内全军攻击提高 45%'],['白虎','啸天','敌军损失初始兵力的 24%'],['朱雀','焚野','持续 10 秒灼烧敌阵'],['玄武','磐石','12 秒内抵御 90% 伤害']]
+  const actions={
+    farm:['开垦农田','每月粮草增加 400',500,0],
+    trade:['兴办市集','每月金钱增加 260',550,0],
+    wall:['加固城墙','城防提高 15，降低守城损失',450,0],
+    recruit:['征募新兵','增兵 2,000',600,800],
+    feast:['犒赏三军','士气提高 15，增强攻势',250,500]
+  }
+  const adj=id=>roads.filter(e=>e.includes(id)).map(([a,b])=>a===id?b:a)
+  const own=(s,p=s.player)=>s.cities.filter(c=>c.owner===p)
+  const at=(s,id)=>s.heroes.filter(h=>h.city===id)
+  const fmt=n=>Math.round(n).toLocaleString('en-US')
+  const nums=['一','二','三','四','五','六','七','八','九','十','十一','十二']
+  function date(s){
+    const m=(s.turn+2)%12, y=20+Math.floor((s.turn+2)/12)
+    return {year:'建安'+(y<100?nums[Math.floor(y/10)-1]+'十'+(nums[y%10-1]||''):y)+'年',month:nums[m]+'月',season:'春夏秋冬'[Math.floor(m/3)]}
+  }
+  function log(s,msg) {const t=date(s);s.logs.unshift([t.year+' '+t.month,msg]);s.logs.length=Math.min(s.logs.length,80)}
+  function create(player=0){
+    const cities=places.map(([name,x,y,owner,army],id)=>{
+      let capital=factions[owner].capital===id
+      return {id,name,x,y,owner,army,capital,trade:capital?3:1,farm:capital?3:1,wall:capital?85:50,morale:capital?90:75}
+    })
+    const heroes=generals.map(([name,city,war,int,skill,type],id)=>({id,name,city,war,int,skill,type,owner:cities[city].owner,xp:0}))
+    const s={version:1,player,cities,heroes,selected:factions[player].capital,turn:0,gold:12600,food:28600,ap:5,wins:0,beast:0,logs:[],invasion:null,end:null}
+    log(s,factions[player].lord+'起兵于'+cities[s.selected].name+'，据四城，争天下。')
+    return s
+  }
+  const income=s=>own(s).reduce((t,c)=>({gold:t.gold+200+c.trade*260,food:t.food+500+c.farm*400-Math.floor(c.army*0.06)}),{gold:0,food:0})
+  const allowed=(s,id)=>s.ap>0&&!s.end&&!s.invasion&&s.cities[id]?.owner===s.player
+  const cap=(c,a)=>({farm:c.farm>=6,trade:c.trade>=6,wall:c.wall>=100,feast:c.morale>=100,recruit:c.army>=30000})[a]
+  function act(s,id,a) {
+    let c=s.cities[id],r=actions[a]
+    if(!r||!allowed(s,id)||cap(c,a)||s.gold<r[2]||s.food<r[3])return false
+    s.ap--;s.gold-=r[2];s.food-=r[3]
+    if(a==='recruit')c.army=Math.min(30000,c.army+2000)
+    else if(a==='feast')c.morale=Math.min(100,c.morale+15)
+    else if(a==='wall')c.wall=Math.min(100,c.wall+15)
+    else c[a]++
+    log(s,c.name+' · '+r[0]+'。'+(a==='recruit'?'现有驻军 '+fmt(c.army)+' 人。':r[1]+'。'))
+    return true
+  }
+  function hire(s,id){
+    const h=s.heroes[id]
+    if(!h||h.city!==-1||!allowed(s,s.selected)||s.gold<1000)return false
+    h.city=s.selected;h.owner=s.player;s.gold-=1000;s.ap--
+    log(s,h.name+'应邀出仕，入驻'+s.cities[h.city].name+'。')
+    return true
+  }
+  function move(s,from,to,n,hid=-1){
+    const a=s.cities[from],b=s.cities[to],h=s.heroes[hid]
+    if(!allowed(s,from)||!adj(from).includes(to)||b.owner!==s.player||!Number.isInteger(n)||n<0||n>a.army-100||n+b.army>30000||
+      (hid!==-1&&h?.city!==from)||(!n&&!h))return false
+    a.army-=n;b.army+=n;s.ap--
+    if(h)h.city=to
+    log(s,a.name+'调遣'+(h?h.name:'守军')+'、兵力 '+fmt(n)+' 前往'+b.name+'。')
+    return true
+  }
+  function check(s) {
+    for(let h of s.heroes)if(s.cities[h.city]?.owner!==h.owner){
+      const refuge=own(s,h.owner).sort((a,b)=>b.army-a.army)[0]
+      if(refuge)h.city=refuge.id
+      else h.city=-1
+    }
+    const num=own(s).length
+    s.end=num===12?'won':num===0?'lost':null
+    if(s.end)log(s,s.end==='won'?'十二城尽归麾下，天下一统。':'最后一座城池失守。')
+  }
+  function next(s){
+    if(s.end||s.invasion)return
+    const inc=income(s)
+    s.turn++;s.ap=5;s.gold+=inc.gold;s.food=Math.max(0,s.food+inc.food)
+    for(const c of s.cities){
+      c.morale=Math.min(100,c.morale+3)
+      if(c.owner!==s.player)c.army=Math.min(18000,c.army+300+c.trade*50)
+      else if(!s.food){c.morale=Math.max(30,c.morale-15);c.army=Math.max(100,Math.floor(c.army*0.95))}
+    }
+    log(s,'月初收支 · 金钱 +'+fmt(inc.gold)+'，粮草 '+(inc.food>=0?'+':'')+fmt(inc.food)+'。'+(!s.food?'军粮不足，士气与兵力下降。':''))
+    if(s.turn%3===0){
+      let rival=[]
+      for(let a of s.cities)for(let id of adj(a.id)){
+        let b=s.cities[id]
+        if(a.owner!==s.player&&b.owner!==s.player&&a.owner!==b.owner&&a.army>b.army*1.45)rival.push([a,b])
+      }
+      if(rival.length){
+        const [a,b]=rival[s.turn%rival.length],n=Math.floor(a.army*0.7)
+        a.army-=n;b.army=Math.max(500,n-Math.round(b.army*0.72));b.owner=a.owner
+        log(s,factions[a.owner].lord+'自'+a.name+'发兵，占领'+b.name+'。');check(s)
+      }
+    }
+    let candidates=[]
+    for(let c of own(s))for(let id of adj(c.id)){
+      let a=s.cities[id],n=Math.floor(a.army*0.72/100)*100
+      if(a.owner!==s.player&&n>=1000)candidates.push({from:id,to:c.id,n,score:n/(c.army+1000)})
+    }
+    const best=candidates.sort((a,b)=>b.score-a.score)[0]
+    if(best&&((best.score>1.2&&s.turn>=2)||(s.turn%3===0&&best.score>0.62)||s.turn%6===0)){
+      s.invasion=best;s.selected=best.to
+      log(s,s.cities[best.from].name+'敌军来袭，'+s.cities[best.to].name+'告急！')
+    }
+  }
+  const cost=n=>Math.ceil(n*0.18)
+  const militia={id:-1,name:'守备校尉',war:65,int:62,skill:'擂鼓奋勇',type:'buff',xp:0}
+  function side(c,n,h,f,fort) {
+    return {n,initial:n,owner:c.owner,hero:h||militia,form:f,wall:fort?c.wall:0,morale:c.morale,cd:0,buff:0,stun:0,damage:0,command:'advance',order:0}
+  }
+  function start(s,from,to,n,hid,f,defence){
+    const a=s.cities[from],b=s.cities[to],our=defence?b:a,their=defence?a:b
+    const hero=s.heroes[hid]
+    if(!formations[f]||(hid!==-1&&hero?.city!==our.id)||(!hero&&at(s,our.id).length))return null
+    const left=side(our,defence?b.army:n,hero,f,defence)
+    const right=side(their,defence?n:b.army,at(s,their.id)[0],(their.id+s.turn)%3,!defence)
+    return {from,to,n,defence,left,right,time:0,contact:4.5,beast:s.beast,divine:0,spent:false,winner:null,event:null,done:false}
+  }
+  function prepare(s,from,to,n,hid,f){
+    if(!allowed(s,from)||!adj(from).includes(to)||s.cities[to].owner===s.player||!Number.isInteger(n)||n<500||n>s.cities[from].army-100||cost(n)>s.food)return null
+    const b=start(s,from,to,n,hid,f,false)
+    if(b){s.food-=cost(n);s.ap--}
+    return b
+  }
+  function defend(s,hid,f){
+    if(!s.invasion)return null
+    const {from,to,n}=s.invasion
+    return start(s,from,to,n,hid,f,true)
+  }
+  function result(b) {
+    if(b.winner!==null)return
+    if(!b.left.n||!b.right.n||b.time>=90)b.winner=b.left.n>b.right.n?0:1
+  }
+  function blessing(b,attacker){
+    if(b.divine<=0)return 1
+    if(b.beast===3&&attacker===b.right)return 0.1
+    if(b.beast===0&&attacker===b.left)return 1.45
+    return 1
+  }
+  function cast(b,enemy=false){
+    const a=enemy?b.right:b.left,d=enemy?b.left:b.right
+    if(b.winner!==null||a.cd>0||a.stun>0)return false
+    const kind=a.hero.type
+    a.cd=12
+    if(kind==='heal')a.n=Math.min(a.initial,a.n+Math.round(a.initial*0.22))
+    if(kind==='buff')a.buff=7
+    if(kind==='shock')d.stun=4
+    if(kind==='hit'||kind==='shock'){
+      const scale=kind==='hit'?0.142:0.085
+      d.n=Math.max(0,d.n-Math.round((Math.max(a.hero.int,a.hero.war)/100)*a.initial*scale*blessing(b,a)))
+    }
+    b.event={at:b.time,enemy,name:a.hero.skill,kind};result(b);return true
+  }
+  function summon(b){
+    if(b.spent||b.winner!==null)return false
+    b.spent=true;b.divine=[15,0,10,12][b.beast]
+    if(b.beast===1)b.right.n=Math.max(0,b.right.n-Math.round(b.right.initial*0.24))
+    b.event={at:b.time,name:beasts[b.beast].slice(0,2).join(' · '),kind:'divine',enemy:false}
+    result(b);return true
+  }
+  function order(b,cmd){
+    if(b.winner!==null||b.left.order>0||!['charge','guard','advance'].includes(cmd))return false
+    b.left.command=cmd;b.left.order=cmd==='advance'?0:5
+    if(cmd==='charge')b.contact=Math.min(b.contact,b.time+1.6)
+    return true
+  }
+  function rate(b,a,d) {
+    if(a.stun>0)return 0
+    const ranged=b.time<b.contact
+    if(ranged&&a.form!==2)return 0
+    const trained=(a.hero.war*0.55+a.hero.int*0.25+a.morale*0.2+Math.min(12,a.hero.xp*2))/85
+    const counter=(a.form+2)%3===d.form?1.19:1
+    const atk=a.command==='charge'?1.6:a.command==='guard'?0.7:1
+    const shield=d.command==='charge'?1.24:d.command==='guard'?0.42:1
+    return (a.initial*0.49+a.n*0.51)*0.048*trained*counter*formations[a.form][2]*formations[d.form][3]*
+      (a.buff>0?1.85:1)*atk*shield*(1-d.wall*0.002)*(ranged?0.42:1)*blessing(b,a)
+  }
+  function step(b,dt){
+    if(b.winner!==null)return
+    b.time+=dt
+    const l=b.left,r=b.right
+    if(b.time>=6&&r.cd<=0)cast(b,true)
+    if(b.winner!==null)return
+    l.damage+=rate(b,r,l)*dt
+    r.damage+=(rate(b,l,r)+(b.divine>0&&b.beast===2?r.initial*0.032:0))*dt
+    for(const a of [l,r]){
+      a.n=Math.max(0,a.n-Math.floor(a.damage));a.damage%=1
+      for(const k of ['cd','stun','buff','order'])a[k]=Math.max(0,a[k]-dt)
+      if(!a.order)a.command='advance'
+    }
+    b.divine=Math.max(0,b.divine-dt);result(b)
+  }
+  function finish(b){
+    while(b.winner===null){
+      if(b.time>=4&&!b.left.cd&&(b.left.hero.type!=='heal'||b.left.n<b.left.initial*0.82))cast(b)
+      if(b.time>=5&&!b.spent)summon(b)
+      step(b,0.05)
+    }
+  }
+  function retreat(b){
+    if(b.winner!==null)return
+    b.winner=1;b.retired=true;b.left.n=Math.floor(b.left.n*0.80)
+  }
+  function resolve(s,b){
+    if(b.done||b.winner===null)return
+    b.done=true
+    const a=s.cities[b.from],d=s.cities[b.to],win=b.winner===0,attackerWon=win!==b.defence
+    const att=b.defence?b.right:b.left,def=b.defence?b.left:b.right
+    a.army-=b.n
+    if(attackerWon){
+      d.owner=a.owner;d.army=Math.max(100,att.n);d.morale=70;d.wall=Math.max(20,d.wall-25)
+      if(att.hero.id>=0)s.heroes[att.hero.id].city=d.id
+      if(def.n>0){
+        const near=adj(d.id)
+        const towns=own(s,def.owner).sort((x,y)=>Number(near.includes(y.id))-Number(near.includes(x.id)))
+        let remaining=def.n
+        b.refuges=[]
+        for(const town of towns){
+          const count=Math.min(30000-town.army,remaining)
+          if(count>0){town.army+=count;remaining-=count;b.refuges.push(town.name)}
+          if(!remaining)break
+        }
+        def.n-=remaining
+        b.disbanded=remaining
+      }
+    }else{
+      a.army+=att.n;d.army=Math.max(100,def.n)
+    }
+    if(win){
+      s.wins++;s.gold+=500
+      if(b.left.hero.id>=0)s.heroes[b.left.hero.id].xp++
+    }
+    s.selected=win?d.id:(b.defence?(own(s)[0]?.id??d.id):a.id)
+    s.invasion=null
+    log(s,d.name+'之战 · '+(win?(b.defence?'守城告捷':'攻城告捷'):(b.retired?'撤军':'兵败'))+'，我军损失 '+fmt(b.left.initial-b.left.n)+' 人。')
+    check(s)
+  }
+  return {factions,roads,formations,spells,beasts,actions,adj,own,at,fmt,date,create,income,cap,act,hire,move,next,cost,prepare,defend,cast,summon,order,step,finish,retreat,resolve,militia}
+})()
+if(typeof module!=='undefined')module.exports=Game
+
+</script>
+<script>
+const Score=(()=>{
+  const verse=[
+    0,null,4,7,9,null,7,4, 2,null,null,0,2,null,-3,null,
+    0,2,4,null,7,9,12,null, 9,null,7,4,2,null,null,null,
+    7,null,9,12,14,null,12,9, 7,4,null,2,4,null,null,null,
+    4,2,0,null,-3,0,2,4, 2,null,0,null,null,null,null,null
+  ]
+  const bass=[-12,-15,-17,-15,-20,-17,-15,-12]
+  let id,out
+  function play(ctx){
+    if(id)return
+    let beat=0,when=ctx.currentTime+.08
+    out=ctx.createGain();out.gain.value=.39;out.connect(ctx.destination)
+    const echo=ctx.createDelay(),tail=ctx.createGain()
+    echo.delayTime.value=.31;tail.gain.value=.18;out.connect(echo);echo.connect(tail);tail.connect(ctx.destination)
+    function note(time,semi,len,peak){
+      const hz=293.665*Math.pow(2,semi/12)
+      for(const [partial,amount,ring] of [[1,1,1],[2.005,.38,.52],[3.01,.17,.27],[5.024,.06,.19]]){
+        const o=ctx.createOscillator(),v=ctx.createGain()
+        o.frequency.value=hz*partial
+        v.gain.setValueAtTime(0,time)
+        v.gain.linearRampToValueAtTime(peak*amount,time+.009)
+        v.gain.exponentialRampToValueAtTime(.00004,time+len*ring)
+        o.connect(v);v.connect(out);o.start(time);o.stop(time+len*ring+.02)
+      }
+    }
+    function queue(){
+      if(document.hidden||ctx.state!=='running')return
+      when=Math.max(ctx.currentTime+.02,when)
+      while(when<ctx.currentTime+.23){
+        const i=beat%64,n=verse[i]
+        if(n!==null)note(when,n,fighting?1.2:2.8,.072)
+        if(i%8===0)note(when,bass[i/8],3.6,.09)
+        if(fighting&&i%4===2)note(when,bass[Math.floor(i/8)]+7,.65,.078)
+        when+=fighting?.32:.47;beat++
+      }
+    }
+    queue();id=setInterval(queue,110)
+  }
+  function stop(){
+    if(!id)return
+    clearInterval(id);id=null;out.disconnect()
+  }
+  return {play,stop}
+})()
+
+
+</script>
+<script>
+'use strict'
+
+const Battlefield=(()=>{
+  let b,root,canvas,pen,paused,wasPaused,speed,elapsed,last,frame,scheduled=false,lastFX,shown,lastBeat
+  const units=new Image(),ranksImage=new Image()
+  units.src='assets/units.webp'
+  ranksImage.src='assets/ranks.webp'
+  const cmd=(id,content,kind='')=>`<button class="btn ${kind}" data-battle="${id}">${content}</button>`
+  const unitNames={advance:'进军',charge:'突击',guard:'固守'}
+  function bar(a,side){
+    return `<div class="camp ${side}" style="${colors(a.owner)}">${a.hero.id===-1?item(4):face(a.hero.id)}
+      <div class="camp-info"><div class="general">${seal(a.owner)} ${a.hero.name} <small>${G.formations[a.form][0]}</small></div>
+      <div class="health"><i></i></div><div class="count"><b></b><span></span></div></div></div>`
+  }
+  function begin(data,place){
+    b=data;paused=false;speed=1;elapsed=0;last=performance.now();scheduled=false;shown='';lastFX=null;lastBeat=0
+    root=$('#battle');root.hidden=false
+    for(const el of root.parentElement.children)if(el!==root)el.inert=true
+    root.innerHTML=`<canvas aria-label="双方军阵"></canvas><div class="battle-top">${bar(b.left,'left')}
+      <div class="clock"><h2>${place}之战</h2><span></span></div>${bar(b.right,'right')}</div>
+      <div class="b-effects"></div><div class="freeze" hidden>暂停</div>
+      <div class="battle-bottom"><div class="orders">
+      ${cmd('charge',item(10)+'突击')+cmd('guard',item(9)+'固守')}
+      ${cmd('skill',(b.left.hero.id===-1?item(4):face(b.left.hero.id))+'<span>'+b.left.hero.skill+'</span>','red')}
+      ${cmd('beast',spirit(b.beast)+'<span>'+G.beasts[b.beast][0]+'降临</span>','green')}</div>
+      <div class="playback">${cmd('pause','暂停')+cmd('speed','1×')+cmd('fast','快速结算')+cmd('retreat','撤军')}</div></div>`
+    canvas=root.querySelector('canvas');pen=canvas.getContext('2d')
+    updateHUD();frame=requestAnimationFrame(loop)
+  }
+  function updateHUD(){
+    for(const [cls,a] of [['left',b.left],['right',b.right]]){
+      const c=root.querySelector('.'+cls)
+      c.querySelector('.health i').style.width=(100*a.n/a.initial)+'%'
+      c.querySelector('.count b').textContent=fmt(a.n)+' / '+fmt(a.initial)
+      c.querySelector('.count span').textContent=a.stun>0?'震慑':a.buff>0?'振奋':a.order>0?unitNames[a.command]+' '+Math.ceil(a.order)+'秒':b.time<b.contact?'进军':'交锋'
+    }
+    $('.clock span').textContent=Math.max(0,Math.ceil(90-b.time))+' 秒'
+    const get=k=>root.querySelector('[data-battle='+k+']')
+    get('skill').disabled=b.left.cd>0||b.left.stun>0
+    get('skill').querySelector('span').textContent=b.left.cd>0?Math.ceil(b.left.cd)+' 秒':b.left.hero.skill
+    get('beast').disabled=b.spent
+    get('beast').querySelector('span').textContent=b.spent?(b.divine>0?G.beasts[b.beast][0]+' '+Math.ceil(b.divine)+'秒':'已召唤'):G.beasts[b.beast][0]+'降临'
+    get('guard').disabled=get('charge').disabled=b.left.order>0
+    get('speed').textContent=speed+'×';get('pause').textContent=paused?'继续':'暂停'
+    $('.freeze').hidden=!paused
+    const beat=Math.floor(b.time/(b.time<b.contact?1.1:1.36))
+    if(beat>lastBeat){lastBeat=beat;audio('drum')}
+    if(b.event&&lastFX!==b.event){
+      lastFX=b.event
+      const a=b.event.enemy?b.right:b.left
+      $('.b-effects').innerHTML=`<div class="battle-effect ${b.event.enemy?'adverse':''}">${b.event.kind==='divine'?spirit(b.beast):a.hero.id<0?item(4):face(a.hero.id)}${b.event.name}</div>`
+      audio('skill')
+    }
+  }
+  function loop(now){
+    if(scheduled)return
+    const dt=Math.min(.12,(now-last)/1000);last=now
+    if(!paused){
+      elapsed+=dt*speed
+      while(elapsed>=.05&&b.winner===null){G.step(b,.05);elapsed-=.05}
+      if(shown!==Math.floor(b.time*10)){shown=Math.floor(b.time*10);updateHUD()}
+    }
+    paint()
+    if(b.winner!==null)return complete()
+    frame=requestAnimationFrame(loop)
+  }
+  function complete(){
+    if(scheduled)return
+    scheduled=true;cancelAnimationFrame(frame);updateHUD()
+    root.querySelector('.battle-bottom').inert=true
+    setTimeout(()=>{
+      root.hidden=true;root.innerHTML=''
+      for(const el of root.parentElement.children)el.inert=false
+      resultScreen(b)
+    },300)
+  }
+  function resume(){paused=wasPaused;updateHUD()}
+  function leave(){G.retreat(b);complete()}
+  function input(action){
+    if(scheduled)return
+    if(action==='pause')paused=!paused
+    if(action==='speed')speed=speed===1?2:speed===2?4:1
+    if(action==='fast'){G.finish(b);complete();return}
+    if(action==='skill')G.cast(b)
+    if(action==='beast')G.summon(b)
+    if(action==='guard'||action==='charge'){if(G.order(b,action))audio('drum')}
+    if(action==='retreat'){
+      wasPaused=paused;paused=true
+      show('retreat','确认撤军',hint(b.defence?'撤军将失去本城。余部损失两成后退往其他城池，失去最后一城即告战败。':'当前部队将损失两成兵力并退回出发城。已消耗的军令与粮草无法返还。'),btn('stay','继续作战')+btn('leave','撤军','red'),'',true)
+    }
+    updateHUD()
+  }
+  function banner(x,y,h,p,dir,time){
+    const c=pen,f=F[p]
+    c.save();c.translate(x,y);c.scale(dir*h/100,h/100)
+    c.fillStyle='#422d18';c.fillRect(0,-101,3,101)
+    c.fillStyle='#e9ba60';c.fillRect(0,-104,1,104)
+    const rise=Math.sin(time*3+x)*5
+    c.beginPath();c.moveTo(1,-98);c.bezierCurveTo(-20,-94,-20,-105+rise,-41,-97+rise);c.lineTo(-37,-39+rise);c.bezierCurveTo(-17,-45+rise,-13,-37,1,-42);c.closePath()
+    const g=c.createLinearGradient(-41,0,0,0);g.addColorStop(0,f.color);g.addColorStop(.45,f.dark);g.addColorStop(.8,f.color);g.addColorStop(1,f.dark)
+    c.fillStyle=g;c.fill();c.strokeStyle='#faca74';c.lineWidth=1.6;c.stroke()
+    c.scale(dir,1);c.font='29px Brush';c.fillStyle='#ffe8b4';c.textAlign='center';c.fillText(f.name,-18*dir,-59+rise*.4);c.restore()
+  }
+  function paint(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2),c=pen
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h)
+    const t=b.time,landed=t>=b.contact,progress=Math.min(1,t/b.contact),size=Math.min(h,w*.83)
+    const ranks=[],flags=[]
+    for(const [side,a] of [b.left,b.right].entries()){
+      const dir=side?-1:1,edge=side?w:0
+      const count=Math.ceil(Math.min(98,35+a.initial/165)*a.n/a.initial)
+      const front=w*(.265+.225*progress)
+      const pose=a.form,rows=9,cols=Math.ceil(count/rows)
+      for(let i=0;i<count;i++){
+        const row=(i*5)%rows,col=Math.floor(i/rows)
+        const depth=row/(rows-1),y=h*(.39+.416*depth)+Math.sin(i*1257.9)*h*.011
+        const u=size*(.064+depth*.043)
+        const flank=Math.abs(row-4)/4
+        const gap=pose===0?flank*.078:pose===2?(1-flank)*.069:.02
+        const dx=(.26+.09*progress)*w/Math.max(9,cols)
+        const x=edge+dir*(front-col*dx-w*gap*(1-.68*progress)+Math.sin(44.61*i)*w*.009+(landed?Math.sin(i+t*4)*.009*w:0))
+        if(col===3&&[0,4,8].includes(row))flags.push({x,y,u,dir,p:a.owner})
+        const archer=pose===2 && col>=Math.floor(cols*.55)
+        const heavy=!archer&&(a.command==='guard'||(pose===1&&col<cols*.54)||(landed&&col<2))
+        ranks.push({x,y,u,dir,p:a.owner,i,archer,heavy,horse:false,stunned:a.stun>0})
+      }
+      ranks.push({x:edge+dir*(front-w*.04),y:h*.651,u:size*.158,dir,p:a.owner,i:0,horse:true,stunned:a.stun>0})
+    }
+    ranks.sort((a,b)=>a.y-b.y)
+    for(const {x,y,u} of ranks){
+      c.beginPath();c.ellipse(x-u*.06,y+u*.005,u*.42,u*.095,-.07,0,Math.PI*2);c.fillStyle='#2c170d4a';c.fill()
+    }
+    for(const r of flags)banner(r.x,r.y-r.u*.54,r.u*1.77,r.p,r.dir,t)
+    if(units.naturalWidth)for(const r of ranks){
+      const {x,y,u,dir,p,i,horse,stunned}=r
+      const run=stunned?0:Math.sin((landed?9:13)*t+i*2.92)
+      c.save();c.translate(x,y-Math.abs(run)*u*.051);c.scale(dir,1)
+      c.rotate(run*(landed?.077:.032))
+      const sx=horse?[1,199,395][p]:[25,213,406][p]
+      const sw=horse?[197,195,204][p]:[157,160,171][p]
+      if(ranksImage.naturalWidth && (r.archer||r.heavy)){
+        c.drawImage(ranksImage,p*200,r.archer?0:201,200,r.archer?199:198,-u*.5,-u,u,u)
+      }else c.drawImage(units,sx,horse?201:0,sw,horse?198:196,-u*.5,-u,u*(sw/196),u)
+      c.restore()
+    }
+    if(!landed&&(b.left.form===2||b.right.form===2)){
+      for(const [i,a] of [b.left,b.right].entries())if(a.form===2)for(let j=0;j<18;j++){
+        const q=(t*1.2+j*.139)%1,x=(i?1-q:q)*w*.48+w*.26,y=h*(.43+j*.017-.65*q*(1-q))
+        c.save();c.translate(x,y);c.rotate((i?Math.PI:0)+Math.atan2(.65*h*(2*q-1),w*.48)*(i?-1:1))
+        c.fillStyle='#382616';c.fillRect(-w*.012,-.7,w*.018,1.4)
+        c.fillStyle='#faf1d4';c.fillRect(-w*.012,-1.2,w*.005,2.4)
+        c.restore()
+      }
+    }
+    if(landed){
+      for(let i=0;i<55;i++){
+        const q=(t*2.4+i*.347)%1,x=w*(.5+Math.sin(i*195.79)*q*.064),y=h*(.38+(i%12)*.036-q*.09)
+        c.globalAlpha=1-q;c.fillStyle=i%2?'#ffcb55':'#fffee1';c.fillRect(x,y,2.5+q*4,2)
+      }
+      c.globalAlpha=1
+    }
+    if(b.event&&t-b.event.at<1.65){
+      const q=(t-b.event.at)/1.65,fx=b.event
+      const friendly=['buff','heal'].includes(fx.kind)||fx.kind==='divine'&&[0,3].includes(b.beast)
+      const cx=((friendly!==!!fx.enemy) ? .33 : .67)*w,cy=h*.59
+      const tone=fx.kind==='divine'?['#71ffb6','#fffce8','#ff6b22','#74d6ff'][b.beast]:friendly?'#98fff0':'#ffb445'
+      c.save();c.globalCompositeOperation='lighter';c.strokeStyle=tone;c.fillStyle=tone;c.shadowColor=tone;c.shadowBlur=10
+      for(let i=0;i<5;i++){
+        c.globalAlpha=Math.max(0,(1-q)*.74);c.lineWidth=2.4
+        c.beginPath();c.ellipse(cx,cy,w*(.04+.21*q+i*.011),h*(.08+.14*q+i*.017),0,0,Math.PI*2);c.stroke()
+      }
+      for(let i=0;i<48;i++){
+        const ang=i*2.41,r=w*(.05+q*.2)*(i%7+3)/10
+        c.fillRect(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r*.56-q*h*.16,3,4+q*8)
+      }
+      c.restore()
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&root&&!root.hidden&&!scheduled){paused=true;updateHUD()}})
+  return {begin,input,resume,leave}
+})()
+
+
+</script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), G=Game, F=G.factions, fmt=G.fmt
+const autoKey='shanhe-chronicle-1', slotKey=autoKey+'-manual'
+function loadGame(key){
+  try{
+    const save=JSON.parse(localStorage.getItem(key))
+    if(save?.version===1 && save.cities?.length===12 && save.heroes?.length===16 && F[save.player] && save.cities[save.selected])return save
+  }catch{}
+  return null
+}
+let music=false
+let s=loadGame(autoKey)||G.create(), collapsed=false, dialog='', draft=null, timer, sound=true, ctx, fighting=false
+const current=()=>s.cities[s.selected]
+const toast=message=>{
+  const box=$('#toast');box.textContent=message;box.classList.add('show')
+  clearTimeout(timer);timer=setTimeout(()=>box.classList.remove('show'),2400)
+}
+function save(key=autoKey){
+  try{ localStorage.setItem(key,JSON.stringify(s));return true }
+  catch{toast('浏览器禁止本地存储，当前进度仅保留至关闭页面');return false}
+}
+try{sound=localStorage.getItem('shanhe-sound')!=='off';music=localStorage.getItem('shanhe-music')==='on'}catch{}
+function audio(type='tap'){
+  if(!sound)return
+  try{
+    ctx??=new AudioContext()
+    if(ctx.state==='suspended')ctx.resume()
+    if(music)Score.play(ctx)
+    const notes={tap:[470,710],gong:[115,173,231,460],drum:[125,65],win:[392,494,587,784],lose:[440,392,330,220],skill:[293,440,587,880]}[type]
+    notes.forEach((hz,i)=>{
+      const o=ctx.createOscillator(),v=ctx.createGain(),start=ctx.currentTime+i*(type==='gong'?0.007:type==='tap'?0.026:0.085)
+      o.type=type==='drum'?'triangle':'sine';o.frequency.setValueAtTime(hz,start)
+      if(type==='drum')o.frequency.exponentialRampToValueAtTime(35,start+.16)
+      v.gain.setValueAtTime(0,start);v.gain.linearRampToValueAtTime(type==='tap'?.033:.085,start+.009)
+      const dur=type==='tap'?.14:type==='gong'?1.7:.55
+      v.gain.exponentialRampToValueAtTime(.0001,start+dur);o.connect(v).connect(ctx.destination);o.start(start);o.stop(start+dur)
+    })
+  }catch{}
+}
+const lines={
+  sound:'M11 4 5.5 9H2v6h3.5l5.5 5z M15 8q4 4 0 8 M18 4.7q7 7.3 0 14.6',
+  mute:'M11 4 5.5 9H2v6h3.5l5.5 5z M16 9l6 6m0-6-6 6',
+  help:'M8 8a4 4 0 1 1 6.2 3.3C12.8 12.1 12 13 12 14.5 M12 18.7v.3',
+  setting:'M9 4 10 1.9h4L15 4l2.3 1.3 2.4-.2 2 3.5-1.5 2V13.4l1.5 2-2 3.5-2.4-.2L15 20l-1 2.1h-4L9 20l-2.3-1.3-2.4.2-2-3.5 1.5-2v-2.8l-1.5-2 2-3.5 2.4.2z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  plus:'M4 12h16M12 4v16',minus:'M4 12h16',center:'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10.5 12h3m-1.5-1.5v3',
+  down:'m4 8 8 8 8-8',close:'m5 5 14 14M5 19 19 5',arrow:'M3 12h17m-7-7 7 7-7 7',
+  troops:'M3 14a9 9 0 0 1 18 0M2 14h20M5 14v5l4 2v-7m10 0v5l-4 2v-7M12 5V2m-2 0h4'
+}
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${k==='help'?2.4:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${lines[k]}"/></svg>`
+const corners=()=>`<svg class="corner" viewBox="0 0 26 26"><path fill="#19231e" stroke="currentColor" stroke-width="1.4" d="M1 24V1h23v4h-7v5h-7v7H5v7z"/><path fill="currentColor" d="M3 3h9L3 12zM12 13l4-3 3 4-4 3z"/></svg>`.repeat(4)
+const grid=(id,x,y)=>`background-position:${id%x*100/(x-1)}% ${Math.floor(id/x)*100/(y-1)}%`
+const item=i=>`<i class="ico" style="${grid(i,4,3)}"></i>`
+const face=i=>i===-1?item(4):`<i class="face" style="${grid(i,4,4)}"></i>`
+const spirit=i=>`<i class="spirit" style="${grid(i,2,2)}"></i>`
+const colors=p=>`--color:${F[p].color};--dark:${F[p].dark};--light:${F[p].light}`
+const seal=p=>`<i class="seal" style="${colors(p)}">${F[p].name}</i>`
+const btn=(id,label,kind='',extra='')=>`<button class="btn ${kind}" data-act="${id}" ${extra}>${label}</button>`
+const tool=(k,txt,act=k)=>`<button class="tool" aria-label="${txt}" title="${txt}" data-act="${act}">${icon(k)}</button>`
+function flag(c){
+  const f=F[c.owner]
+  return `<svg class="flag" viewBox="0 0 42 76" aria-hidden="true">
+    <defs><linearGradient id="silk${c.id}" x2="1" y2=".12"><stop stop-color="${f.dark}"/><stop offset=".33" stop-color="${f.color}"/><stop offset=".56" stop-color="${f.dark}"/><stop offset=".92" stop-color="${f.color}"/></linearGradient></defs>
+    <path d="M5 74V6" stroke="#291909" stroke-width="3.3"/><path d="M4.5 74V6" stroke="#f5c568" stroke-width="1.35"/>
+    <path d="M5 0 8 8H2Z" fill="#ffdf79" stroke="#613809"/><path d="M6 10C18 4 28 16 40 10L38 56 32 53 26 57 20 53 13 55 6 51Z" fill="url(#silk${c.id})" stroke="#44290e" stroke-width="1.6"/>
+    <path d="M7 11Q14 8 23 12T39 11L37 51 Q29 55 21 51T7 50Z" fill="none" stroke="#efc36b" stroke-width="1.4"/>
+    <path d="M8 14Q15 11 22 15T38 14M8 47Q14 45 22 48T37 48" fill="none" stroke="#ffdb7a" stroke-width=".8"/>
+    <text x="22" y="41" text-anchor="middle" fill="#fff3b6" stroke="#331c0b" stroke-width=".5" font-size="26" font-family="Brush">${f.name}</text></svg>`
+}
+function drawCities(){
+  $('#roads').innerHTML=G.roads.map(([a,b],j)=>{
+    const one=s.cities[a],two=s.cities[b]
+    const x=one.x*14.4,y=one.y*8.4,u=two.x*14.4,v=two.y*8.4,bend=(j%2?.095:-.1)
+    const d=`M${x},${y} Q${(x+u)/2+(v-y)*bend} ${(y+v)/2+(x-u)*bend} ${u} ${v}`
+    const on=[a,b].includes(s.selected)
+    return `<path d="${d}" fill="none" stroke="#543014" stroke-width="${on?6:4.7}" opacity="${on?.74:.52}"/><path d="${d}" fill="none" stroke="${on?'#ffea99':'#ffedbd'}" stroke-dasharray="${on?'9 5':'6 6'}" stroke-linecap="round" stroke-width="${on?3.5:2.7}" opacity="${on?1:.88}"/>`
+  }).join('')
+  $('#cities').innerHTML=s.cities.map(c=>`<button class="city ${c.capital?'capital':''} ${c.id===s.selected?'chosen':''}" data-city="${c.id}" aria-pressed="${c.id===s.selected}" aria-label="${c.name}，${F[c.owner].name}军，兵力${c.army}" style="left:${c.x}%;top:${c.y}%;${colors(c.owner)}">
+    <i class="halo"></i><i class="site" style="${grid(c.owner+(c.capital?0:3),3,2)}"></i>${flag(c)}
+    <span class="plaque">${c.name}</span><span class="army">${icon('troops')}${fmt(c.army)}</span></button>`).join('')
+}
+function header(){
+  const f=F[s.player],d=G.date(s),inc=G.income(s)
+  $('#terrain').dataset.season=d.season
+  const stat=(n,title,num,tip)=>`<div class="stat" title="${tip}">${item(n)}<span><small>${title}</small><b>${num}</b></span></div>`
+  $('#header').innerHTML=`<button class="lord" data-act="kingdom" title="我方势力">${face(f.head)}${seal(s.player)}<div><div class="name">${f.lord}<i class="triangle"></i></div><small>城池　${G.own(s).length} / 12</small></div></button>
+    <i class="divider"></i><div class="calendar">${item(3)}<span><b>${d.year}</b><small>${d.month} · ${d.season}</small></span></div><i class="divider"></i>
+    <div class="resources">${stat(0,'金钱',fmt(s.gold),'每月收入 +'+fmt(inc.gold))}${stat(1,'粮草',fmt(s.food),'每月净收 '+fmt(inc.food))}${stat(2,'军令',s.ap+' <em>/ 5</em>','每月恢复 5 道军令')}</div><i class="divider"></i>
+    <div class="tools">${tool(sound?'sound':'mute',sound?'关闭声音':'开启声音','sound')}${tool('help','玩法说明')}${tool('setting','系统与存档')}</div>`
+  $('#dock').innerHTML=[['heroes','武将',item(4)],['kingdom','势力',item(6)],['events','军报',item(5)],['spirits','四象',spirit(s.beast)]].map(([act,label,img])=>`<button class="shortcut" data-act="${act}"><span class="disc">${img}</span><span>${label}</span></button>`).join('')
+  $('#maptools').innerHTML=tool('plus','放大地图')+tool('center','还原视角')+tool('minus','缩小地图')
+  $('#maptools').querySelectorAll('button').forEach(b=>b.className='')
+}
+function detail(){
+  const c=current(),ours=c.owner===s.player,hs=G.at(s,c.id)
+  const allies=G.adj(c.id).filter(id=>s.cities[id].owner===s.player)
+  $('#detail').innerHTML=`<div class="frame ${collapsed?'mini':''}"><div class="townview">${seal(c.owner)}<h1>${c.name}</h1><span class="rank">${c.capital?'都城':'郡城'}</span><button class="collapse" data-act="collapse" aria-label="${collapsed?'展开':'收起'}城池信息">${icon('down')}</button></div>
+  <div class="townstats">
+    <div class="pair"><span>太守</span><b>${hs[0]?.name||'校尉'}</b></div>
+    <div class="pair"><span>武将</span><button data-act="local">${hs.length} 人</button></div>
+    <div class="pair"><span>兵力</span><b class="num">${fmt(c.army)}</b></div>
+    <div class="pair"><span>城防</span><b class="num">${c.wall} <small>/ 100</small></b></div>
+  </div>
+  <div class="commands">${ours?(btn('domestic','内政')+btn('recruit','征兵')+btn('transfer','调兵')+btn('march','出征','red')):(btn('local','守军情报')+btn('attack',allies.length?'攻打此城':'查看相邻城池','red'))}</div>${corners()}</div>`
+}
+function render(){header();drawCities();detail();save()}
+let zoom=1,offsetX=0,offsetY=0,W,H,drag=null,ignoreClick=false
+function view(){
+  W=Math.max(innerWidth,innerHeight*1.34,760);H=Math.max(innerHeight,520)
+  const root=document.documentElement
+  root.style.setProperty('--mapwidth',W+'px')
+  const w=$('#world');w.style.width=W+'px';w.style.height=H+'px'
+  offsetX=Math.min(0,Math.max(innerWidth-W*zoom,offsetX))
+  offsetY=Math.min(0,Math.max(innerHeight-H*zoom,offsetY))
+  w.style.transform=`translate(${offsetX}px,${offsetY}px) scale(${zoom})`
+}
+function focusMap(c,reset=false){
+  if(reset)zoom=1
+  offsetX=innerWidth/2-W*c.x*zoom/100
+  offsetY=innerHeight*(innerWidth<720?.42:.5)-H*c.y*zoom/100
+  view()
+}
+function selectCity(id,focus=false){
+  s.selected=id;collapsed=false
+  if(focus)focusMap(current())
+  drawCities();detail();save()
+}
+function magnify(delta,x=innerWidth/2,y=innerHeight/2){
+  const z=Math.max(1,Math.min(2.2,zoom+delta))
+  offsetX=x-(x-offsetX)*z/zoom;offsetY=y-(y-offsetY)*z/zoom;zoom=z;view()
+}
+const map=$('#map')
+map.addEventListener('wheel',e=>{e.preventDefault();magnify(-Math.sign(e.deltaY)*.15,e.clientX,e.clientY)},{passive:false})
+map.addEventListener('pointerdown',e=>{ignoreClick=false;drag={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY}})
+map.addEventListener('pointermove',e=>{
+  if(!drag)return
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6&&!ignoreClick)return
+  map.setPointerCapture(e.pointerId);ignoreClick=true
+  offsetX=drag.ox+e.clientX-drag.x;offsetY=drag.oy+e.clientY-drag.y;view();map.classList.add('drag')
+})
+for(const evt of ['pointerup','pointercancel'])map.addEventListener(evt,()=>{drag=null;map.classList.remove('drag')})
+window.addEventListener('resize',()=>{view();focusMap(current())})
+
+const layer=$('#layer')
+function show(id,title,content,foot='',size='',locked=false){
+  dialog=id
+  layer.hidden=false
+  layer.innerHTML=`<section class="window frame ${size}" role="dialog" aria-modal="true" aria-label="${title}"><header><h2>${title}</h2>${locked?'':`<button class="x" data-act="close" aria-label="关闭">${icon('close')}</button>`}</header><div class="content">${content}</div>${foot?`<footer>${foot}</footer>`:''}${corners()}</section>`
+  $('#game').inert=true
+}
+function closeDialog(force=false){
+  if(!force&&(s.invasion||s.end||dialog==='result'||dialog==='retreat')){
+    if(dialog==='retreat')return cancelRetreat()
+    if(dialog==='result')return back()
+    if(dialog==='new'&&s.end)return endGame()
+    return
+  }
+  layer.hidden=true;layer.innerHTML='';dialog='';$('#game').inert=false
+}
+const money=(a,b)=>`<span class="money">${a?item(0)+fmt(a):''} ${b?item(1)+fmt(b):''}</span>`
+const hint=t=>`<p class="hint">${t}</p>`
+function lack(){
+  if(s.ap>0)return false
+  toast('军令已用尽，请结束本月');return true
+}
+function admin(recruit){
+  if(lack())return
+  const c=current()
+  const rows=(recruit?['recruit']:['trade','farm','wall','feast']).map(k=>{
+    const [label,desc,g,f]=G.actions[k],maxed=G.cap(c,k)
+    const status={recruit:fmt(c.army)+' / 30,000',trade:c.trade+' 级',farm:c.farm+' 级',wall:c.wall+' / 100',feast:c.morale+' / 100'}
+    const short=s.gold<g||s.food<f
+    return `<div class="row">${item({trade:0,farm:1,wall:8,feast:7,recruit:9}[k])}<div class="grow"><h3>${label} <small>${status[k]}</small></h3><p>${k==='recruit'?'增兵 '+fmt(Math.min(2000,30000-c.army))+' 人':desc}</p></div>${money(g,f)}
+      <button class="btn ${recruit?'red':''}" data-do="${k}" ${maxed||short?'disabled':''}>${maxed?'已满':short?'不足':recruit?'征兵':'执行'}</button></div>`
+  }).join('')
+  show('admin',c.name+' · '+(recruit?'征兵':'内政'),rows,hint('每项消耗 1 道军令，本月还可执行 '+s.ap+' 次。')+btn('close','返回'))
+}
+function heroList(local=false){
+  const hs=local?G.at(s,s.selected):s.heroes.filter(h=>h.owner===s.player&&h.city>=0)
+  const free=local?[]:s.heroes.filter(h=>h.city===-1)
+  const card=h=>`<div class="row hero">${face(h.id)}<div class="grow"><h3>${h.name}<small>武力 ${h.war}　智力 ${h.int}　战功 ${h.xp}</small></h3>
+      <p><strong>${h.skill}</strong>　${G.spells[h.type]}</p></div>${h.city>=0?btn('locate',s.cities[h.city].name,'',`data-id="${h.city}"`):btn('hire','招揽','red',`data-id="${h.id}"`)}</div>`
+  show('roster',local?current().name+' · 驻守武将':'武将名册',hs.map(card).join('')||hint('城中暂无武将，守备校尉可领兵。'),hint('战胜一次获得 1 点战功，前 6 点可提升带兵能力。')+btn('close','返回'),'wide')
+  if(free.length)$('.content').insertAdjacentHTML('beforeend','<h3 class="free">在野武将 · 招揽消耗 1,000 金钱和 1 道军令</h3>'+free.map(card).join(''))
+}
+function kingdom(){
+  const inc=G.income(s)
+  show('kingdom','天下大势',F.map((f,p)=>{
+    const cs=G.own(s,p)
+    return `<div class="row hero">${face(f.head)}<div class="grow"><h3>${f.lord} ${p===s.player?'<small>我方</small>':''}</h3><p>城池 ${cs.length}　武将 ${s.heroes.filter(h=>h.owner===p&&h.city>=0).length}　兵力 ${fmt(cs.reduce((v,c)=>v+c.army,0))}</p><div class="chips">${cs.map(c=>btn('locate',c.name,'',`data-id="${c.id}"`)).join('')||'势力已灭'}</div></div>${seal(p)}</div>`
+  }).join(''),hint('我方每月净收　金钱 +'+fmt(inc.gold)+'　粮草 '+(inc.food>=0?'+':'')+fmt(inc.food))+btn('close','返回'))
+}
+function spirits(){
+  show('spirits','四象神兽',`<div class="beasts">${G.beasts.map(([name,ability,desc],i)=>`<button class="beast ${s.beast===i?'sel':''}" data-spirit="${i}" ${i>s.wins?'disabled':''}>${spirit(i)}<div><h3>${name} · ${ability}</h3><p>${desc}</p><strong>${s.wins<i?'获胜 '+i+' 场解锁':i===s.beast?'已出阵':'选择出阵'}</strong></div></button>`).join('')}</div>`,hint('当前胜场 '+s.wins+'，每战可召唤一次。')+btn('close','确定'),'wide')
+}
+function events(){
+  show('events','军情战报',s.logs.map(([when,log])=>`<div class="row"><small>${when}</small><div class="grow">${log}</div></div>`).join(''),btn('close','返回'))
+}
+function help(){
+  show('help','行军指南',`<div class="help">
+  <h3>一统山河</h3><p>夺取全部 12 座城池即可获胜。失去最后一城，战役结束。地图旗色表示归属，虚线连起可通行的城池，城名下方是驻军人数。</p>
+  <h3>治理城池</h3><p>点选己方城池，每次内政、征兵、调兵或出征消耗 1 道军令。每月有 5 道，不能累积。粮草耗尽会损失兵力和士气。点击「势力」查看净收。</p>
+  <h3>调兵与出征</h3><p>调兵可转移一名武将或兵力。出征最少 500 人，原城需留 100 人。攻下城池后主将与余部留守新城。无武将时由校尉领军。势力覆灭后可到「武将」招揽在野人才。</p>
+  <h3>交锋与四象</h3><p>锋矢克雁行，雁行克方圆，方圆克锋矢。突击提高攻势，也会增加损失，固守适合抵挡敌将强攻。消灭敌军或在 90 秒后保有更多兵力即胜，平手判负。神兽每战可召唤一次，胜利解锁更多神兽。</p>
+  <h3>地图与存档</h3><p>滚轮或右侧加减号缩放，拖动查看远处。战场按空格暂停。每次行动后自动保存，战斗中刷新会返回开战前。点齿轮可手动存读档，或换势力开局。</p></div>`,btn('close','知晓','red'))
+}
+function settings(){
+  const slot=loadGame(slotKey),d=slot&&G.date(slot)
+  show('setting','三国 · 山河志',`<div class="options">
+    <div class="row">${item(7)}<div class="grow"><h3>手动存档</h3><p>${slot?`${F[slot.player].lord} · ${d.year}${d.month} · ${G.own(slot).length} 城`:'暂无手动存档'}</p></div>${btn('save','保存')}${btn('load','读取','',slot?'':'disabled')}</div>
+    <div class="row">${item(6)}<div class="grow"><h3>另起战役</h3><p>选择君主，重新逐鹿中原</p></div>${btn('new','选择势力','red')}</div>
+    <div class="row">${item(5)}<div class="grow"><h3>游戏声音</h3><p>音效与配乐总开关</p></div>${btn('sound',sound?'已开启':'已关闭')}</div><div class="row">${item(3)}<div class="grow"><h3>背景乐曲</h3><p>山河调 · 琴声与战鼓</p></div>${btn('music',music?'已开启':'已关闭')}</div></div>`,hint('自动存档保存在当前浏览器。')+btn('close','继续游戏'))
+}
+function newGame(){
+  show('new','择主起兵',`<div class="lords">${F.map((f,p)=>`<button data-new="${p}" style="${colors(p)}">${face(f.head)}<h3>${seal(p)} ${f.lord}</h3><p>${s.cities[f.capital].name}起兵</p></button>`).join('')}</div>`,hint('选择君主将替换自动进度，保留手动存档。')+btn(s.end?'end':'setting','返回'))
+}
+function endGame(){
+  show('end',s.end==='won'?'山河一统':'霸业未竟',`<div class="ending">${face(F[s.player].head)}<h3>${F[s.player].lord} · ${s.end==='won'?'天下归一':'城池尽失'}</h3><p>历时 ${s.turn+1} 月　大捷 ${s.wins} 场　占领 ${G.own(s).length} 城</p></div>`,(loadGame(slotKey)?btn('load','读取存档'):'')+btn('new','再启征程','red'),'',true)
+}
+function chooseOrder(type){
+  const defense=type==='defend',transfer=type==='transfer',reverse=type==='attack'
+  const list=G.adj(s.selected).filter(id=>(s.cities[id].owner===s.player)===(transfer||reverse))
+  if(!defense&&!list.length){
+    const neighbors=G.adj(s.selected).map(id=>btn('locate',s.cities[id].name,'',`data-id="${id}"`)).join('')
+    return show('near',current().name+' · 相邻城池',hint(transfer?'周边没有己方城池可以调兵。':reverse?'此城与我方领地尚未相连，需先夺取邻城。':'此城没有相邻敌城，可先调兵至前线。')+'<div class="chips">'+neighbors+'</div>',btn('close','返回'))
+  }
+  if(!defense&&lack())return
+  draft={type,defense,transfer,reverse,list,form:0}
+  pick(defense?s.invasion.from:list[0])
+}
+function pick(id){
+  const d=draft
+  d.from=d.defense||d.reverse?id:s.selected;d.to=d.defense||d.reverse?s.selected:id
+  const a=s.cities[d.from],b=s.cities[d.to]
+  const hs=G.at(s,d.defense?d.to:d.from)
+  d.hid=hs.slice().sort((a,b)=>b.war-a.war)[0]?.id??-1
+  d.max=d.transfer?Math.max(0,Math.min(a.army-100,30000-b.army)):a.army-100
+  d.n=d.defense?b.army:Math.max(0,Math.min(d.max,Math.floor(a.army*(d.transfer?.5:.8)/100)*100))
+  if(!d.transfer&&!d.defense&&d.max>=500)d.n=Math.max(500,d.n)
+  d.foe=((d.defense?d.from:d.to)+s.turn)%3
+  d.form=(d.foe+1)%3
+  orderDialog()
+}
+function orderDialog(){
+  const d=draft,{from,to,form,foe,transfer,defense,reverse,hid,list,n}=d
+  const a=s.cities[from],b=s.cities[to],home=defense?b:a,op=defense?a:b
+  const hs=G.at(s,home.id),h=s.heroes[hid]||G.militia
+  const choices=defense?'':`<div class="choices"><label>${reverse?'起兵城':'目标城'}</label>${list.map(id=>`<button class="btn ${id===(reverse?from:to)?'sel':''}" data-pick="${id}">${s.cities[id].name}</button>`).join('')}</div>`
+  const leaders=hs.map(t=>`<button class="leader ${t.id===hid?'sel':''}" data-hid="${t.id}">${face(t.id)}${t.name}</button>`).join('')
+  const slider=defense?'':`<div class="slab"><div class="rangehead"><label>${transfer?'调动':'出征'}兵力　<b id="number">${fmt(n)}</b></label><small id="leftover"></small></div><input id="amount" type="range" min="${transfer?0:Math.min(500,d.max)}" step="1" max="${d.max}" value="${n}" aria-label="兵力"><div class="quick">${[.25,.5,.8,1].map(x=>`<button data-ratio="${x}">${x===1?'最大':x*100+'%'}</button>`).join('')}</div></div>`
+  const formation=transfer?'':`<div class="choices"><label>阵形</label>${G.formations.map((f,i)=>`<button class="btn ${form===i?'sel':''}" data-form="${i}">${f[0]}</button>`).join('')}</div>
+  ${hint(G.formations[form][1]+'　·　敌军 '+G.formations[foe][0])}`
+  show('order',defense?b.name+'告急':transfer?'调兵遣将':'出征部署',`<div class="brief">${seal(home.owner)}<div><h3>${home.name}</h3><small>驻军 ${fmt(home.army)}</small></div>${defense?'来犯':icon('arrow')}<div><h3>${op.name}</h3><small>${defense?'来兵 '+fmt(s.invasion.n):'驻军 '+fmt(op.army)}</small></div>${seal(op.owner)}</div>
+    ${choices}<div class="choices"><label>${transfer?'随军':'主将'}</label><div class="leaders">${leaders}${transfer||!hs.length?`<button class="btn ${hid===-1?'sel':''}" data-hid="-1">${transfer?'仅兵力':'守备校尉'}</button>`:''}</div></div>
+    ${transfer?'':hint(h.name+' · '+h.skill+'　'+G.spells[h.type])}${slider}${formation}`,
+    (defense?hint('我军全员守城，无需军令。'):`<div id="cost"></div>`)+btn('go',transfer?'确认调兵':defense?'迎战':'挥师出征','red'),'',defense)
+  if(!defense)updateAmount(n)
+}
+function updateAmount(v){
+  const d=draft,a=s.cities[d.from]
+  d.n=Math.max(d.transfer?0:Math.min(500,d.max),Math.min(d.max,Math.round(v)))
+  $('#amount').value=d.n;$('#number').textContent=fmt(d.n);$('#leftover').textContent=a.name+'留守 '+fmt(a.army-d.n)
+  const err=d.transfer?(!d.n&&d.hid===-1?'请选择武将或兵力':''):d.n<500?'出征至少 500 人':s.food<G.cost(d.n)?'粮草不足':''
+  $('#cost').innerHTML=err||'军令 1　'+(d.transfer?'':money(0,G.cost(d.n)))
+  $('[data-act="go"]').disabled=!!err
+}
+function go(){
+  const d=draft
+  if(d.transfer){
+    if(!G.move(s,d.from,d.to,d.n,d.hid))return toast('调兵失败，请检查兵力和军令')
+    closeDialog(true);s.selected=d.to;render();focusMap(current());toast(s.logs[0][1]);return
+  }
+  const b=d.defense?G.defend(s,d.hid,d.form):G.prepare(s,d.from,d.to,d.n,d.hid,d.form)
+  if(!b)return toast('当前无法出战')
+  closeDialog(true);fighting=true;audio('gong')
+  Battlefield.begin(b,s.cities[b.to].name)
+}
+function resultScreen(b){
+  const win=b.winner===0
+  G.resolve(s,b);fighting=false;render();focusMap(current())
+  const report=a=>`<div>${a.hero.id<0?item(4):face(a.hero.id)}<h3>${a.hero.name}</h3><p>损兵 ${fmt(a.initial-a.n)}</p><small>余部 ${fmt(a.n)}</small></div>`
+  audio(win?'win':'lose')
+  let message
+  if(win){
+    message=(b.defence?'成功击退来敌':'攻占'+current().name)+'，赏金 500。'
+    if(s.wins<=3)message+='解锁神兽「'+G.beasts[s.wins][0]+'」。'
+  }else{
+    message=b.defence?'城池失守。':'未能破城。'
+    if(b.left.n)message+='余部退回'+(b.defence?b.refuges.join('、'):s.cities[b.from].name)+'。'
+    if(b.disbanded)message+=fmt(b.disbanded)+' 人无处驻扎，已遣散。'
+  }
+  show('result',s.cities[b.to].name+'之战 · '+(win?'大捷':b.retired?'撤军':'战败'),
+    '<div class="report">'+report(b.left)+'<b>战报</b>'+report(b.right)+'</div>'+hint(message),
+    btn('back',s.end?'查看终局':'返回舆图','red'),'',true)
+}
+function back(){closeDialog(true);if(s.end)endGame()}
+function cancelRetreat(){closeDialog(true);Battlefield.resume()}
+function endMonth(){
+  G.next(s);render();audio('gong')
+  if(s.invasion){focusMap(current());chooseOrder('defend')}
+  else {let t=G.date(s);toast(t.year+' '+t.month+'　·　'+s.logs[0][1])}
+}
+function reset(state){
+  s=state;closeDialog(true);collapsed=false;focusMap(current(),true);render()
+  if(s.end)endGame()
+  else if(s.invasion)chooseOrder('defend')
+}
+function musicSwitch(){
+  music=!music
+  try{localStorage.setItem('shanhe-music',music?'on':'off')}catch{}
+  if(music){if(!sound)soundSwitch();else audio('tap')}else Score.stop()
+  settings()
+}
+function soundSwitch(){
+  sound=!sound;try{localStorage.setItem('shanhe-sound',sound?'on':'off')}catch{}
+  header();if(dialog==='setting')settings()
+  if(sound)audio('tap');else Score.stop()
+  toast(sound?'声音已开启':'声音已关闭')
+}
+const controls={
+ close:()=>closeDialog(),collapse:()=>{collapsed=!collapsed;detail()},sound:soundSwitch,music:musicSwitch,
+ plus:()=>magnify(.2),minus:()=>magnify(-.2),center:()=>focusMap(current(),true),
+ help,setting:settings,heroes:()=>heroList(),local:()=>heroList(true),events,kingdom,spirits,
+ domestic:()=>admin(false),recruit:()=>admin(true),next:endMonth,go,back,
+ march:()=>chooseOrder('march'),attack:()=>chooseOrder('attack'),transfer:()=>chooseOrder('transfer'),
+ locate:b=>{closeDialog();selectCity(+b.dataset.id,true)},
+ hire:b=>{if(G.hire(s,+b.dataset.id)){render();heroList();toast('招揽成功，已入驻'+current().name)}else toast('请选中己方城池，并备好金钱与军令')},
+ save:()=>{if(save(slotKey)){settings();toast('已保存当前战役')}},
+ load:()=>{const state=loadGame(slotKey);if(state){reset(state);toast('已读取手动存档')}else toast('尚无可读取的存档')},
+ new:newGame,end:endGame,stay:cancelRetreat,leave:()=>{closeDialog(true);Battlefield.leave()}
+}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button')
+  if(!b){if(event.target===layer)closeDialog();return}
+  const t=b.dataset
+  if(ignoreClick&&t.city!=null){ignoreClick=false;return}
+  if(t.act!=='sound')audio()
+  if(t.battle)return Battlefield.input(t.battle)
+  if(t.act)return controls[t.act]?.(b)
+  if(t.city!=null)return selectCity(+t.city)
+  if(t.do){
+    if(G.act(s,s.selected,t.do)){closeDialog();render();toast(s.logs[0][1])}
+    return
+  }
+  if(t.new!=null)return reset(G.create(+t.new))
+  if(t.spirit!=null){s.beast=+t.spirit;header();save();spirits();return}
+  if(t.pick!=null)return pick(+t.pick)
+  if(t.hid!=null){draft.hid=+t.hid;orderDialog()}
+  if(t.form!=null){draft.form=+t.form;orderDialog()}
+  if(t.ratio!=null)updateAmount(+t.ratio===1?draft.max:Math.round(s.cities[draft.from].army*+t.ratio/100)*100)
+})
+document.addEventListener('input',e=>{if(e.target.id==='amount')updateAmount(+e.target.value)})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&dialog)closeDialog()
+  else if(fighting&&!dialog&&e.code==='Space'){e.preventDefault();Battlefield.input('pause')}
+})
+view();reset(s)
+
+
+</script>
+</body>
+</html>
