@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#18241f">
 <title>三国 · 山河志</title>
 <link rel="icon" href="assets/drum.webp">
-<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=9deb6692ca') format('truetype');font-display:swap}
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=d825efd95f') format('truetype');font-display:swap}
 :root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
 *{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
 #cities{overflow:visible;pointer-events:none}
@@ -579,7 +579,7 @@ const Game = (() => {
       const owner=place>=0?places[place]?.[3]??-1:-1,city=place>=0&&owner>=0?factions[owner].capital:-1
       return {id,name,source:source(id),city,war,int,skill,type,origin,owner:city>=0?owner:-1,xp:0,found:false}
     })
-    const s={version:5,seed,searchMisses:0,player,cities,heroes,selected:factions[player].capital,turn:0,wins:0,beast:0,logs:[],invasion:null,end:null}
+    const s={version:5,seed,searchMisses:0,aiSearchMisses:Array(8).fill(0),player,cities,heroes,selected:factions[player].capital,turn:0,wins:0,beast:0,logs:[],invasion:null,end:null}
     s.ap=s.apMax=commandLimit(s)
     s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     log(s,factions[player].lord+'起兵于'+cities[s.selected].name+'，仅据一城，争天下。')
@@ -603,12 +603,12 @@ const Game = (() => {
   const commandLimit=(s,p=s.player)=>Math.min(10,4+Math.floor(serving(s,p).length/2))
   function restore(v){
     if(!v||!factions[v.player]||!v.cities?.[v.selected]||!Array.isArray(v.heroes)||!Array.isArray(v.logs))return null
-    if(v.version===5){if(v.cities.length!==places.length||v.heroes.length!==generals.length)return null;v.apMax=Math.min(10,commandLimit(v));v.ap=Math.min(v.ap,10);for(const c of v.cities){c.level??=c.capital?3:2;c.populationCap??=[8000,18000,36000,60000][c.level-1];c.population??=Math.min(c.populationCap,Math.max(6000,c.army*2));c.goldCap??=c.level*4500;c.foodCap??=c.level*12000;c.gold=Math.min(c.goldCap,c.gold??0);c.food=Math.min(c.foodCap,c.food??0)}v.gold=own(v).reduce((n,c)=>n+c.gold,0);v.food=own(v).reduce((n,c)=>n+c.food,0);return v}
+    if(v.version===5){if(v.cities.length!==places.length||v.heroes.length!==generals.length)return null;v.aiSearchMisses??=Array(8).fill(0);v.apMax=Math.min(10,commandLimit(v));v.ap=Math.min(v.ap,10);for(const c of v.cities){c.level??=c.capital?3:2;c.populationCap??=[8000,18000,36000,60000][c.level-1];c.population??=Math.min(c.populationCap,Math.max(6000,c.army*2));c.goldCap??=c.level*4500;c.foodCap??=c.level*12000;c.gold=Math.min(c.goldCap,c.gold??0);c.food=Math.min(c.foodCap,c.food??0)}v.gold=own(v).reduce((n,c)=>n+c.gold,0);v.food=own(v).reduce((n,c)=>n+c.food,0);return v}
     const legacy=v.version===1&&v.cities.length===12&&v.heroes.length===16
     const previous=v.version===2&&v.cities.length===24&&v.heroes.length===50||(v.version===3||v.version===4)&&v.cities.length===24&&v.heroes.length===80
     if(!legacy&&!previous)return null
     const base=create(v.player)
-    const s={...v,version:5,seed:v.seed??base.seed,searchMisses:v.searchMisses??0,cities:base.cities,heroes:base.heroes,apMax:v.apMax??5}
+    const s={...v,version:5,seed:v.seed??base.seed,searchMisses:v.searchMisses??0,aiSearchMisses:v.aiSearchMisses??Array(8).fill(0),cities:base.cities,heroes:base.heroes,apMax:v.apMax??5}
     for(const c of s.cities){
       const old=v.cities[c.id]
       if(old){Object.assign(c,old,{x:c.x,y:c.y,capital:c.capital});c.level??=old.capital?3:2;c.populationCap??=[8000,18000,36000,60000][c.level-1];c.population??=Math.min(c.populationCap,Math.max(3200,c.army*3+7000));c.goldCap??=c.level*4500;c.foodCap??=c.level*12000;c.gold??=Math.min(c.goldCap,Math.ceil((v.gold||12600)/Math.max(1,v.cities.length)));c.food??=Math.min(c.foodCap,Math.ceil((v.food||28600)/Math.max(1,v.cities.length)))}
@@ -761,6 +761,74 @@ const Game = (() => {
     s.end=num===s.cities.length?'won':num===0?'lost':null
     if(s.end)log(s,s.end==='won'?'三十城尽归麾下，天下一统。':'最后一座城池失守。')
   }
+  function aiSeek(s,p){
+    const towns=own(s,p),staff=serving(s,p).length
+    if(!towns.length||staff>=14)return false
+    const available=s.heroes.filter(h=>h.city===-1&&h.owner<0&&arrival(h)<=s.turn)
+    const buyer=towns.filter(c=>c.gold>=1000).sort((a,b)=>b.gold-a.gold)[0]
+    if(!available.length||!buyer)return false
+    s.aiSearchMisses??=Array(8).fill(0)
+    const misses=s.aiSearchMisses[p]||0,chance=misses>=3?100:s.turn<6?72:s.turn<18?58:s.turn<36?44:32
+    if(roll(s)*100>=chance){s.aiSearchMisses[p]=misses+1;return false}
+    const local=available.filter(h=>h.origin===buyer.id),near=available.filter(h=>adj(buyer.id).includes(h.origin))
+    const pool=local.length?local:near.length?near:available
+    const h=pool.map(hero=>({hero,score:hero.war+hero.int*.78+roll(s)*12})).sort((a,b)=>b.score-a.score)[0].hero
+    h.city=buyer.id;h.owner=p;h.found=true;delete h.hiddenUntil;buyer.gold-=1000
+    s.aiSearchMisses[p]=0;s.gold=own(s).reduce((n,c)=>n+c.gold,0)
+    log(s,'访贤 · '+factions[p].lord+'征召'+h.name+'入驻'+buyer.name+'。')
+    return true
+  }
+  function aiDevelop(s,p){
+    let towns=own(s,p)
+    if(!towns.length)return
+    const budget=Math.min(towns.length,1+Math.floor(s.turn/8)),used=new Set()
+    for(let turn=0;turn<budget;turn++){
+      let choices=[]
+      for(const c of towns){
+        if(used.has(c.id))continue
+        const v=civic(s,c.id),neighbors=adj(c.id).map(id=>s.cities[id]).filter(x=>x.owner!==p)
+        if(c.gold>=500&&c.farm<6)choices.push({c,a:'farm',score:(c.food<4500?10+(4500-c.food)/800:c.farm<3?4:1)})
+        if(c.gold>=550&&c.trade<6)choices.push({c,a:'trade',score:(c.gold<1800?10+(1800-c.gold)/350:c.trade<3?4:1)})
+        if(c.gold>=600&&c.food>=800&&v.recruit>=50&&c.population>=1000+Math.ceil(v.recruit*.12)&&c.army<22000)choices.push({c,a:'recruit',score:7+Math.max(0,14000-c.army)/1600})
+        if(c.gold>=450&&c.wall<100&&neighbors.some(x=>x.army>c.army*.58))choices.push({c,a:'wall',score:8+Math.max(0,72-c.wall)/12})
+        if(c.gold>=250&&c.food>=500&&c.morale<48)choices.push({c,a:'feast',score:6})
+      }
+      if(!choices.length)break
+      choices.sort((a,b)=>b.score-a.score)
+      const {c,a}=choices[0],r=actions[a],v=civic(s,c.id)
+      if(c.gold<r[1]||c.food<r[2]){used.add(c.id);continue}
+      c.gold-=r[1];c.food-=r[2];used.add(c.id)
+      if(a==='recruit'){c.army+=v.recruit;c.population-=Math.ceil(v.recruit*.12)}
+      else if(a==='wall')c.wall+=v.wall
+      else if(a==='feast')c.morale+=v.feast
+      else c[a]++
+    }
+    s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
+  }
+  function aiAttack(s){
+    const options=[]
+    for(let p=0;p<factions.length;p++){
+      if(p===s.player)continue
+      for(const a of own(s,p))for(const id of adj(a.id)){
+        const b=s.cities[id]
+        if(b.owner===p)continue
+        const n=Math.floor(a.army*.72/100)*100
+        if(n<1000||a.food<cost(n))continue
+        const ratio=n/(b.army+b.wall*15+1300),isPlayer=b.owner===s.player
+        if(ratio<(isPlayer?.62:b.owner<0?.82:.88))continue
+        const targetWeight=isPlayer?1.68:b.owner<0?.91:1.05
+        options.push({a,b,n,p,ratio,score:ratio*targetWeight+roll(s)*.055})
+      }
+    }
+    if(!options.length)return false
+    options.sort((a,b)=>b.score-a.score)
+    const {a,b,n,p}=options[0],costFood=cost(n)
+    a.food-=costFood;s.food=own(s).reduce((v,c)=>v+c.food,0)
+    const fight=start(s,a.id,b.id,n,lineup(s,a.id).map(h=>h.id),(a.id+s.turn)%3,false)
+    if(!fight){a.food+=costFood;return false}
+    fight.rival=true;fight.spent=true;finish(fight);resolve(s,fight)
+    return true
+  }
   function next(s){
     if(s.end||s.invasion)return
     const inc=income(s)
@@ -778,20 +846,9 @@ const Game = (() => {
     s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     const delta=events.join(' ')
     log(s,'月初收支 · 领地收入 金钱 +'+fmt(inc.gold)+'，粮草 '+(inc.food>=0?'+':'')+fmt(inc.food)+'。'+delta+(!own(s).some(c=>c.food>0)?'军粮不足，士气与兵力下降。':''))
-    // Limit each month to one player defence. Neighbouring AI states fight each other too.
-    if(s.turn%3===0){
-      let rival=[]
-      for(let a of s.cities)for(let id of adj(a.id)){
-        let b=s.cities[id]
-        if(a.owner>=0&&b.owner>=0&&a.owner!==s.player&&b.owner!==s.player&&a.owner!==b.owner&&a.army>b.army*1.45)rival.push([a,b])
-      }
-      if(rival.length){
-        const [a,b]=rival[s.turn%rival.length],n=Math.floor(a.army*0.7)
-        const btl=start(s,a.id,b.id,n,lineup(s,a.id).map(h=>h.id),(a.id+s.turn)%3,false)
-        btl.rival=true;btl.spent=true
-        finish(btl);resolve(s,btl)
-      }
-    }
+    // Computer lords manage their own treasuries and seek room to expand.
+    for(let p=0;p<factions.length;p++)if(p!==s.player){aiSeek(s,p);aiDevelop(s,p)}
+    aiAttack(s)
     const arrivals=s.heroes.filter(h=>h.city===-1&&!h.found&&arrival(h)===s.turn)
     if(arrivals.length)log(s,'访贤消息 · 又有 '+arrivals.length+' 名武将出山，可在己城寻访。')
     let candidates=[]
@@ -1112,30 +1169,30 @@ const Game = (() => {
 })()
 if(typeof module!=='undefined')module.exports=Game
 </script>
-<script>// Original pentatonic theme, synthesised locally with a short echo on the strings.
+<script>// Seasonal light themes are synthesised locally, so the game needs no audio downloads.
 const Score=(()=>{
-  const verse=[
-    0,null,4,7,9,null,7,4, 2,null,null,0,2,null,-3,null,
-    0,2,4,null,7,9,12,null, 9,null,7,4,2,null,null,null,
-    7,null,9,12,14,null,12,9, 7,4,null,2,4,null,null,null,
-    4,2,0,null,-3,0,2,4, 2,null,0,null,null,null,null,null
-  ]
+  const verse=[0,null,4,7,9,null,7,4,2,null,null,0,2,null,-3,null,0,2,4,null,7,9,12,null,9,null,7,4,2,null,null,null,7,null,9,12,14,null,12,9,7,4,null,2,4,null,null,null,4,2,0,null,-3,0,2,4,2,null,0,null,null,null,null,null]
   const bass=[-12,-15,-17,-15,-20,-17,-15,-12]
-  let id,out
-  function play(ctx){
+  const styles={
+    spring:{name:'春',tempo:.48,battle:.34,root:0,echo:.31,wave:'sine',partials:[[1,1,1],[2.005,.3,.55],[3.01,.1,.3]],bright:.072},
+    summer:{name:'夏',tempo:.42,battle:.3,root:2,echo:.22,wave:'triangle',partials:[[1,1,1],[2,.24,.5],[3,.12,.3]],bright:.066},
+    autumn:{name:'秋',tempo:.53,battle:.37,root:-2,echo:.38,wave:'sine',partials:[[1,1,1],[2.01,.42,.6],[4.02,.1,.28]],bright:.069},
+    winter:{name:'冬',tempo:.56,battle:.4,root:-5,echo:.46,wave:'sine',partials:[[1,1,1],[2,.2,.45],[3,.07,.24]],bright:.064}
+  }
+  let id,out,ctxRef,active='spring',desired='spring',beat=0,when=0
+  function setSeason(season){if(styles[season])desired=season}
+  function play(ctx,season){
+    setSeason(season)
     if(id)return
-    let beat=0,when=ctx.currentTime+.08
-    out=ctx.createGain();out.gain.value=.39;out.connect(ctx.destination)
+    ctxRef=ctx;beat=0;when=ctx.currentTime+.08;active=desired
+    out=ctx.createGain();out.gain.value=.34;out.connect(ctx.destination)
     const echo=ctx.createDelay(),tail=ctx.createGain()
-    echo.delayTime.value=.31;tail.gain.value=.18;out.connect(echo);echo.connect(tail);tail.connect(ctx.destination)
-    function note(time,semi,len,peak){
-      const hz=293.665*Math.pow(2,semi/12)
-      for(const [partial,amount,ring] of [[1,1,1],[2.005,.38,.52],[3.01,.17,.27],[5.024,.06,.19]]){
-        const o=ctx.createOscillator(),v=ctx.createGain()
-        o.frequency.value=hz*partial
-        v.gain.setValueAtTime(0,time)
-        v.gain.linearRampToValueAtTime(peak*amount,time+.009)
-        v.gain.exponentialRampToValueAtTime(.00004,time+len*ring)
+    echo.delayTime.value=styles[active].echo;tail.gain.value=.16;out.connect(echo);echo.connect(tail);tail.connect(ctx.destination)
+    function note(time,semi,len,peak,style){
+      const hz=293.665*Math.pow(2,(semi+style.root)/12)
+      for(const [partial,amount,ring] of style.partials){
+        const o=ctx.createOscillator(),v=ctx.createGain();o.type=style.wave;o.frequency.value=hz*partial
+        v.gain.setValueAtTime(0,time);v.gain.linearRampToValueAtTime(peak*amount,time+.012);v.gain.exponentialRampToValueAtTime(.00004,time+len*ring)
         o.connect(v);v.connect(out);o.start(time);o.stop(time+len*ring+.02)
       }
     }
@@ -1143,22 +1200,19 @@ const Score=(()=>{
       if(document.hidden||ctx.state!=='running')return
       when=Math.max(ctx.currentTime+.02,when)
       while(when<ctx.currentTime+.23){
-        const i=beat%64,n=verse[i]
-        if(n!==null)note(when,n,fighting?1.2:2.8,.072)
-        if(i%8===0)note(when,bass[i/8],3.6,.09)
-        if(fighting&&i%4===2)note(when,bass[Math.floor(i/8)]+7,.65,.078)
-        when+=fighting?.32:.47;beat++
+        if(desired!==active&&beat%8===0){active=desired;echo.delayTime.setTargetAtTime(styles[active].echo,when,.25)}
+        const style=styles[active],i=beat%64,n=verse[i],tempo=fighting?style.battle:style.tempo
+        if(n!==null)note(when,n,fighting?1.15:2.6,style.bright,style)
+        if(i%8===0)note(when,bass[i/8],3.4,.078,style)
+        if(fighting&&i%4===2)note(when,bass[Math.floor(i/8)]+7,.6,.07,style)
+        when+=tempo;beat++
       }
     }
     queue();id=setInterval(queue,110)
   }
-  function stop(){
-    if(!id)return
-    clearInterval(id);id=null;out.disconnect()
-  }
-  return {play,stop}
+  function stop(){if(!id)return;clearInterval(id);id=null;out.disconnect()}
+  return {play,stop,setSeason}
 })()
-
 </script>
 <script>'use strict'
 
@@ -1483,7 +1537,7 @@ function audio(type='tap'){
   try{
     ctx??=new AudioContext()
     if(ctx.state==='suspended')ctx.resume()
-    if(music)Score.play(ctx)
+    if(music)Score.play(ctx,G.date(s).season)
     const notes={tap:[470,710],gong:[115,173,231,460],drum:[125,65],win:[392,494,587,784],lose:[440,392,330,220],skill:[293,440,587,880]}[type]
     notes.forEach((hz,i)=>{
       const o=ctx.createOscillator(),v=ctx.createGain(),start=ctx.currentTime+i*(type==='gong'?0.007:type==='tap'?0.026:0.085)
@@ -1544,6 +1598,7 @@ function drawCities(){
 }
 function header(){
   const f=F[s.player],d=G.date(s),inc=G.income(s)
+  Score.setSeason(d.season)
   $('#terrain').dataset.season=d.season
   const stat=(n,title,num,tip)=>`<div class="stat" title="${tip}">${item(n)}<span><small>${title}</small><b>${num}</b></span></div>`
   $('#header').innerHTML=`<button class="lord" data-act="kingdom" title="我方势力">${face(f.head)}${seal(s.player)}<div><div class="name">${f.lord}<i class="triangle"></i></div><small>城池　${G.own(s).length} / ${s.cities.length}</small></div></button>
@@ -1742,6 +1797,7 @@ function events(){
 function help(){
   show('help','行军指南',`<div class="help">
   <h3>一统山河</h3><p>夺取全部 30 座城池即可获胜。失去最后一城，战役结束。地图旗色表示归属，野旗表示中立，虚线连起可通行城池。各城有独立地标、特色简介和本地库存。</p>
+  <h3>群雄动向</h3><p>电脑势力会按本城钱粮发展农田、市集、城防与军队，定期寻访并征召在野武将，也会主动争夺相邻城池。兵力合适时更倾向进攻玩家领地；各势力的招贤、建设与出兵均受本地资源约束。</p>
   <h3>治理城池</h3><p>点选己方城池，每次内政、征兵、调兵或出征消耗 1 道军令。每月基础 4 道，每 2 名在职武将再加 1 道，最多 10 道，下月刷新，不能累积。粮草耗尽会损失兵力和士气。驻城武力最高者提高征兵量与城防，智力最高者提高市集收益，二者共同提升粮产、城防与犒赏效果。点击「势力」查看净收。</p>
   <h3>人口与城池资源</h3><p>每城拥有独立人口、金钱和粮草。人口每月增长，城池随农田与市集发展升级并提升人口与资源上限；征兵消耗人口并受本城粮钱约束。金钱粮草不可跨城调用，调兵界面可选择随军运送，并受目标城容量限制。</p><h3>月度事件</h3><p>隔月可能出现洪水、蝗灾、流民、丰收或宝藏等事件，影响发生城池的人口、金钱或粮草。</p><h3>寻访与征召</h3><p>天下共有 80 名武将，可在「武将 → 人物志」查阅出处与属性。36 名隐士分九批出山，首月可访 8 人。相遇率从 85% 逐步降至 25%，连续三次未遇，下次必遇。搜索每次花费 300 金、1 军令，征召花费 1,000 金、1 军令。未出山时无需搜索。</p>
   <h3>战后招降</h3><p>胜方自动招降对方出战武将，逐人按性格判定，主动撤军者的归降率减半。尚有城池的君主不会归降。归降者留驻战场所在城，拒降者归队。势力覆灭后，拒降者隐居两个月再接受寻访，未出战者可直接征召。</p>
@@ -1751,6 +1807,7 @@ function help(){
   <h3>交锋与四象</h3><p>锋矢克雁行，雁行克方圆，方圆克锋矢。突击提高攻势，也会增加损失，固守适合抵挡敌将强攻。一方兵力和所有武将体力都归零时战斗结束，不限时。武力提高武将体力和军队攻势，智力降低部队受到的普攻伤害。神兽每战可召唤一次，胜利解锁更多神兽。</p>
   <h3>战场动效</h3><p>武将施展战法时会策马突进并触发对应光效，阵前单挑会显示两将冲锋与兵刃交锋。战场保留原有行军、冲阵、弓矢和神兽特效。</p>
   <h3>阵前单挑</h3><p>双方每战各能挑战一次。被挑战者智力越高，越容易获得拒绝选项。猛攻克佯攻，佯攻克格挡，格挡克猛攻。败者当场被俘，失去指挥、羁绊与出招能力，本场不能再战。己方获胜可救回俘将，否则按战后招降处理。快速结算由电脑应战。</p>
+  <h3>四季配乐</h3><p>开启背景音乐后，会依当前月份在春、夏、秋、冬之间切换不同旋律、音色与节奏。浏览器需先有一次操作才能播放声音。</p>
   <h3>地图与存档</h3><p>滚轮或右侧加减号缩放，拖动查看远处。战场按空格暂停。每次行动后自动保存，战斗中刷新会返回开战前。点齿轮可手动存读档，或换势力开局。</p></div>`,btn('close','知晓','red'))
 }
 function settings(){
@@ -1758,7 +1815,7 @@ function settings(){
   show('setting','三国 · 山河志',`<div class="options">
     <div class="row">${item(7)}<div class="grow"><h3>手动存档</h3><p>${slot?`${F[slot.player].lord} · ${d.year}${d.month} · ${G.own(slot).length} 城`:'暂无手动存档'}</p></div>${btn('save','保存')}${btn('load','读取','',slot?'':'disabled')}</div>
     <div class="row">${item(6)}<div class="grow"><h3>另起战役</h3><p>选择君主，重新逐鹿中原</p></div>${btn('new','选择势力','red')}</div>
-    <div class="row">${item(5)}<div class="grow"><h3>游戏声音</h3><p>音效与配乐总开关</p></div>${btn('sound',sound?'已开启':'已关闭')}</div><div class="row">${item(3)}<div class="grow"><h3>背景乐曲</h3><p>山河调 · 琴声与战鼓</p></div>${btn('music',music?'已开启':'已关闭')}</div></div>`,hint('自动存档保存在当前浏览器。')+btn('close','继续游戏'))
+    <div class="row">${item(5)}<div class="grow"><h3>游戏声音</h3><p>音效与配乐总开关</p></div>${btn('sound',sound?'已开启':'已关闭')}</div><div class="row">${item(3)}<div class="grow"><h3>四季背景音乐</h3><p>春夏秋冬四种轻音乐，随季节切换</p></div>${btn('music',music?'已开启':'已关闭')}</div></div>`,hint('自动存档保存在当前浏览器。')+btn('close','继续游戏'))
 }
 function confirmAbandon(){
   const c=current(),adjacent=G.adj(c.id).filter(id=>s.cities[id].owner===s.player&&s.cities[id].army<30000)
