@@ -524,6 +524,7 @@ const Game = (() => {
     }))
     const s={version:4,seed,searchMisses:0,player,cities,heroes,selected:factions[player].capital,turn:0,wins:0,beast:0,logs:[],invasion:null,end:null}
     s.ap=s.apMax=commandLimit(s)
+    s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     log(s,factions[player].lord+'起兵于'+cities[s.selected].name+'，据三城，争天下。')
     return s
   }
@@ -676,6 +677,7 @@ const Game = (() => {
   }
   function check(s) {
     regroup(s)
+    s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     const num=own(s).length
     s.end=num===s.cities.length?'won':num===0?'lost':null
     if(s.end)log(s,s.end==='won'?'二十四城尽归麾下，天下一统。':'最后一座城池失守。')
