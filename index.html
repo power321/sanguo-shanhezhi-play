@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#18241f">
 <title>三国 · 山河志</title>
 <link rel="icon" href="assets/drum.webp">
-<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=d57b0df428') format('truetype');font-display:swap}
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=12a4a4dce5') format('truetype');font-display:swap}
 :root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
 *{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
 #cities{overflow:visible;pointer-events:none}
@@ -201,6 +201,34 @@
 .search-info h3{margin-bottom:.22rem}
 .search-box .search-price{grid-column:1/-1;padding-top:.52rem;border-top:1px solid #736046}
 .content .hire-news.miss{background:#47311f80;color:#ffda9d;border-color:#ba8651}
+.wild-roster .choices{gap:.4rem}
+.wild-roster .choices .btn{padding-inline:.55rem}
+.wild-roster footer .hint{display:flex;gap:.28rem .85rem;flex-wrap:wrap}
+.wild-roster footer .hint span{white-space:nowrap}
+.wild-roster .loyalty{color:#a5e8c2}
+@media(max-width:400px){
+  .wild-roster footer{flex-wrap:nowrap;gap:.5rem}
+  .wild-roster footer .hint{gap:.1rem .6rem;font-size:.86rem}
+  .wild-roster footer .btn{min-width:4.4rem;padding:.32rem .54rem}
+  .wild-roster .row.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .56rem;align-items:start}
+  .wild-roster .row.hero .grow{display:contents}
+  .wild-roster .row.hero .grow h3{grid-area:1/2;font-size:1.05rem}
+  .wild-roster .row.hero .grow>:not(h3){grid-column:2/-1}
+  .wild-roster .row.hero .inspect{grid-area:1/1/3}
+  .wild-roster .row.hero .btn{grid-area:1/3;margin:.08rem 0 .18rem}
+}
+.search-town{display:flex;gap:.88rem;align-items:center;margin:.82rem 0;color:#f6daa3}
+.search-town select{font:inherit;flex:1;min-width:0;color:#ffe4a4;border:1px solid #b68c4f;padding:.42rem .75rem;background:#25322a}
+.search-loot{margin:.55rem 0 .84rem}
+.search-loot .loot{cursor:pointer;margin:0;padding:.32rem .6rem}
+.search-loot .loot::-webkit-details-marker{display:none}
+.search-loot .loot .relic-icon{width:3rem;flex-shrink:0}
+.search-loot .loot b{margin-left:auto;font-size:.9rem;white-space:nowrap}
+.search-loot .loot b:after{content:' ▸'}
+.search-loot[open] .loot b:after{content:' ▾'}
+.search-loot .unseal{border:1px solid #99683a;border-top:none}
+.search-loot .unseal .pedestal{height:15rem}
+.search-loot .unseal .exhibit{width:11.5rem;max-height:86%}
 .abilities{border-top:1px solid #81613380;margin-top:.46rem;padding-top:.45rem}
 .abilities summary{cursor:pointer;color:#f0cd8d;font-size:.94rem}
 .skill-preview,.offer{display:flex;gap:.8rem;align-items:center;border-bottom:1px solid #81613365;padding:.48rem 0}
@@ -906,6 +934,452 @@
   .gear-case span small{font-size:.77rem}
 }
 </style>
+<style>/* City hall. The governor and the ledger remain visible while comparing orders. */
+:root{
+  --prefecture:url(assets/prefecture.webp);
+  --pass:url(assets/pass.webp);
+  --ford:url(assets/ford.webp);
+  --woodland:url(assets/woodland.webp);
+}
+.city-hall,.war-room,.war-plans{--line:#b9955f66;--dim:#c0b598;--jade:#97e6bf}
+.window.city-hall{width:min(62rem,100%)}
+.city-hall>header,.war-plans>header{min-height:4.2rem;background:linear-gradient(95deg,#091715ee 3%,#201b1295 40%,#160f0619),var(--prefecture) 50% 42%/cover}
+.city-hall>.content,.war-plans>.content,.war-room>.content{padding:0}
+.hall-grid{display:grid;grid-template-columns:34% minmax(0,1fr);background:radial-gradient(ellipse at top right,#304c3d85,transparent 60%),#121f1d}
+.magistrate{display:flex;flex-direction:column;background:#0f1c1a;border-right:1px solid #816644}
+.magistrate-paint{position:relative;min-height:19.4rem;isolation:isolate;flex:1;overflow:hidden;background:linear-gradient(30deg,#091710cf,transparent 83%),var(--prefecture) center/cover}
+.magistrate-paint .hero-paint{width:99%;position:absolute;bottom:-1.55rem;right:-1.25rem;filter:drop-shadow(0 .2rem .5rem #1c170e);mask-image:linear-gradient(to right,transparent,#000 13%)}
+.magistrate-paint>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:start;justify-content:end;padding:1.04rem 1.23rem;background:linear-gradient(0deg,#0c1b19 0%,transparent 54%),radial-gradient(ellipse at bottom left,#091a17 6%,transparent 72%);text-shadow:0 2px 2px #000}
+.magistrate-paint span{background:#692717e8;color:#ffe4ac;border:1px solid #bc9454;font-size:.85rem;padding:.16rem .45rem;letter-spacing:.09em}
+.magistrate-paint h3{font:2.58rem/1.28 var(--brush);letter-spacing:.12em}
+.magistrate .offices{margin:0 .95rem;padding:.74rem 0;gap:.36rem;background:none;border:0;border-block:1px solid var(--line);justify-content:space-between}
+.magistrate .offices>div{gap:.56rem;font-size:.95rem}
+.magistrate .offices .face,.magistrate .offices .ico{width:2.66rem}
+.magistrate .offices small,.city-hall .rule,.ledger>p,.city-hall .hall-title small{font-size:.86rem;color:var(--dim)}
+.ledger{padding:.8rem 1rem .9rem}
+.ledger h4,.hall-title,.work-note,.edict-apply,.hall-cost{display:flex;align-items:center;justify-content:space-between;gap:.68rem}
+.ledger h4{margin:0 0 .46rem;color:#f7d795;letter-spacing:.1em}
+.ledger h4 small{font-weight:400;font-size:.8rem;letter-spacing:0}
+.ledger>div{display:grid;grid-template-columns:2.28rem auto 1fr auto;align-items:baseline;column-gap:.33rem;font-size:.92rem;line-height:1.96;white-space:nowrap}
+.ledger>div strong{font:600 1.05rem Georgia,var(--serif);color:#fff1c7;font-variant-numeric:tabular-nums}
+.ledger>div small,.ledger>p{font-size:.82rem}
+.ledger>div em,.impact span b{color:var(--jade)}
+.ledger>div .fall,.impact span b.loss{color:#ff9a76}
+.ledger>p{margin-top:.44rem}
+.hall-main{padding:1rem 1.24rem 1.1rem;min-width:0}
+.hall-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.hall-tabs button,.workshop,.edicts button,.officials button,.war-room .armies button,.assign button{border:1px solid #7c714e;box-shadow:inset 0 0 0 .14rem #0e1d1b85;background:linear-gradient(#253630,#16231f);color:#f8e4b5}
+.hall-tabs button{font:1.36rem/1.88 var(--brush);letter-spacing:.15em}
+.hall-tabs i{position:absolute;width:.39rem;height:.39rem;top:.43rem;right:.52rem;background:var(--jade);border-radius:50%;box-shadow:0 0 .36rem #93efb1}
+.city-hall button[aria-pressed="true"],.war-room button[aria-pressed="true"]:not(.leader){border-color:#efc373;background:linear-gradient(125deg,#76522899,#473718);box-shadow:inset 0 0 0 .17rem #bc843a63,inset 0 0 1.2rem #d482262b;color:#ffe7a1}
+.hall-title{margin:1rem 0 .58rem;flex-wrap:wrap;gap:.3rem}
+.hall-title h3{font-size:1.12rem;letter-spacing:.04em}
+.city-order{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.74rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.city-order>.ico{width:2.66rem;height:2.66rem}
+.city-order h3{font-size:1.08rem}
+.city-order p,.work-note p,.edict-apply p{font-size:.88rem;line-height:1.55}
+.city-order .btn,.work-note .btn,.edict-apply .btn{font-size:1rem;min-height:2.3rem;padding:.33rem .78rem}
+.open-site,.construction{display:grid;grid-template-columns:1fr auto;gap:.2rem .9rem;align-items:center;text-align:left;width:100%;background:#102d24;border:1px solid #62886b;padding:.65rem .86rem;margin-top:.55rem;color:#b4edc5}
+.open-site svg{width:1.34rem}
+.construction small{color:var(--jade);text-align:right;font-size:.85rem}
+.work-meter,.counsel-gauge{display:block;overflow:hidden;height:.33rem;background:#07130e;outline:1px solid #c599544a}
+.work-meter i,.counsel-gauge i{display:block;height:100%;background:linear-gradient(90deg,#3a8567,#a6f4cc)}
+.city-hall .rule{margin-top:.74rem;line-height:1.56}
+.workshops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.workshop{display:grid;grid-template-columns:1fr auto;place-items:center;gap:.27rem;padding:.28rem .55rem .43rem;position:relative;isolation:isolate}
+.workshop:before,.estate{grid-area:1/1/2/-1}
+.workshop:before{content:"";width:calc(100% + .56rem);height:100%;background:radial-gradient(ellipse at center,#fff5cf 15%,#efd9a6 68%,#ab7d49);border:1px solid #8f6836;box-shadow:inset 0 0 0 .12rem #dbb576}
+.estate{display:block;width:100%;max-width:7.1rem;aspect-ratio:1;background:url(assets/estates.webp) no-repeat;background-size:300% 200%;clip-path:inset(1.2%);mix-blend-mode:multiply}
+.workshop strong{font:1.25rem var(--brush);justify-self:start;color:#ffe6b0}
+.workshop small{font-size:.8rem}
+.workshop.complete small{color:var(--jade)}
+.workshop[aria-pressed="true"] .estate{animation:pick-estate .36s ease-out}
+@keyframes pick-estate{0%{scale:.9}70%{scale:1.06}}
+.work-note,.edict-apply{margin-top:.73rem;background:#0c161399;border-left:.18rem solid #c49a58;padding:.62rem .84rem}
+.work-note h3{font-size:1.1rem}
+.work-note>div:last-child{display:grid;justify-items:center;gap:.38rem}
+.work-note p{color:var(--jade);margin:.23rem 0}
+.work-note small{font-size:.82rem}
+.officials,.edicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52rem}
+.officials{max-height:18.5rem;overflow:auto;padding:.17rem .32rem .17rem 0;scrollbar-width:thin;scrollbar-color:#a28047 #18241f}
+.officials button,.edicts button{text-align:left;padding:.64rem;display:flex;align-items:center;gap:.72rem;white-space:normal}
+.officials .face{width:3rem}
+.officials small,.edicts small{display:block;font-size:.85rem}
+.edicts button{padding:1.28rem .76rem}
+.edicts button .ico{width:2.84rem;height:2.84rem}
+.edicts strong{font-size:1.09rem}
+.impact{margin-top:.72rem;padding:.7rem .2rem;display:flex;gap:.62rem;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:.89rem;border-block:1px solid var(--line)}
+.impact small{flex-basis:100%;font-size:.82rem;line-height:1.3}
+.city-hall footer,.war-plans footer,.war-room footer{padding:.67rem 1.16rem}
+.hall-cost{margin-right:auto;gap:1.25rem;font-size:.92rem;color:#efcf8b}
+.hall-cost .money .ico:not(:first-child){margin-left:.88rem}
+@media(max-width:880px){
+  .hall-grid{grid-template-columns:35% minmax(0,1fr)}
+  .hall-main{padding:.8rem}
+  .magistrate .offices,.ledger{padding:.58rem .72rem;margin:0}
+  .magistrate .offices>div{font-size:.89rem;gap:.34rem}
+  .ledger>div{font-size:.84rem;column-gap:.21rem}
+}
+@media(max-width:720px){
+  .hall-grid{display:block}
+  .magistrate{display:grid;grid-template-columns:37% 1fr;border:0;border-bottom:1px solid var(--line)}
+  .magistrate-paint{grid-row:1/3;min-height:12.5rem}
+  .magistrate-paint .hero-paint{width:min(148%,17.8rem);right:-21%;top:.15rem;bottom:auto}
+  .magistrate-paint>div{padding:.52rem}
+  .magistrate-paint h3{font-size:1.84rem}
+  .magistrate-paint span{font-size:.72rem;letter-spacing:.01em}
+  .magistrate .offices{border-top:0}
+  .magistrate .offices small,.magistrate .offices>div{font-size:.79rem}
+  .magistrate .offices .face,.magistrate .offices .ico{width:2rem}
+  .ledger>div{font-size:.79rem;line-height:1.78;grid-template-columns:auto auto 1fr auto}
+  .ledger>div strong{font-size:.91rem}
+  .ledger>div small,.ledger>p{font-size:.74rem}
+  .ledger h4{font-size:.87rem;margin:0}
+  .ledger>p{margin-top:.18rem}
+  .hall-tabs{gap:.3rem}
+  .hall-tabs button{font-size:1.16rem;line-height:2}
+  .workshop{padding:.18rem .34rem .34rem}
+  .workshop strong{font-size:1.08rem}
+  .workshop small{font-size:.74rem}
+  .city-order{padding:.62rem 0;gap:.45rem}
+  .city-order>.ico{display:none}
+  .city-order{grid-template-columns:minmax(0,1fr) auto auto}
+  .city-order p{font-size:.82rem}
+  .city-order .money{display:grid;grid-template-columns:1fr 1fr}
+  .city-order .money .ico:not(:first-child){margin:0}
+  .work-note{padding:.56rem}
+  .work-note h3 small{padding-left:.3rem}
+  .city-hall footer{gap:.52rem;padding:.55rem .78rem}
+  .hall-cost{gap:.64rem}
+  .hall-cost,.hall-cost .money{font-size:.84rem}
+  .hall-cost .money .ico:not(:first-child){margin-left:.3rem}
+  .city-hall footer .btn{min-width:0;padding-inline:.64rem}
+  .edicts button{display:grid;justify-items:center;text-align:center;gap:.42rem;padding:.58rem .4rem}
+  .officials button{padding:.55rem .44rem;gap:.5rem}
+  .officials .face{width:2.46rem}
+  .officials small{font-size:.8rem}
+  .impact{display:grid;grid-template-columns:1fr 1fr;padding:.64rem .25rem}
+  .impact small{grid-column:1/-1}
+  .hall-title h3{font-size:1.02rem}
+  .hall-title small{font-size:.78rem}
+}
+@media(max-width:370px){
+  .magistrate{grid-template-columns:33% 1fr}
+  .magistrate .offices .face,.magistrate .offices .ico{display:none}
+  .ledger,.magistrate .offices{padding:.46rem}
+  .ledger>div small{font-size:.69rem}
+  .hall-main{padding:.6rem}
+  .city-order .btn{padding-inline:.45rem}
+  .workshop strong{font-size:.97rem}
+  .workshop small{font-size:.69rem}
+  .city-hall footer{padding-inline:.5rem}
+  .hall-cost .money .ico{width:1.11rem;height:1.11rem}
+  .work-note h3 small{display:block;padding:0}
+}
+@media(max-height:550px) and (min-width:551px){
+  .city-hall>header,.war-plans>header,.war-room>header{min-height:3.14rem}
+  .city-hall footer,.war-room footer,.war-plans footer{padding:.43rem .9rem}
+  .hall-grid{grid-template-columns:minmax(19rem,34%) minmax(0,1fr);display:grid}
+  .magistrate{display:flex}
+  .magistrate-paint{min-height:14rem;flex:0 0 14rem}
+  .magistrate-paint .hero-paint{top:-.14rem;bottom:auto;width:90%;right:0}
+  .hall-tabs{position:sticky;top:0;background:#192823;z-index:1}
+  .estate{max-width:5.2rem}
+}
+
+/* Local forecast and projects on the map */
+.sky-mark{display:inline-block;vertical-align:-.18em;width:1.18em;height:1.18em;margin-right:.32em;color:#ffe6a2}
+.sky-1,.sky-4{color:#b3e4ff}
+.sky-2,.sky-3{color:#d8f1e4}
+.city-line,.local-sky{display:flex;align-items:center}
+.city-line{gap:.54rem}
+.local-sky,.army-type{font:600 .82rem/1.3 var(--serif);white-space:nowrap;padding:.21rem .32rem;background:#0c1919d9;border:1px solid #d4ac647a;color:#f2dfa9;letter-spacing:.02em}
+.building-mark{position:absolute;top:12%;left:5%;display:grid;place-items:center;z-index:2;background:#155240;border:1px solid #f1d991;color:#d7ffdd;font:1.22rem/1 var(--brush);width:1.44rem;height:1.58rem;box-shadow:0 1px .35rem #100d07cc}
+.terrain-1{--ground:var(--pass)}
+.terrain-2{--ground:var(--ford)}
+.terrain-3{--ground:var(--woodland)}
+
+/* Deployment. Compare the expedition and the opposing garrison side by side. */
+.window.wide.war-room{width:min(78rem,100%)}
+.war-room>header{min-height:3.72rem}
+.war-room footer,.war-plans footer{padding:.72rem 1.25rem}
+.deployment-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+.muster,.war-manual{min-width:0;padding:1rem 1.24rem}
+.muster .brief{gap:1.25rem;padding-bottom:.75rem}
+.muster .choices{margin:.72rem 0 .54rem}
+.muster .choices .btn{padding:.3rem .74rem}
+.muster .leaders{gap:.46rem;max-height:8.08rem;scrollbar-width:thin;scrollbar-color:#a28047 #18241f;padding-right:.18rem}
+.muster .team-summary{margin:.52rem 0;padding:.46rem .9rem}
+.muster .team-summary p{font-size:.91rem;line-height:1.46}
+.muster .abilities{margin-top:.48rem;padding-top:.44rem}
+.muster .slab{margin:.65rem 0 0;padding:.72rem 0}
+.war-manual{background:linear-gradient(165deg,#25382f,#13221f 80%);border-left:1px solid var(--line)}
+.situation{display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-height:10.65rem;padding:1.4rem 1.04rem .76rem;border:1px solid #a98b55;color:#fff1c9;text-shadow:0 2px .2rem #000;background:linear-gradient(0deg,#061611f7,rgba(5,15,14,.66) 29%,transparent 74%),var(--ground,var(--battlefield)) center 18%/cover}
+.situation>div,.choice-title,.field-math,.planner,.plan-staff{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.situation h3{font:1.68rem var(--brush);letter-spacing:.08em}
+.situation b{font-size:1rem}
+.situation p,.counter-rule,.planner,.counsel-note{font-size:.9rem;line-height:1.65}
+.situation>small{position:absolute;right:0;top:0;background:#081f18d9;padding:.32rem .9rem;color:#e3f1db}
+.choice-title,.field-math,.planner{justify-content:space-between}
+.choice-title{margin:1rem 0 .57rem}
+.choice-title h3{letter-spacing:.12em;font-size:1.09rem;color:#f4cf88}
+.choice-title small{color:#f3c5a4;font-size:.93rem}
+.armies,.assign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.48rem}
+.armies button,.assign button,.plan-card,.counsel-btn{display:flex;align-items:center;min-width:0;gap:.55rem;text-align:left;padding:.27rem .48rem .27rem .27rem;font-size:1.04rem}
+.armies small,.assign small,.plan-notes small,.counsel-btn small,.plan-card small{display:block;font-size:.86rem;color:#e0d0ae;margin-top:.19rem}
+.scheme-art{background:url(assets/stratagems.webp) no-repeat;background-size:300% 300%;display:block;width:3.8rem;aspect-ratio:1;flex:none;box-shadow:inset 0 0 0 1px #c49756}
+.armies .scheme-art{width:39%;max-width:4.14rem}
+.armies em,.endorse{position:absolute;top:-.29rem;right:.32rem;background:#962f15;color:#fff0be;font:1.02rem/1.36 var(--brush);padding:0 .22rem .15rem;box-shadow:inset 0 0 0 1px #eab265;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+.field-math{margin-top:.8rem;font-size:.92rem;gap:.2rem;color:#e8d7ae}
+.field-math b,.planner{color:var(--jade)}
+.field-math b.minus{color:#ff9e7b}
+.counter-rule,.counsel-note{margin:.3rem 0 0;color:var(--dim)}
+.assign .face{width:34%;max-width:3.35rem}
+.planner{margin:.7rem 0;gap:.2rem .5rem}
+.add-advisor{color:#ffe29f;border-bottom:1px solid #be945c;padding:.14rem .25rem}
+.plan-notes{border-top:1px solid #a17e4d78;padding-top:.6rem}
+.plan-notes summary{cursor:pointer;color:#f5d392;font-size:.94rem;line-height:1.62}
+.plan-notes>div{display:flex;gap:.72rem;margin-top:.55rem;align-items:center;font-size:.93rem}
+.plan-notes .scheme-art{width:2.84rem}
+.review{margin-top:1rem}
+.review p{font-size:.91rem;color:#dcd5bd;margin-top:.38rem;line-height:1.52}
+.review p b{color:#aad7b5}
+
+/* Military council. Disable individual choices while keeping the reason readable. */
+.window.war-plans{width:min(54rem,100%)}
+.war-plans>.content{background:radial-gradient(ellipse at top left,#304637,#152521 70%);padding:1.12rem 1.24rem}
+.plan-staff{gap:.75rem;margin-bottom:1.07rem}
+.plan-staff>.face{width:3.92rem}
+.plan-staff div:last-child{margin-left:auto;text-align:right}
+.plan-staff p{color:#e9d0a0;margin-top:.28em;font-size:.92rem}
+.plan-staff p b{color:var(--jade)}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem}
+.plan-card{background:linear-gradient(110deg,#32473b,#1c322a);border:1px solid #bb9259;box-shadow:inset 0 0 0 .15rem #0a1711a1;white-space:normal;gap:.86rem;padding:.5rem .95rem .5rem .5rem}
+.plan-card:not(:disabled):hover{border-color:#fce5aa}
+.plan-card:disabled{opacity:1;background:#141e1bf0;filter:none;border-color:#63624d;color:#c8bc9d}
+.plan-card:disabled .scheme-art{filter:saturate(.52) brightness(.7)}
+.plan-card .scheme-art{width:27%;max-width:6.8rem}
+.plan-card strong{font:1.48rem var(--brush);letter-spacing:.1em}
+.plan-card em{font-size:.86rem;color:var(--gold);margin-left:.4rem;white-space:nowrap}
+.plan-card small{font-size:.91rem;line-height:1.52}
+.plan-card small:first-of-type{color:var(--jade)}
+.plan-card:disabled small:first-of-type{color:#ffb28d}
+.plan-card:disabled small:last-of-type{color:#bfb69e}
+.endorse{font-size:1.26rem;right:.6rem}
+.counsel-note{margin-top:1rem}
+
+/* Battle HUD and climate light. */
+#battle[class*="terrain-"]{background-image:var(--ground,var(--battlefield))}
+#battle[data-weather="1"]::before{background:linear-gradient(#0b172cbc,#0a1b3490 36%,#10233c55 69%,#14283eaa)}
+#battle[data-weather="2"]::before{background:linear-gradient(#09151e8a,#aabbbe50 36%,#dfebdf3b 69%,#20312c9a)}
+#battle[data-weather="4"]::before{background:linear-gradient(#242d4096,#9fb5d957 34%,#e7eff373 76%,#131d3794)}
+.army-type{line-height:1;padding:.21rem .46rem;color:#ffdd97;border-color:#af8955bf;letter-spacing:.12em}
+.battle-climate{margin:.33rem auto 0;font-size:.86rem;white-space:nowrap;max-width:max-content;background:#14241fee;padding:.19rem .48rem;color:#ffebbc;border:1px solid #ac8b53cf}
+.camp-info{position:relative;min-width:0}
+.conditions:not(:empty){position:absolute;top:calc(100% + .58rem);background:#201812ee;border:1px solid #d09347;padding:.22rem .72rem;color:#ffde9b;font-size:.88rem}
+.right .conditions{right:0}
+.hp-card.military-advisor{position:relative;border-color:#77cfb6}
+.military-advisor:before{content:"军师";position:absolute;bottom:-.42rem;left:.5rem;background:#184739;border:1px solid #86b297;letter-spacing:.14em;color:#d8ffe9;font-size:.68rem;padding:.05rem .26rem}
+.right .military-advisor:before{left:auto;right:.5rem}
+.command-ribbon{position:absolute;bottom:calc(100% + .54rem);inset-inline:0;display:flex;gap:.6rem;justify-content:center;align-items:center;pointer-events:none}
+.command-ribbon .ultimate-row{position:static;width:auto;transform:none;flex-wrap:wrap}
+.command-ribbon .ultimate-row:empty{display:none}
+.command-ribbon button{pointer-events:auto}
+.counsel-btn{background:linear-gradient(120deg,#1d372d,#122320);border:1px solid #b79861;box-shadow:inset 0 0 0 .13rem #091713,0 .2rem .44rem #0b100c80;min-width:max-content;line-height:1.06;padding:.27rem .62rem .27rem .28rem}
+.counsel-btn.ready{background:linear-gradient(120deg,#276048,#0a372b);border-color:#e4cb81;box-shadow:inset 0 0 0 .13rem #091713,0 0 .65rem #8ce6ab8c}
+.counsel-btn .face{width:3.12rem}
+.counsel-btn>span{display:grid;align-items:baseline;grid-template-columns:auto 1fr;gap:.32rem .53rem}
+.counsel-btn b{font:1.48rem/1 var(--brush);letter-spacing:.12em}
+.counsel-btn small{font:600 .92rem/1.1 Georgia,var(--serif);color:#c6efce;min-width:4.1rem;text-align:right}
+.counsel-gauge{grid-column:1/-1}
+@media(max-width:1160px){
+  .muster,.war-manual{padding:.89rem .94rem}
+  .muster .brief{gap:.88rem}
+  .armies button,.assign button{font-size:.96rem;padding-right:.27rem;gap:.37rem}
+  .armies small,.assign small{font-size:.8rem;letter-spacing:0}
+  .armies em{right:.12rem;font-size:.83rem}
+  .clock h2{font-size:1.7rem}
+}
+@media(max-width:880px){
+  .city-line{gap:.27rem}
+  .local-sky{font-size:.76rem;letter-spacing:0}
+  .muster .brief{gap:.61rem}
+  .muster .brief>div{min-width:5.1rem}
+  .armies,.assign{gap:.32rem}
+  .armies .scheme-art{width:34%}
+  .armies button,.assign button{font-size:.94rem}
+  .armies small,.assign small{font-size:.78rem;letter-spacing:-.03em}
+  .armies em{left:-.1rem;right:auto}
+  .military-advisor:before,.right .military-advisor:before{bottom:-.58rem;right:auto;left:50%;transform:translateX(-50%);font-size:.63rem;line-height:1.06}
+  .battle-climate{font-size:.76rem;letter-spacing:0;padding:.21rem .25rem}
+}
+@media(max-width:765px){
+  .deployment-grid{grid-template-columns:minmax(0,1fr)}
+  .war-manual{border:0;border-top:1px solid var(--line)}
+  .armies button,.assign button{font-size:1rem}
+  .armies .scheme-art{width:38%}
+  .plan-grid{grid-template-columns:minmax(0,1fr)}
+  .plan-card .scheme-art{max-width:5.65rem}
+  .plan-card small{font-size:.95rem}
+  .plan-staff{gap:.6rem}
+  .plan-staff>.face{width:3.23rem}
+  .plan-staff h3{font-size:1.05rem}
+  .plan-staff p{font-size:.86rem}
+  .war-plans>.content,.war-plans footer{padding:.9rem}
+}
+@media(max-width:620px){
+  .local-sky{font-size:.76rem;padding:.14rem .28rem}
+  .city-line{gap:.48rem}
+  .war-room footer,.war-plans footer{gap:.44rem;justify-content:space-between;flex-wrap:nowrap;padding:.62rem .8rem}
+  .war-room footer .btn,.war-plans footer .btn{min-width:0;padding:.42rem .7rem}
+  .war-plans footer>.hint{font-size:.88rem}
+  .plan-staff{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem}
+  .plan-staff div:last-child{grid-column:1/-1;display:flex;width:100%;justify-content:space-between;align-items:center;gap:.24rem;flex-wrap:wrap}
+  .plan-card{padding:.4rem .58rem .4rem .4rem;gap:.64rem}
+  .choice-title small,.field-math{font-size:.91rem}
+  .armies small,.assign small{font-size:.82rem}
+  .conditions:not(:empty){font-size:.78rem;padding:.1rem .26rem;top:calc(100% + .9rem)}
+  .army-type{letter-spacing:0;font-size:.76rem;padding:.2rem}
+  .battle-climate{margin:0;font-size:.87rem}
+  .clock h2{font-size:1.4rem}
+  .clock{top:13.15rem;gap:.6rem}
+  .clock span{font-size:1rem}
+  .command-ribbon{bottom:calc(100% + .32rem);gap:.4rem}
+  .counsel-btn{gap:.26rem;padding:.19rem .37rem .19rem .2rem}
+  .counsel-btn .face{width:2.52rem}
+  .counsel-btn b{font-size:1.16rem}
+  .counsel-btn>span{gap:.2rem}
+  .counsel-btn small{font-size:.78rem;min-width:3rem}
+  .command-ribbon:has(.gold-ultimate:nth-child(3)){flex-direction:column;gap:.27rem}
+}
+@media(max-width:370px){
+  .muster,.war-manual{padding:.8rem .6rem}
+  .armies button{flex-direction:column;gap:.22rem;text-align:center;padding-bottom:.45rem}
+  .armies .scheme-art{width:4.5rem}
+  .assign button{font-size:.88rem;gap:.25rem}
+  .assign .face{width:30%}
+  .armies small,.assign small{font-size:.77rem}
+  .field-math,.choice-title small{font-size:.84rem}
+  .muster .choices{gap:.4rem}
+  .muster .choices .btn{padding:.34rem .58rem}
+  .clock{gap:.3rem}
+  .clock h2,.clock .btn{font-size:1.1rem}
+  .clock .btn{padding:.36rem .74rem}
+  .local-sky{font-size:.72rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .war-room>header,.war-plans>header{min-height:3rem}
+  .war-room footer,.war-plans footer{padding:.34rem .91rem}
+  .battle-top{padding:.27rem .7rem 0}
+  .camp .hp-card .face{width:2.46rem;height:2.46rem}
+  .camp .general{font-size:1.28rem}
+  .camp .health{height:.7rem;margin:.21rem 0}
+  .command-ribbon{bottom:calc(100% + .24rem)}
+  .counsel-btn .face{width:2.16rem}
+  .counsel-btn b{font-size:1.17rem}
+  .counsel-btn>span{gap:.2rem .35rem}
+  .counsel-btn small{font-size:.92rem}
+  .conditions:not(:empty){top:calc(100% + .7rem);padding:.12rem .36rem}
+}
+
+.magistrate-paint>div>small{color:var(--jade);margin-top:.2rem;font-size:.9rem}
+.specialty{color:#e0cda2;margin-bottom:.55rem;font-size:.89rem;line-height:1.62}
+.specialty b,.adept{color:var(--jade);margin-inline:.26rem}
+.adept{display:inline-block;font-size:.78rem}
+.expertise{display:flex;justify-content:space-between;gap:.2rem .84rem;align-items:baseline;flex-wrap:wrap;color:#a9debd;font-size:.86rem;line-height:1.56;margin:.58rem 0 0}
+@media(max-width:720px){
+  .magistrate-paint>div>small{font-size:.8rem}
+  .magistrate-paint>div>b{font-size:.9rem}
+  .expertise{font-size:.87rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .workshop[aria-pressed="true"] .estate{animation:none}
+}
+
+/* A governor can compare holdings without opening every city on the map. */
+.window.wide.administration{width:min(61rem,100%);--line:#b9955f66}
+.administration>header{background:linear-gradient(90deg,#0f1716f2,#121a1a95 40%,#12161413),var(--prefecture) 56% 47%/cover}
+.administration .hall-title{margin-block:.95rem .7rem}
+.completion{font-size:.92rem;margin-bottom:.78rem;color:#a4dcbe;line-height:1.78}
+.completion summary{cursor:pointer}
+.town-entry{display:grid;grid-template-columns:5.05rem 6.15rem 10rem 1fr 7.72rem 1.25rem;gap:.81rem;align-items:center;width:100%;background:linear-gradient(90deg,#101a15,#263830 65%,#1d241e);border-top:1px solid var(--line);padding:.78rem .6rem .78rem .1rem;text-align:left}
+.town-entry .city-art-preview{display:block;width:100%;height:4.1rem;background-color:transparent;border:none}
+.town-entry>.place{font:1.55rem/1.4 var(--brush);letter-spacing:.09em}
+.town-entry small{font:600 .86rem/1.45 var(--serif);display:block;color:#d6c49b;letter-spacing:0}
+.town-entry .official{display:flex;align-items:center;gap:.6rem}
+.town-entry .face,.town-entry .ico{width:3.1rem;height:3.1rem}
+.town-entry .balances{display:flex;justify-content:space-around;gap:.38rem;color:#d0c29d;font-size:.86rem}
+.town-entry .balances b{display:block;font:600 1rem/1.5 Georgia,var(--serif);color:#a1e5be}
+.town-entry .balances b.shortage{color:#ff8d74}
+.town-entry .task{font-size:.9rem;color:#f3d494}
+.town-entry .work-meter{margin-top:.43rem}
+.town-entry svg{height:1.15rem;color:#ddc994}
+.town-entry:hover{background-color:#394e3d}
+.survey .lore{margin:1rem auto .83rem;line-height:1.6;font-size:.94rem;color:#cebf9f}
+.lore b{color:#ebce90}
+.arm-forecast{display:grid;grid-template-columns:3.34rem minmax(0,1fr) 6.62rem 6.62rem;align-items:center;gap:.5rem;padding:.58rem .18rem;border-top:1px solid #977d4f6b;font-size:.93rem}
+.arm-forecast span:first-child{grid-column:1/3}
+.arm-forecast .scheme-art{width:100%}
+.arm-forecast small{display:block;color:#cdc09d;font-size:.86rem}
+.arm-forecast strong,.arm-forecast .sky-mark{color:#acdfbd}
+.arm-forecast strong,.arm-forecast>span:nth-last-child(-n+2){text-align:center}
+.survey .hint{margin-top:.75rem}
+.jump-plan{display:none}
+@media(max-width:950px){
+  .town-entry{grid-template-columns:4.26rem 5.6rem 9.7rem 1fr 7.56rem 1rem;gap:.44rem}
+}
+@media(max-width:765px){
+  .jump-plan{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.45rem;font-size:.96rem;background:linear-gradient(90deg,#1a4236,#153029);border:1px solid #6a9b73;padding:.57rem .68rem;color:#d3f5db;margin:0 0 .74rem}
+  .jump-plan span:first-child{letter-spacing:.06em;color:#fad68c}
+  .administration .content{padding:.75rem .85rem}
+  .town-entry{grid-template-columns:4.3rem minmax(5rem,1fr) minmax(8rem,auto) 1rem;padding:.54rem .45rem;gap:.34rem .52rem}
+  .town-entry .official{grid-column:3}
+  .town-entry svg{grid-area:1/4}
+  .town-entry .balances{grid-row:2;grid-column:1/3;justify-content:space-between;gap:.24rem}
+  .town-entry .task{grid-row:2;grid-column:3/-1;padding-left:.35rem}
+  .town-entry .balances b{font-size:.93rem}
+  .town-entry .balances b:only-child{white-space:nowrap}
+  .town-entry .face,.town-entry .ico{width:2.84rem;height:2.84rem}
+  .town-entry .place{font-size:1.42rem}
+  .town-entry .city-art-preview{height:3.7rem}
+  .town-entry small{font-size:.8rem}
+  .city-hall footer{gap:.42rem;padding:.55rem .68rem}
+  .city-hall footer .btn,.survey footer .btn{min-width:0;font-size:.98rem;padding:.34rem .64rem}
+  .hall-cost{gap:.73rem;font-size:.88rem;flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .arm-forecast{grid-template-columns:2.9rem 1fr 5.62rem 5.62rem;gap:.21rem;font-size:.83rem}
+  .arm-forecast small{font-size:.79rem}
+  .arm-forecast .sky-mark{display:none}
+  .survey>.content{padding:.7rem .84rem}
+  .survey .situation{min-height:10rem}
+  .administration footer>.hint{font-size:.83rem}
+}
+@media(max-width:375px){
+  .town-entry{gap:.31rem;grid-template-columns:3.8rem minmax(4.64rem,1fr) minmax(7.5rem,auto) 1rem}
+  .town-entry .balances b{font-size:.84rem}
+  .town-entry .official{gap:.3rem}
+  .town-entry .task{font-size:.83rem}
+  .arm-forecast{grid-template-columns:2.51rem 1fr 4.87rem 4.87rem;gap:.26rem;font-size:.77rem}
+  .hall-cost{display:grid;font-size:.86rem;gap:.24rem}
+}
+
+@media(max-width:385px){
+  #detail .townview{gap:.34rem;padding-inline:.55rem}
+  #detail .townview h1{font-size:1.76rem;letter-spacing:.02em}
+  #detail .townview .rank{font-size:.77rem;letter-spacing:0;padding:.12rem .21rem;margin-right:1.76rem}
+  .city-line{gap:.28rem}
+  .local-sky{font-size:.76rem;padding:.2rem .27rem}
+}
+@media(max-width:345px){
+  .local-sky .sky-mark{display:none}
+}
+
+@media(min-width:880px){
+  .army-type[data-rate]::after{content:attr(data-rate);margin-left:.45rem;color:#adddba;letter-spacing:0;font-family:Georgia,var(--serif)}
+  .army-type[data-rate^="-"]::after{color:#ffb9a6}
+}
+</style>
 </head>
 <body>
 <main id="game">
@@ -1235,9 +1709,466 @@ const Progression=(()=>{
 })()
 if(typeof module!=='undefined')module.exports=Progression
 </script>
+<script>'use strict'
+
+// Everything here runs on the same saved campaign and fixed battle clock as game.js.
+// A forecast is a pure lookup. Changing targets or opening a plan never consumes a roll.
+const Tactics=(()=>{
+  const P=typeof module!=='undefined'?require('./progression.js'):Progression
+  const arms=[
+    {name:'枪兵',beats:1,perk:'列枪拒骑，守势稳健'},
+    {name:'骑兵',beats:2,perk:'加速接战，突击更强'},
+    {name:'弓兵',beats:0,perk:'接战前即可齐射'}
+  ]
+  const lands=[
+    {name:'平原',bonus:[0,15,0],tip:'地势开阔，利于骑兵冲锋'},
+    {name:'山地',bonus:[0,-12,15],tip:'山径崎岖，弓兵可居高临下'},
+    {name:'水泽',bonus:[8,-16,0],tip:'渡口难行，可借水破阵'},
+    {name:'林地',bonus:[14,0,-8],tip:'林木遮蔽，适合藏兵设伏'}
+  ]
+  const skies=[
+    {name:'晴朗',bonus:[0,0,6],tip:'视野开阔，弓兵占优'},
+    {name:'骤雨',bonus:[0,-6,-12],tip:'雨助水攻，火势减弱'},
+    {name:'浓雾',bonus:[0,0,-18],tip:'雾中可伏兵，弓兵视野受限'},
+    {name:'大风',bonus:[0,0,10],tip:'风助火势，箭射更远'},
+    {name:'飞雪',bonus:[6,-16,0],tip:'积雪缓骑，火势减弱'}
+  ]
+  // In city ID order. The battlefield is always at the destination, even on defence.
+  const geography=[0,1,2,2,0,0,0,2,2,2,2,3,2,0,0,1,0,0,0,1,3,0,1,3,2,0,0,2,3,1]
+  const climates=[
+    [0,0,0,1,1,2,2,3],[0,0,0,1,1,1,2,3],[0,0,0,1,2,2,3,3],[0,0,2,3,3,4,4,4]
+  ]
+  function field(s,id,offset=0){
+    const month=s.turn+2+offset,season=Math.floor(month%12/3)
+    const seed=s.climateSeed??s.seed
+    let hash=(seed^Math.imul(id+1,0x1f123bb5)^Math.imul(month+1,0x5491333))>>>0
+    hash=Math.imul(hash^(hash>>>16),0x45d9f3b)
+    const weather=climates[season][(hash^(hash>>>16))&7]
+    return {terrain:geography[id],weather}
+  }
+  const advantage=(arm,enemy)=>arms[arm].beats===enemy?20:0
+  function modifiers(field,arm,enemy){
+    const land=lands[field.terrain].bonus[arm],sky=skies[field.weather].bonus[arm]
+    const counter=advantage(arm,enemy)
+    return {land,sky,counter,total:land+sky+counter}
+  }
+  const best=(rows,score)=>rows.reduce((a,b)=>score(b)>score(a)?b:a)
+  // The enemy commits to a contingent before seeing the player's selection.
+  // It favors local conditions with a small tie breaker for the officer's specialty.
+  function enemyArm(field,team,place,turn){
+    const leader=team[0],preferred=leader&&leader.id>=0?
+      ([14,18,29,44,45,54].includes(leader.id)?2:P.stats(leader).war>=90?1:0):(place+turn)%3
+    return best([0,1,2],i=>modifiers(field,i,-1).total+(i===preferred?10:0))
+  }
+  function suggest(field,enemy){
+    return best([0,1,2],i=>modifiers(field,i,enemy).total-advantage(enemy,i))
+  }
+  const intellect=h=>h&&h.id>=0?P.stats(h).int:0
+  function advisor(team){
+    const names=team.filter(h=>h.id>=0)
+    return names.length?best(names,intellect).id:null
+  }
+  function valid(team,setup){
+    return setup&&typeof setup==='object'&&!Array.isArray(setup)&&
+      (setup.arm===undefined||Number.isInteger(setup.arm)&&!!arms[setup.arm])&&
+      (setup.advisor===undefined||setup.advisor===null&&!team.length||
+        Number.isInteger(setup.advisor)&&team.some(h=>h.id===setup.advisor&&h.id>=0))
+  }
+  const schemes=[
+    {key:'fire',name:'火攻',cost:40,need:0,motif:'wildfire',tip:'引燃敌营，持续烧伤敌兵。风大、林密时更强。'},
+    {key:'ambush',name:'伏兵',cost:36,need:65,motif:'ambush',tip:'山地、林地或浓雾中突袭，杀伤并震慑敌军。'},
+    {key:'flood',name:'水攻',cost:45,need:75,motif:'tide',tip:'水泽或雨天可用。冲散敌军，削弱普攻。'},
+    {key:'ruse',name:'疑兵',cost:32,need:70,motif:'decoy',tip:'令敌军暂时不能施放战法、绝技和计策。'},
+    {key:'rampart',name:'固垒',cost:28,need:0,motif:'fort',tip:'扑灭己方营火，减免普攻、战法与计策伤害。'},
+    {key:'rain',name:'祈雨',cost:24,need:90,motif:'raincall',tip:'扑灭两军营火。本战转为骤雨，双方智力 75 起可水攻。'}
+  ]
+  // Each officer has one affordable specialty. It never bypasses an intellect
+  // threshold, a missing geographical condition or the shared cooldown.
+  const favored=new Map(Object.entries({
+    rain:'诸葛亮 庞统 司马懿',
+    flood:'关羽 孙权 蔡瑁 鲁肃 吕蒙 徐盛',
+    ruse:'曹操 袁绍 貂蝉 贾诩 陈宫 田丰 荀攸 程昱 马谡 杨弘 韩遂 王异',
+    ambush:'赵云 郭嘉 甘宁 魏延 张任 姜维 法正 徐庶 张辽 张郃',
+    fire:'周瑜 陆逊 黄盖 黄忠 张飞 孙策 典韦 颜良 文丑 吕布 孙夫人 太史慈 祝融夫人',
+    rampart:'刘备 曹仁 荀彧 张昭 华佗 严颜 关平 于禁 文聘'
+  }).flatMap(([key,names])=>names.split(' ').map(name=>[name,key])))
+  function specialty(h){
+    if(!h||h.id<0)return null
+    const key=favored.get(h.name)||(h.type==='hit'||h.type==='shock'?'fire':'rampart')
+    return schemes.find(p=>p.key===key)
+  }
+  const saving=6
+  function capacity(int,school=0){
+    return {initial:Math.min(100,20+Math.floor(int/2)+school*7),
+      recovery:Math.round((.42+int*.012)*100)/100,cooldown:Math.max(6,Math.round((16-int*.08)*10)/10)}
+  }
+  function deploy(a,arm,id,city,enemy){
+    const index=a.team.findIndex(h=>h.id===id),int=intellect(a.team[index])
+    const school=city.buildings?.school||0
+    const economy=capacity(int,school)
+    a.arm=arm
+    a.staff={index,int,school,specialty:specialty(a.team[index])?.key,points:index<0?0:economy.initial,cd:0,...economy,
+      thinkAt:enemy?9.8:7.2,fire:0,fireRate:0,silence:0,soaked:0,guard:0}
+  }
+  function setup(b,s,home,opposing,options){
+    b.field=field(s,b.to)
+    b.initialWeather=b.field.weather
+    b.plans=[]
+    const other=enemyArm(b.field,b.right.team,opposing.id,s.turn)
+    deploy(b.left,options.arm??suggest(b.field,other),options.advisor??advisor(b.left.team),home,false)
+    deploy(b.right,other,advisor(b.right.team),opposing,true)
+    if(b.left.arm===1||b.right.arm===1)b.contact=3.6
+    return b
+  }
+  const live=a=>a.hp[a.staff.index]>0
+  const currentInt=a=>live(a)?a.staff.int:0
+  const ranged=a=>a.form===2||a.arm===2&&a.n>0
+  const protectedRate=a=>a.staff.guard>0?.62:1
+  function strength(b,a,d){
+    const charge=a.arm===1&&a.command==='charge'?1.12:1
+    const guard=d.arm===0&&d.command==='guard'?.87:1
+    const terrain=a.n>0?1+modifiers(b.field,a.arm,d.n>0?d.arm:-1).total/100:1
+    return terrain*(a.n?charge:1)*(d.n?guard:1)*(a.staff.soaked>0?.7:1)*protectedRate(d)
+  }
+  const clash=(I,rival=0)=>Math.min(1.2,Math.max(.78,1+(I-rival)*.003))
+  // The same figures drive preview, the live chooser and automated combat.
+  function forecast(key,field,int,rival,n,opponents,favorite){
+    const skill=schemes.find(p=>p.key===key)
+    if(!skill)return null
+    const {terrain,weather}=field,wet=weather===1,mist=weather===2
+    const edge=clash(int,rival),troops=Math.min(n,opponents)
+    const scaled=base=>Math.round(troops*base*edge/100)
+    let damage=0,duration=0,reason='',effect=''
+    switch(key){
+      case 'fire':{
+        const burn=(terrain===3?1.35:terrain===2?.8:1)*(wet?.4:weather===3?1.45:weather===4?.65:1)
+        damage=scaled((3.5+int*.055)*burn)
+        duration=6;effect='6 秒内灼烧 '+damage+' 人'
+        break
+      }
+      case 'ambush':
+        if(terrain!==1&&terrain!==3&&!mist)reason='需山地、林地或浓雾'
+        damage=scaled((2.5+int*.052)*(mist?1.2:1))
+        duration=Math.round((.6+int*.018)*edge*10)/10
+        effect='杀伤 '+damage+' · 震慑 '+duration+' 秒'
+        break
+      case 'flood':
+        if(!wet&&terrain!==2)reason='需水泽或骤雨'
+        damage=scaled((4+int*.054)*(wet&&terrain===2?1.25:1))
+        duration=6;effect='杀伤 '+damage+' · 6 秒内敌普攻 −30%'
+        break
+      case 'ruse':
+        duration=Math.round((2.5+int*.061)*edge*10)/10;effect='封锁施法 '+duration+' 秒';break
+      case 'rampart':
+        duration=Math.round((4+int*.055)*10)/10;effect='灭火 · '+duration+' 秒内减伤 38%';break
+      case 'rain':
+        if(wet)reason='已在下雨'
+        effect='转为骤雨 · 灭火，可水攻';break
+    }
+    if(int<skill.need)reason='需智力 '+skill.need
+    const discount=key===favorite?saving:0
+    return {...skill,damage,duration,reason,effect,cost:skill.cost-discount,discount}
+  }
+  function list(b,enemy=false){
+    const a=enemy?b.right:b.left,d=enemy?b.left:b.right,f=a.staff,g=d.staff
+    return schemes.map(({key})=>{
+      const p=forecast(key,b.field,f.int,currentInt(d),a.initial,d.initial,f.specialty)
+      let reason=p.reason
+      if(b.winner!==null||b.duel)reason='当前不可用'
+      else if(!live(a))reason=f.index<0?'未派军师':'军师已退场'
+      else if(a.stun>0||f.silence>0)reason=a.stun?'震慑中':'中疑兵计'
+      else if(!reason){
+        if(!d.n&&p.damage)reason='敌方已无士兵'
+        else if(key==='fire'&&g.fire>0)reason='敌营正在燃烧'
+        else if(key==='ruse'&&g.silence>0)reason='疑兵已生效'
+        else if(key==='rampart'&&f.guard>0)reason='固垒已生效'
+        else if(f.cd>0)reason='筹划中 '+Math.ceil(f.cd)+' 秒'
+        else if(f.points<p.cost)reason='还需 '+Math.ceil(p.cost-f.points)+' 谋略'
+      }
+      return {...p,reason}
+    })
+  }
+  function use(b,enemy,key){
+    const p=list(b,enemy).find(x=>x.key===key)
+    if(!p||p.reason)return false
+    const a=enemy?b.right:b.left,d=enemy?b.left:b.right,f=a.staff,g=d.staff
+    const hero=a.team[f.index]
+    f.points-=p.cost
+    f.cd=f.cooldown
+    const row={key,at:b.time,enemy,heroId:hero.id,name:p.name,loss:0,effect:p.effect}
+    b.plans.push(row)
+    switch(key){
+      case 'ambush':
+      case 'flood':
+        row.loss=Math.min(d.n,Math.round(p.damage*protectedRate(d)))
+        d.n-=row.loss
+        row.effect=p.effect.replace(String(p.damage),String(row.loss))
+        if(key==='ambush')d.stun=Math.max(p.duration,d.stun)
+        else g.soaked=p.duration
+        break
+      case 'fire':
+        g.fire=p.duration;g.fireRate=p.damage/p.duration;g.embers=0;g.source=b.plans.length-1
+        row.effect='敌营起火 · 持续 6 秒'
+        break
+      case 'ruse':g.silence=p.duration;break
+      case 'rampart':f.fire=0;f.guard=p.duration;break
+      case 'rain':f.fire=g.fire=0;b.field.weather=1;break
+    }
+    b.event={...row,kind:'plan',motif:key==='fire'&&b.field.terrain===2?'fleet':p.motif}
+    return true
+  }
+  // Compare legal moves only. Never read the opponent's pending input or the RNG.
+  function recommend(b,enemy=false){
+    const a=enemy?b.right:b.left,d=enemy?b.left:b.right,field=b.field
+    const available=list(b,enemy).filter(p=>!p.reason)
+    if(!available.length)return null
+    return best(available,p=>{
+      const value=100*Math.min(d.n,p.damage)/Math.max(1,Math.min(d.initial,a.initial))
+      switch(p.key){
+        case 'rampart':return a.staff.fire?24:a.n<a.initial*.2?10:4
+        case 'rain':return a.staff.fire?21:field.weather===2&&a.arm===2&&d.arm!==2?9:1
+        case 'ambush':return value+(d.stun>0?0:3)
+        case 'fire':return value*(d.n<d.initial*.16?.28:.91)
+        case 'flood':return value+2
+        case 'ruse':return d.staff.silence||d.stun||d.team.every((h,i)=>h.id<0||!d.hp[i])?0:6.4
+      }
+    })
+  }
+  function auto(b,enemy){
+    const a=enemy?b.right:b.left,f=a.staff
+    if(!live(a)||f.cd>0||f.points<24-saving||b.time<f.thinkAt||b.duel||b.winner!==null)return false
+    f.thinkAt=b.time+1
+    const plan=recommend(b,enemy)
+    return plan?use(b,enemy,plan.key):false
+  }
+  function tick(b,dt){
+    for(const a of [b.left,b.right]){
+      const f=a.staff
+      if(live(a))f.points=Math.min(100,f.points+dt*f.recovery)
+      if(f.fire>0&&a.n>0){
+        f.embers+=Math.min(dt,f.fire)*f.fireRate*protectedRate(a)
+        const lost=Math.min(a.n,Math.floor(f.embers+1e-8))
+        f.embers-=lost;a.n-=lost
+        b.plans[f.source].loss+=lost
+        if(!a.n)f.fire=0
+      }
+      for(const key of ['cd','guard','fire','silence','soaked'])f[key]=f[key]-dt<1e-8?0:f[key]-dt
+    }
+  }
+  return {arms,lands,skies,schemes,specialty,saving,field,modifiers,advantage,suggest,enemyArm,advisor,valid,
+    setup,live,currentInt,ranged,protectedRate,strength,capacity,forecast,list,use,recommend,auto,tick}
+})()
+if(typeof module!=='undefined')module.exports=Tactics
+</script>
+<script>'use strict'
+
+// A town keeps its buildings and construction work. Appointments and policies
+// belong to its current ruler. No general, resource or project is shared across towns.
+const Governance=(()=>{
+  const P=typeof module!=='undefined'?require('./progression.js'):Progression
+  const buildings=[
+    {key:'canal',name:'水渠',cost:750,verse:'引水入田，疏洪护稻。'},
+    {key:'guild',name:'商行',cost:850,verse:'百货云集，商旅往来。'},
+    {key:'houses',name:'民居',cost:600,verse:'安置流民，修葺里巷。'},
+    {key:'school',name:'学宫',cost:1000,verse:'讲学论兵，文武并进。'},
+    {key:'forge',name:'军械坊',cost:900,verse:'锻甲修城，整备戎装。'},
+    {key:'reserve',name:'义仓',cost:700,verse:'积谷防饥，节粮备荒。'}
+  ]
+  const policies=[
+    {key:'steady',name:'均衡',note:()=>'粮税并举，照常纳粮收税'},
+    {key:'grain',name:'重农',note:i=>'产粮 +'+rate(i)+'% · 税收 −12%'},
+    {key:'trade',name:'通商',note:i=>'税收 +'+rate(i)+'% · 产粮 −12%'},
+    {key:'settle',name:'安民',note:i=>'人口增长 +'+(50+i)+'% · 税收 −15%'}
+  ]
+  const rate=i=>10+Math.floor(i/5)
+  const type=key=>buildings.find(row=>row.key===key)
+  const slots=c=>[2,3,4,6][c.level-1]
+  const built=c=>buildings.filter(({key})=>c.buildings[key]>0).length
+  const cities=['县城','郡城','州城','都城']
+  const required=tier=>tier===1?100:190
+  const limit=(n,l,r)=>Math.max(l,Math.min(r,n))
+  const integer=(n,fallback=0)=>Number.isInteger(n)?n:fallback
+  function clearOffice(c){
+    c.minister=null;c.policy='steady';c.issued=-1
+  }
+  function tidy(s,c){
+    const h=s.heroes[c.minister]
+    if(!h||h.city!==c.id||h.owner!==c.owner)c.minister=null
+  }
+  function init(s){
+    for(const c of s.cities){
+      c.buildings=Object.fromEntries(buildings.map(({key})=>[key,limit(integer(c.buildings?.[key]),0,2)]))
+      c.minister=integer(c.minister,null)
+      tidy(s,c)
+      if(!policies.some(p=>p.key===c.policy))c.policy='steady'
+      c.issued=integer(c.issued,-1)
+      const key=c.project?.key,tier=c.buildings[key]+1
+      c.project=type(key)&&tier<=2?{key,work:limit(integer(c.project.work),0,required(tier)-1)}:null
+    }
+    return s
+  }
+  const pick=(local,key)=>local.reduce((best,v)=>!best||v[key]>best[key]?v:best,null)
+  const harvest=i=>320+2*i, tax=i=>160+Math.floor(1.5*i)
+  const arrival=i=>130+2*i, study=i=>8+Math.floor(i/20)
+  const gear=i=>150+Math.floor(i/25)*50, work=i=>45+Math.floor(i*.62)
+  // All five bonuses apply to the governor alone, before local policy and caps.
+  // Officers with the same base intellect can therefore serve different cities.
+  const offices=new Map(Object.entries({
+    works:'诸葛亮 曹仁 张任 张昭 司马懿 姜维 郭嘉 陈宫 马谡 刘璋 于禁',
+    food:'曹操 荀彧 田丰 韩遂 黄权 程昱 陆逊 文聘 王异 关羽 黄盖 严颜 徐晃',
+    trade:'孙权 鲁肃 袁绍 曹丕 荀攸 马良 贾诩 法正 庞统 杨弘 刘表 貂蝉',
+    people:'刘备 孙夫人 华佗 大乔 徐庶 赵云 关平 孙坚 孟获 马腾',
+    stores:'张飞 周瑜 吕蒙 魏延 张辽 许褚 黄忠 张郃 张勋 程普 蔡瑁'
+  }).flatMap(([key,names])=>names.split(' ').map(name=>[name,key])))
+  function talent(h,int=h?P.stats(h).int:0){
+    if(!h||h.id<0)return null
+    const key=offices.get(h.name)||(h.type==='buff'?'works':h.type==='heal'?'people':'stores')
+    const [name,value,effect]={
+      works:['营造',10+Math.floor(int/10),'每月督造 +'],
+      food:['治粟',180+int*2,'基础月粮 +'],
+      trade:['理财',100+int,'基础月税 +'],
+      people:['抚民',80+int,'基础月增人口 +'],
+      stores:['军需',8+Math.floor(int/8),'驻军耗粮 −']
+    }[key]
+    return {key,name,value,note:effect+value+(key==='stores'?'%':'')}
+  }
+  function benefit(key,i,tier){
+    switch(key){
+      case 'canal':return '月产粮 +'+harvest(i)*tier+' · 洪灾损失 −'+30*tier+'%'
+      case 'guild':return '月税收 +'+tax(i)*tier
+      case 'houses':return '月增人口 +'+arrival(i)*tier+' · 上限 +'+3000*tier
+      case 'school':return '驻将月经验 +'+study(i)*tier+' · 初始谋略 +'+7*tier
+      case 'forge':return '征兵 +'+gear(i)*tier+' · 每月修城 +'+4*tier
+      case 'reserve':return '存粮上限 +'+6000*tier+' · 军粮消耗 −'+15*tier+'% · 蝗灾损失 −'+30*tier+'%'
+    }
+  }
+  // Use one forecast for policy previews, the ledger and the monthly settlement.
+  function civic(s,id,override={}){
+    const c=s.cities[id],b=c.buildings
+    const local=s.heroes.filter(h=>h.city===id&&h.owner===c.owner).map(h=>({h,...P.stats(h)}))
+    const minister=Object.hasOwn(override,'minister')?override.minister:c.minister
+    const martial=pick(local,'war'),civil=local.find(v=>v.h.id===minister)||pick(local,'int')
+    const captain=martial?.h,advisor=civil?.h,war=martial?.war||0,int=civil?.int||0
+    const gift=talent(advisor,int),bonus=k=>gift?.key===k?gift.value:0
+    const policy=advisor?(override.policy??c.policy):'steady'
+    const trade=260+Math.floor(int*1.6),farm=400+int*2+war+local.reduce((t,v)=>t+v.harvest,0)
+    const wall=Math.min(100-c.wall,15+Math.floor(war/12)+Math.floor(int/25))
+    const recruits=2000+war*5+gear(int)*b.forge
+    const recruit=Math.min(30000-c.army,Math.floor(Math.min(recruits,Math.max(0,c.population-1000)*.12)/50)*50)
+    const feast=Math.min(100-c.morale,15+Math.floor((war+int)/28))
+    const level=Math.min(4,1+Math.floor((c.farm+c.trade+2)/4))
+    const populationCap=[8000,18000,36000,60000][level-1]+b.houses*3000
+    const goldCap=level*4500,foodCap=level*12000+b.reserve*6000
+    const goldRate=policy==='trade'?100+rate(int):policy==='grain'?88:policy==='settle'?85:100
+    const foodRate=policy==='grain'?100+rate(int):policy==='trade'?88:100
+    const growth=Math.max(80,Math.round((populationCap-c.population)*.012)+c.farm*45)+arrival(int)*b.houses+bonus('people')
+    const taxBase=200+c.trade*trade+b.guild*tax(int)+bonus('trade')
+    const grainBase=500+c.farm*farm+b.canal*harvest(int)+bonus('food')
+    const monthly={
+      gold:Math.floor(taxBase*goldRate/100),
+      grain:Math.floor(grainBase*foodRate/100),
+      upkeep:Math.floor(c.army*6*(100-b.reserve*15-bonus('stores'))/10000),
+      population:Math.min(populationCap-c.population,Math.floor(growth*(policy==='settle'?150+int:100)/100)),
+      repair:Math.min(100-c.wall,b.forge*4),study:b.school*study(int)
+    }
+    monthly.food=monthly.grain-monthly.upkeep
+    const net={gold:Math.min(monthly.gold,goldCap-c.gold),food:limit(monthly.food,-c.food,foodCap-c.food),population:monthly.population}
+    const fmt=n=>n.toLocaleString('en-US')
+    const desc={trade:'每月税收 +'+(Math.floor((taxBase+trade)*goldRate/100)-monthly.gold),
+      farm:'每月产粮 +'+(Math.floor((grainBase+farm)*foodRate/100)-monthly.grain),
+      wall:'城防 +'+wall,recruit:'增兵 '+fmt(recruit)+' 人',feast:'士气 +'+feast}
+    return {advisor,captain,war,int,trade,farm,wall,recruit,feast,desc,policy,monthly,net,gift,
+      level,populationCap,goldCap,foodCap,work:work(int)+bonus('works')}
+  }
+  function project(c,v,key){
+    const row=type(key)
+    if(!row)return null
+    const level=c.buildings[key],tier=level+1,active=c.project?.key===key
+    const cost=row.cost+(tier===2?600:0),amount=required(tier),progress=active?c.project.work:0
+    const months=Math.ceil((amount-progress)/v.work)
+    const reason=level>=2?'已满级':active?'督造中':c.project?'已有工程':!v.advisor?'需驻将主政':
+      !level&&built(c)>=slots(c)?'升城扩建':level&&c.level<3?'需州城':''
+    return {...row,level,tier,cost,active,progress,amount,months,reason,benefit:benefit(key,v.int,Math.min(2,tier))}
+  }
+  function ready(s,id){
+    return !!s.cities[id]&&s.cities[id].owner===s.player&&!s.end&&!s.dispatch&&!s.invasion
+  }
+  function appoint(s,id,hid){
+    if(!ready(s,id))return false
+    const c=s.cities[id],h=s.heroes[hid]
+    if(c.minister===hid||hid!==null&&(!Number.isInteger(hid)||h?.city!==id||h.owner!==c.owner))return false
+    c.minister=hid
+    return true
+  }
+  function enact(s,id,key){
+    if(!ready(s,id)||!policies.some(p=>p.key===key))return false
+    const c=s.cities[id]
+    if(c.issued===s.turn||c.policy===key||!civic(s,id).advisor)return false
+    c.policy=key;c.issued=s.turn
+    return true
+  }
+  function ground(c,p){
+    if(!p||p.reason||c.gold<p.cost)return false
+    c.gold-=p.cost;c.project={key:p.key,work:0}
+    return true
+  }
+  function build(s,id,key){
+    if(!ready(s,id)||s.ap<1)return false
+    const c=s.cities[id],p=project(c,civic(s,id),key)
+    if(!ground(c,p))return false
+    s.ap--;s.gold=s.cities.reduce((n,t)=>n+(t.owner===s.player?t.gold:0),0)
+    return p
+  }
+  function settle(s,c){
+    tidy(s,c)
+    const v=civic(s,c.id),own=c.owner===s.player,notes=[]
+    const {net,monthly}=v
+    c.level=v.level;c.populationCap=v.populationCap;c.goldCap=v.goldCap;c.foodCap=v.foodCap
+    c.population+=net.population;c.gold+=net.gold;c.food+=net.food;c.wall+=monthly.repair
+    const experience=(h,n)=>{
+      const event=P.gain(h,n)
+      if(own&&event&&event.level>event.prev)notes.push(P.growthText(s,event)+'。')
+    }
+    if(monthly.study&&c.owner>=0){
+      for(const h of s.heroes)if(h.city===c.id&&h.owner===c.owner)experience(h,monthly.study)
+    }
+    // Finish after collecting this month's output. No free first month's yield.
+    if(c.project&&c.owner>=0){
+      const key=c.project.key,next=c.buildings[key]+1
+      c.project.work+=v.work
+      if(v.advisor)experience(v.advisor,25)
+      if(c.project.work>=required(next)){
+        c.buildings[key]=next;c.project=null
+        if(key==='houses')c.populationCap+=3000
+        if(key==='reserve')c.foodCap+=6000
+        if(own)notes.push(c.name+' · '+type(key).name+' '+next+' 级落成。'+benefit(key,v.int,next)+'。')
+      }
+    }
+    return notes
+  }
+  function aiPolicy(s,c){
+    if(c.issued===s.turn||!civic(s,c.id).advisor)return
+    const key=c.food<3600?'grain':c.population<c.populationCap*.4?'settle':c.gold<3000?'trade':'steady'
+    if(c.policy!==key){c.policy=key;c.issued=s.turn}
+  }
+  function aiProject(c,v,threat){
+    if(c.project||!v.advisor||c.gold<1600||c.army<6000)return null
+    const priorities={canal:c.food<4800?11:5,guild:c.gold<3800?9:5,houses:c.population<c.populationCap*.5?9:4,
+      school:v.int>=80?8:6,forge:threat?9:5,reserve:c.food>=c.foodCap*.85?6:4}
+    const options=buildings.map(({key})=>project(c,v,key)).filter(p=>!p.reason&&c.gold-p.cost>=850)
+    for(const p of options)p.score=priorities[p.key]-p.level*2+(c.gold>5500?1:0)
+    return options.sort((a,b)=>b.score-a.score)[0]||null
+  }
+  return {init,tidy,clearOffice,civic,project,appoint,enact,build,settle,aiPolicy,aiProject,ground,
+    policies,buildings,benefit,slots,built,cities,talent}
+})()
+if(typeof module!=='undefined')module.exports=Governance
+</script>
 <script>// The campaign and battle simulation have no DOM, clock or storage dependencies.
 const Game = (() => {
   const P=typeof module!=='undefined'?require('./progression.js'):Progression
+  const T=typeof module!=='undefined'?require('./tactics.js'):Tactics
+  const City=typeof module!=='undefined'?require('./governance.js'):Governance
   const factions = [
     ['蜀','刘备',0,21,'#16765a','#0a3e32','#79e6aa',0],
     ['魏','曹操',5,6,'#285ba4','#122e62','#88c5ff',1],
@@ -1445,10 +2376,11 @@ const Game = (() => {
       return {id,name,source:source(id),city,war,int,skill,type,origin,owner:city>=0?owner:-1,xp:0,found:false}
     })
     const s={version:5,seed,searchMisses:0,aiSearchMisses:Array(8).fill(0),player,cities,heroes,selected:factions[player].capital,turn:0,wins:0,beast:0,logs:[],invasion:null,end:null,alliances:[],dispatch:null,deliveries:[],declined:[]}
+    s.climateSeed=seed>>>0
     s.ap=s.apMax=commandLimit(s)
     s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     log(s,factions[player].lord+'起兵于'+cities[s.selected].name+'，仅据一城，争天下。')
-    return P.init(s)
+    return City.init(P.init(s))
   }
   function monthlyEvents(s){
     const events=[['洪水','food',-.28],['蝗灾','food',-.22],['流民涌入','population',.18],['丰收','food',.3],['发现宝藏','gold',.24],['金市兴旺','gold',.16]]
@@ -1459,7 +2391,16 @@ const Game = (() => {
       const c=eligible.splice(Math.floor(roll(s)*eligible.length),1)[0],e=events[Math.floor(roll(s)*events.length)]
       let change
       if(e[1]==='population'){change=Math.min(c.populationCap-c.population,Math.round(c.populationCap*e[2]));c.population+=change}
-      else {const key=e[1],cap=key==='food'?c.foodCap:c.goldCap,delta=Math.round(cap*e[2]);change=delta<0?-Math.min(c[key],-delta):Math.min(cap-c[key],delta);c[key]+=change}
+      else {
+        const key=e[1],cap=key==='food'?c.foodCap:c.goldCap
+        const shelter=e[0]==='洪水'?c.buildings.canal:e[0]==='蝗灾'?c.buildings.reserve:0
+        // A larger granary must not increase a disaster's underlying loss.
+        const exposed=key==='food'&&e[2]<0?cap-c.buildings.reserve*6000:cap
+        const delta=Math.round(exposed*e[2]*(1-.3*shelter))
+        change=delta<0?-Math.min(c[key],-delta):Math.min(cap-c[key],delta)
+        c[key]+=change
+        if(shelter)results.push(c.name+(e[0]==='洪水'?'水渠':'义仓')+'减灾 '+shelter*30+'%。')
+      }
       if(change)results.push(c.name+' · '+e[0]+'，'+(change>0?'+':'')+fmt(change)+(e[1]==='food'?' 粮草':e[1]==='gold'?' 金钱':' 人口')+'。')
       if(e[0]==='发现宝藏'){
         const item=P.award(s,c.id,'宝藏现世')
@@ -1473,11 +2414,12 @@ const Game = (() => {
   function restore(v){
     const s=restoreCampaign(v)
     if(!s)return null
+    s.climateSeed??=s.seed>>>0
     // Hiring or losing officers changes the next month's allowance only.
     s.ap=Math.min(10,Math.max(0,s.ap??0))
     s.apMax=Math.min(10,Math.max(s.ap,s.apMax??commandLimit(s)))
     for(const c of s.cities){c.x=places[c.id][1];c.y=places[c.id][2]}
-    return P.init(s)
+    return City.init(P.init(s))
   }
   function restoreCampaign(v){
     if(!v||!factions[v.player]||!v.cities?.[v.selected]||!Array.isArray(v.heroes)||!Array.isArray(v.logs))return null
@@ -1517,22 +2459,29 @@ const Game = (() => {
     log(s,'旧档续篇 · 城池扩至三十座，新增中立城与特色地标，武将名册按史传更新。')
     return s
   }
-  function civic(s,id){
-    const local=at(s,id),c=s.cities[id]
-    const values=local.map(h=>({h,...P.stats(h)}))
-    const top=key=>values.reduce((best,v)=>!best||v[key]>best[key]?v:best,null)
-    const martial=top('war'),civil=top('int')
-    const captain=martial?.h,advisor=civil?.h,war=martial?.war||0,int=civil?.int||0
-    const trade=260+Math.floor(int*1.6),farm=400+int*2+war+values.reduce((t,v)=>t+v.harvest,0)
-    const wall=Math.min(100-c.wall,15+Math.floor(war/12)+Math.floor(int/25))
-    const recruit=Math.min(30000-c.army,Math.floor(Math.min(2000+war*5,Math.max(0,c.population-1000)*.12)/50)*50),feast=Math.min(100-c.morale,15+Math.floor((war+int)/28))
-    const desc={trade:'每月金钱 +'+trade,farm:'每月粮草 +'+farm,wall:'城防 +'+wall,recruit:'增兵 '+fmt(recruit)+' 人',feast:'士气 +'+feast}
-    return {captain,advisor,war,int,trade,farm,wall,recruit,feast,desc}
-  }
+  const civic=City.civic
   const income=s=>own(s).reduce((t,c)=>{
-    const v=civic(s,c.id)
-    return {gold:t.gold+200+c.trade*v.trade,food:t.food+500+c.farm*v.farm-Math.floor(c.army*.06)}
+    const {net}=civic(s,c.id)
+    return {gold:t.gold+net.gold,food:t.food+net.food}
   },{gold:0,food:0})
+  function appoint(s,id,hid){
+    if(!City.appoint(s,id,hid))return false
+    const v=civic(s,id)
+    log(s,s.cities[id].name+' · '+(hid===null?'恢复自动择贤':'任命'+v.advisor.name+'主政')+'。')
+    return true
+  }
+  function govern(s,id,key){
+    if(!City.enact(s,id,key))return false
+    const v=civic(s,id),p=City.policies.find(row=>row.key===key)
+    log(s,s.cities[id].name+' · '+v.advisor.name+'施行「'+p.name+'」。'+p.note(v.int)+'。')
+    return true
+  }
+  function build(s,id,key){
+    const p=City.build(s,id,key)
+    if(!p)return false
+    log(s,s.cities[id].name+' · '+civic(s,id).advisor.name+'督造'+p.name+' '+p.tier+' 级，预计 '+p.months+' 个月。')
+    return true
+  }
   const allowed=(s,id)=>s.ap>0&&!s.end&&!s.invasion&&!s.dispatch&&s.cities[id]?.owner===s.player
   function exploreInfo(s,id){
     if(P.count(s)===P.relics.length)return '宝物已集齐'
@@ -1640,6 +2589,7 @@ const Game = (() => {
       !team||(!n&&!team.length))return false
     a.army-=n;b.army+=n;a.gold-=gold;b.gold+=gold;a.food-=food;b.food+=food;s.ap--;s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     for(const h of team)h.city=to
+    City.tidy(s,a)
     log(s,a.name+'调遣'+(team.map(h=>h.name).join('、')||'守军')+'、兵力 '+fmt(n)+'、金钱 '+fmt(gold)+'、粮草 '+fmt(food)+' 前往'+b.name+'。')
     return true
   }
@@ -1656,6 +2606,7 @@ const Game = (() => {
     const refuge=neighbors[0]
     for(const h of officers)h.city=refuge.id
     c.owner=-1;c.army=0;s.ap--
+    City.clearOffice(c)
     s.gold=own(s).reduce((n,t)=>n+t.gold,0);s.food=own(s).reduce((n,t)=>n+t.food,0)
     s.selected=refuge.id
     const detail=evacuated?'撤出守军 '+fmt(evacuated)+' 人':''
@@ -1673,6 +2624,7 @@ const Game = (() => {
   }
   function check(s) {
     regroup(s)
+    for(const c of s.cities)City.tidy(s,c)
     P.reclaim(s)
     expireAlliances(s)
     deliver(s)
@@ -1791,12 +2743,15 @@ const Game = (() => {
   function aiDevelop(s,p){
     let towns=own(s,p)
     if(!towns.length)return
+    for(const c of towns)City.aiPolicy(s,c)
     const budget=Math.min(towns.length,1+Math.floor(s.turn/8)),used=new Set()
     for(let turn=0;turn<budget;turn++){
       let choices=[]
       for(const c of towns){
         if(used.has(c.id))continue
         const v=civic(s,c.id),neighbors=adj(c.id).map(id=>s.cities[id]).filter(x=>x.owner!==p)
+        const project=City.aiProject(c,v,neighbors.some(x=>x.owner>=0&&x.army>c.army*.8))
+        if(project)choices.push({c,project,score:project.score})
         if(c.gold>=500&&c.farm<6)choices.push({c,a:'farm',score:(c.food<4500?10+(4500-c.food)/800:c.farm<3?4:1)})
         if(c.gold>=550&&c.trade<6)choices.push({c,a:'trade',score:(c.gold<1800?10+(1800-c.gold)/350:c.trade<3?4:1)})
         if(c.gold>=600&&c.food>=800&&v.recruit>=50&&c.population>=1000+Math.ceil(v.recruit*.12)&&c.army<22000)choices.push({c,a:'recruit',score:7+Math.max(0,14000-c.army)/1600})
@@ -1805,7 +2760,8 @@ const Game = (() => {
       }
       if(!choices.length)break
       choices.sort((a,b)=>b.score-a.score)
-      const {c,a}=choices[0],r=actions[a],v=civic(s,c.id)
+      const {c,a,project}=choices[0],r=actions[a],v=civic(s,c.id)
+      if(project){City.ground(c,project);used.add(c.id);continue}
       if(c.gold<r[1]||c.food<r[2]){used.add(c.id);continue}
       c.gold-=r[1];c.food-=r[2];used.add(c.id)
       if(a==='recruit'){c.army+=v.recruit;c.population-=Math.ceil(v.recruit*.12)}
@@ -1867,21 +2823,20 @@ const Game = (() => {
   }
   function next(s){
     if(s.end||s.invasion||s.dispatch)return
-    const inc=income(s)
+    const notes=[]
     s.turn++;s.apMax=Math.min(10,commandLimit(s));s.ap=Math.min(10,s.apMax)
     s.declined=[]
     expireAlliances(s)
     deliver(s)
+    const inc=income(s)
     for(const c of s.cities){
-      c.level=Math.min(4,1+Math.floor((c.farm+c.trade+2)/4));c.populationCap=[8000,18000,36000,60000][c.level-1];c.goldCap=c.level*4500;c.foodCap=c.level*12000;c.gold=Math.min(c.gold,c.goldCap);c.food=Math.min(c.food,c.foodCap)
-      c.population=Math.min(c.populationCap,c.population+Math.max(80,Math.round((c.populationCap-c.population)*.012)+c.farm*45))
-      c.gold=Math.min(c.goldCap,c.gold+200+c.trade*civic(s,c.id).trade)
-      c.food=Math.min(c.foodCap,Math.max(0,c.food+500+c.farm*civic(s,c.id).farm-Math.floor(c.army*.06)))
+      notes.push(...City.settle(s,c))
       c.morale=Math.min(100,c.morale+3)
       if(c.owner!==s.player)c.army=Math.min(30000,c.army+Math.min(Math.max(0,18000-c.army),300+c.trade*50))
       else if(!c.food){c.morale=Math.max(30,c.morale-15);c.army=Math.max(100,Math.floor(c.army*0.95))}
     }
-    const events=monthlyEvents(s)
+    const events=monthlyEvents(s).concat(notes)
+    s.civicNews=notes
     s.gold=own(s).reduce((n,c)=>n+c.gold,0);s.food=own(s).reduce((n,c)=>n+c.food,0)
     const delta=events.join(' ')
     log(s,'月初收支 · 领地收入 金钱 +'+fmt(inc.gold)+'，粮草 '+(inc.food>=0?'+':'')+fmt(inc.food)+'。'+delta+(!own(s).some(c=>c.food>0)?'军粮不足，士气与兵力下降。':''))
@@ -1930,29 +2885,30 @@ const Game = (() => {
     refresh(a)
     return a
   }
-  function start(s,from,to,n,ids,f,defence,invite=false){
+  function start(s,from,to,n,ids,f,defence,invite=false,setup={}){
     const a=s.cities[from],b=s.cities[to],our=defence?b:a,their=defence?a:b
     if(!a||!b||!hostile(s,a.owner,b.owner))return null
     const team=roster(s,our.id,ids)
-    if(!Number.isInteger(f)||!formations[f]||!team||(!team.length&&at(s,our.id).length))return null
+    if(!Number.isInteger(f)||!formations[f]||!team||!T.valid(team,setup)||(!team.length&&at(s,our.id).length))return null
     const contingent=invite?support(s,a.owner,to):null
     const refused=!!contingent&&a.owner===s.player&&roll(s)*100>=aidChance
     const aid=refused?null:contingent,total=n+(aid?.n||0)
     const left=side(our,defence?b.army:total,team,f,defence)
     const right=side(their,defence?total:b.army,lineup(s,their.id),(their.id+s.turn)%3,!defence)
     if(aid)(defence?right:left).aid=aid
-    return {from,to,n,defence,left,right,aid,refused,seed:s.seed,duel:null,duelLog:[],time:0,contact:4.5,beast:s.beast,divine:0,spent:false,winner:null,event:null,done:false}
+    const fight={from,to,n,defence,left,right,aid,refused,seed:s.seed,duel:null,duelLog:[],time:0,contact:4.5,beast:s.beast,divine:0,spent:false,winner:null,event:null,done:false}
+    return T.setup(fight,s,our,their,setup)
   }
-  function prepare(s,from,to,n,hid,f,invite=false){
+  function prepare(s,from,to,n,hid,f,invite=false,setup={}){
     if(!allowed(s,from)||!adj(from).includes(to)||s.cities[to].owner===s.player||!Number.isInteger(n)||n<500||n>s.cities[from].army-100||cost(n)>s.cities[from].food)return null
-    const b=start(s,from,to,n,hid,f,false,invite)
+    const b=start(s,from,to,n,hid,f,false,invite,setup)
     if(b){s.cities[from].food-=cost(n);s.food=own(s).reduce((v,c)=>v+c.food,0);s.ap--}
     return b
   }
-  function defend(s,hid,f){
+  function defend(s,hid,f,setup={}){
     if(!s.invasion)return null
     const {from,to,n,aid}=s.invasion
-    return start(s,from,to,n,hid,f,true,aid)
+    return start(s,from,to,n,hid,f,true,aid,setup)
   }
   const wiped=a=>a.n===0&&a.hp.every(v=>v<=0)
   function result(b) {
@@ -2050,7 +3006,7 @@ const Game = (() => {
   }
   function cast(b,enemy=false,index=0,ultimate=false){
     const a=enemy?b.right:b.left,d=enemy?b.left:b.right,h=a.team[index]
-    if(!h||!Number.isInteger(index)||!alive(a,index)||b.duel||b.winner!==null||a.cds[index]>0||a.stun>0)return false
+    if(!h||!Number.isInteger(index)||!alive(a,index)||b.duel||b.winner!==null||a.cds[index]>0||a.stun>0||a.staff.silence>0)return false
     if(ultimate&&!a.ultimates[index])return false
     const kind=h.type,{power,cooldown,duration}=skillStats(h,ultimate)
     if(ultimate)a.ultimates[index]=false
@@ -2070,11 +3026,11 @@ const Game = (() => {
       effect='攻击 +'+power+'% · '+duration+' 秒'
     }else{
       if(kind==='shock')d.stun=Math.max(duration,d.stun)
-      const damage=Math.min(d.n,Math.round(a.initial*power/100*blessing(b,a)*(1+a.bonus.atk/100)*(1-d.bonus.def/100)))
+      const damage=Math.min(d.n,Math.round(a.initial*power/100*blessing(b,a)*(1+a.bonus.atk/100)*(1-d.bonus.def/100)*T.protectedRate(d)))
       if(d.n){d.n-=damage;effect='杀伤 '+fmt(damage)}
       else{
         const i=d.hp.findIndex(v=>v>0)
-        effect='伤将 '+Math.ceil(wound(d,i,power*3*blessing(b,a)))
+        effect='伤将 '+Math.ceil(wound(d,i,power*3*blessing(b,a)*T.protectedRate(d)))
       }
       if(kind==='shock')effect+=' · 震慑 '+duration+' 秒'
     }
@@ -2103,7 +3059,7 @@ const Game = (() => {
   function rate(b,a,d) {
     if(a.stun>0)return 0
     const ranged=b.time<b.contact
-    if(ranged&&a.form!==2)return 0
+    if(ranged&&!T.ranged(a))return 0
     const trained=(1+a.commanders.attack/100)*(1-d.commanders.defense/100)*(.68+a.morale*.003)
     const strength=a.n?a.initial*.42+a.n*.58:a.hp.reduce((v,hp,i)=>v+(hp>0?250+a.war[i]*9:0),0)
     const counter=(a.form+2)%3===d.form?1+.19*(1-d.formationShield/100):1
@@ -2111,7 +3067,7 @@ const Game = (() => {
     const atk=a.command==='charge'?1.6:a.command==='guard'?0.7:1
     const shield=d.command==='charge'?1.24:d.command==='guard'?0.42:1
     return strength*.014*(1+a.bonus.atk/100)*(1-d.bonus.def/100)*trained*counter*formations[a.form][2]*formations[d.form][3]*
-      (a.buff>0?1+a.boost/100:1)*atk*shield*(1-d.wall*0.002)*(ranged?0.42:1)*blessing(b,a)*resolve
+      (a.buff>0?1+a.boost/100:1)*atk*shield*(1-d.wall*0.002)*(ranged?0.42:1)*blessing(b,a)*resolve*T.strength(b,a,d)
   }
   // Clear fractional timer residue when the final simulation step lands on zero.
   const decay=(seconds,dt)=>seconds-dt<1e-8?0:seconds-dt
@@ -2136,6 +3092,7 @@ const Game = (() => {
       if(b.duel)return
     }
     if(b.time>=6)autoCast(b,true)
+    if(T.auto(b,true))result(b)
     if(b.winner!==null)return
     // Prolonged engagements wear down both sides, without awarding a timed victory.
     const fatigue=1+Math.max(0,b.time-65)/35
@@ -2147,6 +3104,7 @@ const Game = (() => {
       for(const k of ['stun','buff','order'])a[k]=decay(a[k],dt)
       if(!a.order)a.command='advance'
     }
+    T.tick(b,dt)
     b.divine=decay(b.divine,dt);result(b)
   }
   function finish(b){
@@ -2154,6 +3112,7 @@ const Game = (() => {
       if(!b.duel&&b.time>=18&&!b.left.challenged)propose(b,false)
       if(b.duel){autoDuel(b);continue}
       if(b.time>=(b.rival?6:4))autoCast(b,false)
+      if(T.auto(b,false))result(b)
       if(b.time>=5&&!b.spent)summon(b)
       step(b,0.05)
     }
@@ -2217,6 +3176,7 @@ const Game = (() => {
     a.army-=b.n
     if(attackerWon){
       d.owner=a.owner;d.army=Math.max(100,remainingAttackers);d.morale=70;d.wall=Math.max(20,d.wall-25)
+      City.clearOffice(d)
       for(const h of att.team)if(h.id>=0)s.heroes[h.id].city=d.id
       if(def.n>0){
         // Fill neighbouring allied cities first, then the rest of the realm.
@@ -2251,10 +3211,19 @@ const Game = (() => {
     s.selected=win?d.id:(b.defence?(own(s)[0]?.id??d.id):a.id)
     s.invasion=null
     const loss=b.defence?b.left.initial-b.left.n:b.n-remainingAttackers
-    log(s,d.name+'之战 · '+(win?(b.defence?'守城告捷':'攻城告捷'):(b.retired?'撤军':'兵败'))+'，我军损失 '+fmt(loss)+' 人。'+offers)
+    const sky=id=>T.skies[id].name
+    const weather=sky(b.initialWeather)+(b.initialWeather!==b.field.weather?'转'+sky(b.field.weather):'')
+    const strategies=[...new Set(b.plans.map(p=>(p.enemy?'敌':'我')+'·'+s.heroes[p.heroId].name+'用'+p.name))].join('，')
+    const record=T.lands[b.field.terrain].name+'，'+weather+'，'+T.arms[b.left.arm].name+'对'+T.arms[b.right.arm].name+'。'+(strategies?strategies+'。':'')
+    log(s,d.name+'之战 · '+(win?(b.defence?'守城告捷':'攻城告捷'):(b.retired?'撤军':'兵败'))+'，我军损失 '+fmt(loss)+' 人。'+record+offers)
     check(s)
   }
-  return {progress:P,explore,exploreInfo,administrator,tribute,terms,pact,ally,canPay,receivingCity,offerAlliance,answerDispatch,support,treatyChance,aidChance,reward,
+  function scheme(b,key,enemy=false){
+    if(!T.use(b,enemy,key))return false
+    result(b)
+    return true
+  }
+  return {progress:P,tactics:T,scheme,governance:City,appoint,build,govern,explore,exploreInfo,administrator,tribute,terms,pact,ally,canPay,receivingCity,offerAlliance,answerDispatch,support,treatyChance,aidChance,reward,
     cityFeatures,health,leadership,alive,refusalChance,challenge,answer,autoAnswer,duelRound,autoDuel,moves,civic,monthlyEvents,restore,commandLimit,serving,lineup,bonds,bonuses,search,factions,roads,formations,personality,skillStats,searchInfo,beasts,actions,adj,own,at,fmt,date,create,income,cap,act,hire,move,abandon,next,cost,prepare,defend,cast,summon,order,step,finish,retreat,resolve,militia}
 })()
 if(typeof module!=='undefined')module.exports=Game
@@ -2487,10 +3456,10 @@ const Gallery=(()=>{
   function readOfficer(b){
     const origin=dialog,search=$('.catalog-tools input')?.value,sort=$('.catalog-tools select')?.value
     const scroll=$('.content').scrollTop,local=$('.window header h2').textContent.includes('驻守武将')
-    const wildPage=!!$('.search-box')
+    const visit=$('.search-box')&&visitResult
     rosterReturn=()=>{
       if(origin==='atlas')atlas(search,sort)
-      else if(wildPage)wild()
+      else if(visit)wild(visit)
       else heroList(local)
       $('.content').scrollTop=scroll
     }
@@ -2516,8 +3485,10 @@ const Gallery=(()=>{
         <p>${master?'功成名就 · 满级':'升级经验　'+h.exp%100+' / 100'}<span>${h.source}</span></p>
       </div></div>`
     const base={...h,gear:[],exp:0}
+    const gift=G.governance.talent(h,v.int),plan=G.tactics.specialty(h)
     const right=`<section class="officer-body">
       <div class="officer-numbers">${cell('武力',v.war,h.war)}${cell('智力',v.int,h.int)}${cell('体力',G.health(h),G.health(base))}</div>
+      <div class="expertise"><span>主政 · ${gift.name}　${gift.note}</span><span>军师 · ${plan.name}　谋略消耗 −${G.tactics.saving}</span></div>
       <h4>随身装备<small>${h.owner===s.player?'点选替换 · 不耗军令':'仅可为麾下武将换装'}</small></h4>
       <div class="gear-row">${[0,1,2].map(i=>gemSlot(h,i)).join('')}</div>
       <h4>战法演武<small>可预览未解锁绝技</small></h4>
@@ -2628,10 +3599,16 @@ const Gallery=(()=>{
     toast(h.name+(remove?'卸下':'装备')+'「'+r.name+'」'+(!remove&&h.id===r.master?' · 契合生效':''))
   }
 
-  function discovery(r,back,note=''){
+  const exhibit=r=>`<section class="display-case unseal">${pedestal(r)}${description(r)}</section>`
+  function searchLoot(r){
+    return `<details class="search-loot"><summary class="loot">${relicIcon(r.id)}
+      <span><strong>同时获得「${r.name}」</strong><small>已收入藏珍阁</small></span>
+      <b>赏鉴</b></summary>${exhibit(r)}</details>`
+  }
+  function discovery(r,back){
     discoveryReturn=back
     audio('treasure')
-    show('find','宝物入库',`<section class="display-case unseal">${pedestal(r)}${description(r)}</section>${note?`<p class="hire-news" role="status">${note}</p>`:''}`,
+    show('find','宝物入库',exhibit(r),
       treasureCount()+btn('find-back','收下')+btn('find-vault','查看宝物','red',`data-id="${r.id}"`),'discovery')
   }
   const chooseCity=()=>friendlyCity().id
@@ -2680,7 +3657,350 @@ const Gallery=(()=>{
     'find-back':()=>discoveryReturn(),'find-vault':b=>vault(+b.dataset.id),
     'claim-loot':b=>discovery(P.relics[+b.dataset.id],()=>closeDialog())
   }
-  return {controls,portrait,relicIcon,rank,inspect,discovery,report}
+  return {controls,portrait,relicIcon,rank,inspect,discovery,searchLoot,report}
+})()
+</script>
+<script>'use strict'
+
+// The city hall can preview a new official or edict without changing the save.
+const CityHall=(()=>{
+  const C=Governance
+  const tabs=[['daily','城务'],['build','城建'],['policy','施政'],['office','任命']]
+  const sign=n=>(n>0?'+':'')+fmt(n)
+  function overview(){
+    const own=G.own(s).sort((a,b)=>Number(b.id===s.selected)-Number(a.id===s.selected))
+    const projects=own.filter(c=>c.project).length,totals=G.income(s)
+    const rows=own.map(c=>{
+      const v=G.civic(s,c.id),office=v.advisor,active=C.policies.find(p=>p.key===v.policy)
+      const job=c.project&&C.project(c,v,c.project.key)
+      const net=(label,key)=>`<span>${label}<b class="${v.net[key]<0?'shortage':''}">${sign(v.net[key])}</b></span>`
+      const ongoing=job?`${job.name} · ${job.months} 个月${meter(job.progress,job.amount)}`:
+        `${C.built(c)===C.slots(c)?'地块已满':'可选工程'}<small>已建 ${C.built(c)} / ${C.slots(c)} 处</small>`
+      return `<button class="town-entry" data-act="manage-town" data-id="${c.id}" aria-label="治理${c.name}">
+        <i class="city-art-preview" style="--city-art-x:${c.id%6*20}%;--city-art-y:${Math.floor(c.id/6)*25}%"></i>
+        <span class="place">${c.name}<small>${C.cities[c.level-1]} · ${active.name}</small></span>
+        <span class="official">${face(office?.id??-1)}<span>${office?.name||'暂无主政'}<small>${office?'智 '+v.int+' · '+v.gift.name:'按均衡结算'}</small></span></span>
+        <span class="balances">${net('金钱','gold')+net('粮草','food')+net('人口','population')}</span>
+        <span class="task">${ongoing}</span>${icon('arrow')}</button>`
+    }).join('')
+    const news=(s.civicNews||[]).filter(note=>note.includes('落成'))
+    show('towns','天下大势',stateTabs('towns')+
+      `<div class="hall-title"><h3>辖城 ${own.length} 处 · 在建 ${projects} 项</h3>
+      <small>预计月增　金钱 ${sign(totals.gold)}　粮草 ${sign(totals.food)}</small></div>`+
+      (news.length?`<details class="completion"><summary>本月落成 ${news.length} 项 · 查看成效</summary>${news.map(n=>'<p>'+n+'</p>').join('')}</details>`:'')+
+      rows,hint('点选城市管理内政。月增已扣军粮，未计突发事件。')+btn('close','返回'),'wide administration')
+  }
+  const pic=i=>`<i class="estate" aria-hidden="true" style="${grid(i,3,2)}"></i>`
+  const meter=(n,max)=>`<span class="work-meter"><i style="width:${Math.min(100,100*n/max)}%"></i></span>`
+  let view
+  const candidate=id=>id==='auto'?null:Number(id)
+  function banner(c,v,preview){
+    const h=v.advisor,captain=v.captain
+    const print=(key,name,max)=>`<div><span>${name}</span><strong>${fmt(c[key])}</strong><small>/ ${fmt(c[max])}</small>
+      <em class="${v.net[key]<0?'fall':''}">${sign(v.net[key])}</em></div>`
+    return `<aside class="magistrate">
+      <div class="magistrate-paint">${h?Gallery.portrait(h.id):''}
+        <div><span>${preview?'拟任主政':c.minister===null?'主政 · 自动择贤':'主政 · 已任命'}</span>
+        <h3>${h?.name||'暂无驻将'}</h3>
+        <b>智力 ${v.int}${v.gift?'　'+v.gift.name:''}</b>
+        ${v.gift?'<small>'+v.gift.note+'</small>':''}</div>
+      </div>
+      <div class="offices"><div>${face(captain?.id??-1)}<span>督军　${captain?.name||'校尉'}<small>武力 ${v.war}</small></span></div>
+        <div><span>督造进度<small>每月 +${v.work}</small></span></div></div>
+      <section class="ledger"><h4>城中储备<small>${preview||view.tab==='policy'?'试算月增':'预计月增'}</small></h4>
+      ${print('gold','金钱','goldCap')+print('food','粮草','foodCap')+print('population','人口','populationCap')}
+      <p>月产粮 ${fmt(v.monthly.grain)}　驻军耗粮 ${fmt(v.monthly.upkeep)}</p></section>
+    </aside>`
+  }
+  function progress(c,v){
+    if(!c.project)return ''
+    const p=C.project(c,v,c.project.key)
+    return `<button class="construction" data-act="city-tab" data-tab="build">
+      <span>${p.name} ${p.tier} 级 · 督造中</span><small>尚需 ${p.months} 个月</small>
+      ${meter(p.progress,p.amount)}<small>${p.progress} / ${p.amount}</small></button>`
+  }
+  function daily(c,v){
+    const entries=['trade','farm','wall','feast'].map(k=>{
+      const [name,g,f]=G.actions[k],maxed=G.cap(c,k)
+      const status={trade:c.trade+' 级',farm:c.farm+' 级',wall:c.wall+' / 100',feast:c.morale+' / 100'}
+      const role=G.administrator(v,k)
+      const reason=maxed?'已满':!s.ap?'无军令':c.gold<g||c.food<f?'不足':''
+      return `<div class="city-order">${item({trade:0,farm:1,wall:8,feast:7}[k])}<div>
+        <h3>${name}<small>${status[k]}</small></h3>
+        <p>${v.desc[k]}　${role?.name??'官署'}</p></div>
+        ${money(g,f)}<button class="btn" data-do="${k}" ${reason?'disabled':''}>${reason||'执行'}</button></div>`
+    }).join('')
+    const lv=v.level>c.level?'下月升为'+C.cities[v.level-1]:c.level===4?'城池已达最高等级':
+      '升至'+C.cities[c.level]+'还需 '+Math.max(0,c.level*4-2-c.farm-c.trade)+' 级农田或市集'
+    return `<div class="hall-title"><h3>${C.cities[c.level-1]} · ${C.policies.find(p=>p.key===v.policy).name}</h3><small>${lv}</small></div>
+      ${entries}${progress(c,v)||`<button class="open-site" data-act="city-tab" data-tab="build">空闲工坊 · 选择城建工程 ${icon('arrow')}</button>`}
+      <p class="rule">每项城务消耗 1 道军令，主事者获得 35 经验。主政官负责农田、市集与犒赏，督军负责修墙与征兵。</p>`
+  }
+  function works(c,v){
+    const rows=C.buildings.map(k=>C.project(c,v,k.key))
+    const p=rows.find(row=>row.key===view.key)||rows[0]
+    const cards=rows.map((row,i)=>{
+      const tag=row.active?'在建':row.level?row.level+' 级':'未建'
+      return `<button data-act="site" data-key="${row.key}" aria-pressed="${p===row}" class="workshop ${row.level?'complete':''}">
+        ${pic(i)}<strong>${row.name}</strong><small>${tag}</small></button>`
+    }).join('')
+    const cost=p.reason?'':money(p.cost,0)
+    const reason=p.reason||(!s.ap?'军令不足':c.gold<p.cost?'金钱不足':'')
+    const time=p.level===2?'最高等级':p.active?'还需 '+p.months+' 个月':'预计 '+p.months+' 个月'
+    const label=p.name+' · '+Math.min(2,p.tier)+' 级'
+    return `<div class="hall-title"><h3>营建坊市</h3><small>${C.cities[c.level-1]} · 已建 ${C.built(c)} / ${C.slots(c)} 处</small></div>
+      <div class="workshops">${cards}</div>
+      <div class="work-note"><div><h3>${label}<small>${time}</small></h3>
+      <p>${p.benefit}</p><small>${p.active?'当前进度 '+p.progress+' / '+p.amount:p.verse}</small></div>
+      <div>${cost}${btn('start-work',reason||(p.level?'升级':'开工'),'red',reason?'disabled':'')}</div></div>
+      ${progress(c,v)}
+      <p class="rule">每城同时修建一项，开工消耗 1 道军令。督造每月获得 25 经验。月末完工，次月开始产出。城池升级可增加地块，州城起可将建筑升至 2 级。</p>`
+  }
+  const compare=(before,v,key,label)=>{
+    const value=x=>key==='work'?x.work:x.net[key],diff=value(v)-value(before)
+    return `<span>${label} <b class="${diff<0?'loss':''}">${sign(diff)}</b></span>`
+  }
+  function comparison(before,v){
+    return `<div class="impact"><small>与当前相比 · 每月</small>
+    ${compare(before,v,'gold','金钱')+compare(before,v,'food','粮草')+compare(before,v,'population','人口')+compare(before,v,'work','督造')}</div>`
+  }
+  function policy(c,v,before){
+    const choice=C.policies.find(p=>p.key===view.key)
+    const rows=C.policies.map((p,i)=>`<button data-act="select-edict" data-key="${p.key}" aria-pressed="${choice===p}">
+      ${item([5,1,0,7][i])}<span><strong>${p.name}${p.key===before.policy?' · 现行':''}</strong>
+      <small>${p.note(before.int)}</small></span></button>`).join('')
+    const blocked=!v.advisor?'需驻将主政':s.turn===c.issued?'本月已颁令':choice.key===c.policy?'已施行':''
+    return `<div class="hall-title"><h3>一城之策</h3><small>主政智力越高，施政收益越大</small></div>
+      <div class="edicts">${rows}</div>${comparison(before,v)}
+      <div class="edict-apply"><p>每城每月可更改一次，不耗军令。无驻将时暂停施政，按均衡结算。试算已扣除军粮并受库存上限限制。</p>
+      ${btn('issue-edict',blocked||'施行'+choice.name,'red',blocked?'disabled':'')}</div>`
+  }
+  function office(c,v,before){
+    const local=G.at(s,c.id).map(h=>({h,i:P.stats(h).int})).sort((a,b)=>b.i-a.i||a.h.id-b.h.id)
+    if(!local.length)return hint('尚无驻将，调兵派将后可任命主政官。')
+    const rows=[null,...local].map(row=>{
+      const id=row?.h.id??null,person=row||local[0]
+      return `<button data-act="select-minister" data-id="${id??'auto'}" aria-pressed="${id===view.key}">
+        ${face(person.h.id)}<span>${row?person.h.name:'自动择贤'}<small>智 ${person.i} · ${C.talent(person.h,person.i).name}${id===c.minister?' · 现任':''}</small></span></button>`
+    }).join('')
+    return `<div class="hall-title"><h3>委任主政</h3><small>在本城 ${local.length} 名驻将中选贤</small></div>
+      <div class="officials">${rows}</div>${comparison(before,v)}
+      <div class="edict-apply"><p>任命不耗军令。主政官调离后自动择贤。选择智力较低的武将，也可让他通过内政成长。</p>
+      ${btn('appoint',view.key===c.minister?'已任命':view.key===null?'自动择贤':'任命'+v.advisor.name,'red',view.key===c.minister?'disabled':'')}</div>`
+  }
+  function open(tab='daily',key){
+    const c=current(),before=G.civic(s,c.id)
+    if(c.owner!==s.player)return
+    const defaults={office:c.minister,policy:before.policy,build:c.project?.key||'canal'}
+    view={tab,key:key===undefined?defaults[tab]:key}
+    const preview=tab==='office'&&view.key!==c.minister
+    const options=tab==='office'?{minister:view.key}:tab==='policy'?{policy:view.key}:null
+    const v=options?G.civic(s,c.id,options):before
+    const nav=tabs.map(([id,title])=>`<button data-act="city-tab" data-tab="${id}" aria-pressed="${id===tab}">${title}${id==='build'&&c.project?'<i></i>':''}</button>`).join('')
+    const renderTab={daily,build:works,policy,office}[tab]
+    show('admin',c.name+' · 内政',`<div class="hall-grid">${banner(c,v,preview)}<section class="hall-main">
+      <nav class="hall-tabs" aria-label="内政事务">${nav}</nav>${renderTab(c,v,before)}</section></div>`,
+      `<div class="hall-cost">${money(c.gold,c.food)}<span>军令 ${s.ap} / ${s.apMax}</span></div>`+
+      (G.own(s).length>1?btn('towns','总览'):'')+btn('close','返回'),'city-hall')
+  }
+  function choose(key){
+    const top=$('.content').scrollTop,list=$('.officials')?.scrollTop
+    open(view.tab,key)
+    if(list!==undefined)$('.officials').scrollTop=list
+    $('.content').scrollTop=top
+  }
+  function issue(action){
+    if(!action(s,current().id,view.key))return toast('当前无法执行，请检查本城资源和主政官。')
+    render();open(view.tab,view.key);toast(s.logs[0][1])
+  }
+  const controls={
+    towns:overview,
+    'manage-town':b=>{selectCity(+b.dataset.id,true);open()},
+    'city-tab':b=>open(b.dataset.tab),site:b=>choose(b.dataset.key),
+    'select-minister':b=>choose(candidate(b.dataset.id)),'select-edict':b=>choose(b.dataset.key),
+    'appoint':()=>issue(G.appoint),'issue-edict':()=>issue(G.govern),'start-work':()=>issue(G.build)
+  }
+  return {open,controls}
+})()
+</script>
+<script>'use strict'
+
+const WarRoom=(()=>{
+  const T=Tactics
+  const signal=(v,suffix='%')=>(v>0?'+':'')+v+suffix
+  const art=i=>`<i class="scheme-art" aria-hidden="true" style="${grid(i,3,3)}"></i>`
+  const skies=[
+    '<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+    '<path d="M6 14a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 1 1 1 6zm2 3-2 5m7-5-2 5m7-5-2 5"/>',
+    '<path d="M5 10a3 3 0 0 1 2-6 5 5 0 0 1 9 2 3 3 0 1 1 1 5H4M2 15h14m3 0h3M4 19h4m3 0h9"/>',
+    '<path d="M1 9h12a3 3 0 1 0-3-3m-7 7h16a3 3 0 1 0-3-3M1 17h12a3 3 0 1 1-3 3"/>',
+    '<path d="M12 1v22M8 3l4 3 4-3M8 21l4-3 4 3M2 6l20 12M2 18 22 6M2 12l5-3V4m15 8-5-3V4M2 12l5 3v5m15-8-5 3v5"/>'
+  ]
+  const weather=f=>`<svg class="sky-mark sky-${f.weather}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${skies[f.weather]}</svg>${T.skies[f.weather].name}`
+  const climate=f=>T.lands[f.terrain].name+' · '+T.skies[f.weather].name
+  function local(c){
+    const f=T.field(s,c.id),next=T.field(s,c.id,1)
+    return `<button data-act="survey" class="local-sky" aria-label="查看${c.name}地形与天气" title="${climate(f)}，${T.skies[f.weather].tip}。下月${T.skies[next.weather].name}。点击比较兵种。">${weather(f)} · ${T.lands[f.terrain].name} ›</button>`
+  }
+  function situation(f,name,next){
+    const turf=T.lands[f.terrain],sky=T.skies[f.weather]
+    return `<section class="situation terrain-${f.terrain}" data-weather="${f.weather}">
+      <div><h3>${name} · ${turf.name}</h3><b>${weather(f)}</b></div>
+      <p>${turf.tip}。${sky.tip}。</p>
+      ${next?'<small>下月 · '+T.skies[next.weather].name+'</small>':''}
+    </section>`
+  }
+  function survey(){
+    const c=current(),f=T.field(s,c.id),next=T.field(s,c.id,1)
+    const feature=G.cityFeatures[c.id],result=(field,i)=>signal(T.modifiers(field,i,-1).total)
+    const body=T.arms.map((a,i)=>`<div class="arm-forecast">${art(i)}
+      <span><b>${a.name}</b> · 克${T.arms[a.beats].name}<small>${a.perk}</small></span>
+      <strong>${result(f,i)}</strong><strong>${result(next,i)}</strong></div>`).join('')
+    const buttons=c.owner===s.player?btn('domestic','内政')+btn('march','出征','red'):
+      btn('local','守军情报')+(c.owner===G.ally(s)?'':btn('attack','攻打此城','red'))
+    show('survey',c.name+' · 察看地势',situation(f,c.name,next)+
+      `<p class="lore"><b>${feature[0]}</b>　${feature[1]}</p>
+      <div class="arm-forecast"><span>兵种与专长</span><span>本月 · ${weather(f)}</span><span>下月 · ${weather(next)}</span></div>`+
+      body+hint('仅计地形和天气对普攻的影响。战斗时克制对手另加 20%。敌我均受战场所在地的天气影响。'),
+      btn('close','返回')+buttons,'survey')
+  }
+  const mark=(a,e)=>T.advantage(a,e)?'克制敌军':T.advantage(e,a)?'受敌克制':'兵种相同'
+  function effective(field,a,d){
+    const n=a.n?T.modifiers(field,a.arm,d.n?d.arm:-1).total:0
+    return signal(n)
+  }
+  function rainForecast(b){
+    const wet={...b.field,weather:1}
+    const effect=(a,d)=>T.arms[a.arm].name+' '+effective(b.field,a,d)+' → '+effective(wet,a,d)
+    return '我军'+effect(b.left,b.right)+'，敌军'+effect(b.right,b.left)+'。'
+  }
+  function order(d,team,enemy,home,op,muster){
+    const f=T.field(s,d.to),enemyArm=T.enemyArm(f,enemy,op.id,s.turn)
+    const next=T.field(s,d.to,1),best=T.suggest(f,enemyArm)
+    const chosen=d.arm??best,ally=T.arms[chosen],rival=T.arms[enemyArm]
+    const current=T.modifiers(f,chosen,enemyArm),theirs=T.modifiers(f,enemyArm,chosen)
+    const picked=team.find(h=>h.id===d.advisor&&h.id>=0)||s.heroes[T.advisor(team)]
+    const officer=s.heroes[T.advisor(enemy)]
+    const int=picked?P.stats(picked).int:0,other=officer?P.stats(officer).int:0
+    const army=T.arms.map((a,i)=>{
+      const points=T.modifiers(f,i,enemyArm)
+      return `<button data-act="arm" data-id="${i}" aria-pressed="${i===chosen}" title="${a.perk}，克制${T.arms[a.beats].name}">
+        ${art(i)}<span>${a.name}<small>普攻 ${signal(points.total)}</small></span>${best===i?'<em>荐</em>':''}</button>`
+    }).join('')
+    const school=home.buildings.school
+    const capacity=T.capacity(int,school)
+    const candidates=team.filter(h=>h.id>=0).map(h=>`<button data-act="advisor" data-id="${h.id}" aria-pressed="${picked===h}">
+      ${face(h.id)}<span>${h.name}<small>智 ${P.stats(h).int}</small></span></button>`).join('')
+    const advice=G.at(s,home.id).filter(h=>P.stats(h).int>int&&!team.includes(h)).sort((a,b)=>P.stats(b).int-P.stats(a).int)[0]
+    const aid=advice?`<button class="add-advisor" data-act="add-advisor" data-id="${advice.id}">请${advice.name}随军${team.length>=3?'替换'+team[2].name:''} ›</button>`:''
+    const bestPlan=T.specialty(picked)
+    const strategies=T.schemes.map(p=>T.forecast(p.key,f,int,other,0,0,bestPlan?.key))
+    const planNames=strategies.filter(x=>!x.reason).map(p=>p.name).join('、')
+    const plans=strategies.map((p,i)=>`<div>${art(i+3)}<span><b>${p.name}</b> · ${p.reason||'耗 '+p.cost+' 谋略'}<small>${p.tip}</small></span></div>`).join('')
+    const digest=`<button class="jump-plan" data-act="jump-plan"><span>兵种 · 军师</span>
+      <span>${ally.name} · ${picked?.name||'未派军师'}　${weather(f)} ›</span></button>`
+    return `<div class="deployment-grid"><div class="muster">${digest}${muster}</div><section class="war-manual">
+      ${situation(f,s.cities[d.to].name,next)}
+      <div class="choice-title"><h3>兵种</h3><small>敌军 · ${rival.name}　普攻 ${signal(theirs.total)}</small></div>
+      <div class="armies">${army}</div>
+      <div class="field-math"><b class="${T.advantage(enemyArm,chosen)?'minus':''}">${mark(chosen,enemyArm)}</b>
+      <span>克制 ${signal(current.counter)}　地形 ${signal(current.land)}　天气 ${signal(current.sky)}</span></div>
+      <p class="counter-rule">枪克骑，骑克弓，弓克枪。${ally.perk}。</p>
+      <div class="choice-title"><h3>随军军师</h3><small>敌军 · ${officer?officer.name+'　智 '+other:'无军师'}</small></div>
+      ${picked?`<div class="assign">${candidates}</div>
+        <div class="planner"><span>初始谋略 ${capacity.initial}${school?'（含学宫 +'+school*7+'）':''}　每秒 +${capacity.recovery}</span>${aid}</div>
+        <p class="specialty">${picked.name}擅长<b>${bestPlan.name}</b>，少耗 ${T.saving} 谋略。每次用计后需筹划 ${capacity.cooldown} 秒。</p>
+        <details class="plan-notes"><summary>计策 · ${planNames}</summary>${plans}</details>`:
+        hint('守备校尉只可领兵。派遣武将即可任军师。')}
+    </section></div>`
+  }
+  function resetOrder(change){
+    const scroll=$('.content').scrollTop,leaders=$('.leaders').scrollTop
+    const info=$('.abilities')?.open,list=$('.plan-notes')?.open
+    change();orderDialog()
+    if(info&&$('.abilities'))$('.abilities').open=true
+    if(list&&$('.plan-notes'))$('.plan-notes').open=true
+    $('.content').scrollTop=scroll;$('.leaders').scrollTop=leaders
+  }
+  const controls={
+    survey,
+    'jump-plan':()=>$('.war-manual').scrollIntoView({block:'start'}),
+    arm:b=>resetOrder(()=>{draft.arm=+b.dataset.id}),
+    advisor:b=>resetOrder(()=>{draft.advisor=+b.dataset.id}),
+    'add-advisor':b=>resetOrder(()=>{
+      draft.advisor=+b.dataset.id
+      if(draft.ids.length===3)draft.ids.pop()
+      draft.ids.push(draft.advisor)
+    })
+  }
+  function staff(a){
+    if(a.staff.index<0)return '无军师'
+    return a.team[a.staff.index].name+(T.live(a)?' · 智 '+a.staff.int:' · 已退场')
+  }
+  function iconbar(a){
+    if(a.staff.index<0)return ''
+    const h=a.team[a.staff.index]
+    return `<button class="counsel-btn" data-battle="plans" aria-label="军师计策">
+      ${face(h.id)}<span><b>计策</b><small></small><i class="counsel-gauge"><i></i></i></span></button>`
+  }
+  function hud(b,root){
+    const a=b.left,f=a.staff
+    const sky=root.querySelector('.battle-climate')
+    if(sky.dataset.weather!==String(b.field.weather)){
+      sky.dataset.weather=b.field.weather
+      sky.innerHTML=weather(b.field)+' · '+T.lands[b.field.terrain].name
+      root.dataset.weather=b.field.weather
+    }
+    for(const [i,side] of [a,b.right].entries()){
+      const camp=root.querySelector(i?'.camp.right':'.camp.left')
+      const status=camp.querySelector('.conditions'),label=camp.querySelector('.army-type')
+      const effectiveRate=effective(b.field,side,i?a:b.right)
+      if(label.dataset.rate!==effectiveRate){
+        label.dataset.rate=effectiveRate
+        label.title='兵种、天气和地形合计普攻 '+effectiveRate
+      }
+      const flags=[['fire','起火'],['soaked','受淹'],['silence','疑兵'],['guard','固垒']]
+        .filter(([k])=>side.staff[k]>0).map(([k,n])=>n+' '+Math.ceil(side.staff[k])+'秒')
+      const value=flags.join(' · ')
+      if(status.textContent!==value)status.textContent=value
+    }
+    const el=root.querySelector('.counsel-btn')
+    if(!el)return
+    const waiting=!T.live(a)?'退场':a.stun?'震慑':f.silence?'疑兵':f.cd>0?Math.ceil(f.cd)+' 秒':Math.floor(f.points)+' / 100'
+    el.disabled=!T.live(a)||!!b.duel
+    el.querySelector('small').textContent=waiting
+    el.querySelector('.counsel-gauge i').style.width=f.points+'%'
+    el.classList.toggle('ready',!el.disabled&&!a.stun&&!f.cd&&!f.silence&&T.list(b).some(p=>!p.reason))
+    el.title=staff(a)+' · '+Math.floor(f.points)+' 谋略　点击暂停并查看计策'
+  }
+  function plans(b){
+    const f=b.left.staff,g=b.right.staff
+    const pick=T.recommend(b)
+    const cards=T.list(b).map((p,i)=>`<button data-battle="plan-${p.key}" class="plan-card" ${p.reason?'disabled':''}
+      aria-label="${p.name}，${p.reason||p.effect}" title="${p.tip}">
+      ${art(3+i)}<span><strong>${p.name}</strong> <em>${p.cost} 谋略</em>${p.discount?'<b class="adept">已减 '+p.discount+'</b>':''}
+      <small>${p.reason||p.effect}</small><small>${p.key==='rain'&&!p.reason?rainForecast(b):p.tip}</small></span>
+      ${pick?.key===p.key?'<i class="endorse">荐</i>':''}</button>`).join('')
+    show('plans','军师计策',`<div class="plan-staff">
+      ${face(b.left.team[f.index].id)}<div><h3>${staff(b.left)}</h3>
+      <p>谋略 <b>${Math.floor(f.points)} / 100</b>　每秒 +${f.recovery}</p></div>
+      <div><h3>${weather(b.field)} · ${T.lands[b.field.terrain].name}</h3>
+      <p>敌军 · ${staff(b.right)}${T.live(b.right)?'　谋略 '+Math.floor(g.points):''}</p></div>
+      </div><div class="plan-grid">${cards}</div>
+      <p class="counsel-note">普攻修正　我方${T.arms[b.left.arm].name} ${effective(b.field,b.left,b.right)}　敌方${T.arms[b.right.arm].name} ${effective(b.field,b.right,b.left)}<br>智力差影响杀伤和控制时间。预计杀伤按双方开战时较少的兵力计算，实际效果受剩余兵力和固垒影响。</p>`,
+      hint('战场已暂停　·　用计后筹划 '+f.cooldown+' 秒')+'<button class="btn" data-battle="close-plans">返回战场</button>','war-plans')
+  }
+  function report(b){
+    const a=b.left,d=b.right
+    const initial={...b.field,weather:b.initialWeather}
+    const log=b.plans.map(p=>`<p><b>${Math.floor(p.at)} 秒 · ${p.enemy?'敌':'我'}军</b>　
+      ${s.heroes[p.heroId].name} · ${p.name}　${p.key==='fire'?'共灼伤 '+fmt(p.loss)+' 人':p.effect}</p>`).join('')
+    return `<details class="plan-notes review"><summary>${climate(initial)}${b.initialWeather!==b.field.weather?' → '+T.skies[b.field.weather].name:''}
+     　${T.arms[a.arm].name} 对 ${T.arms[d.arm].name} · 用计 ${b.plans.length} 次</summary>
+      <p>开战时我方${mark(a.arm,d.arm)}，兵种、地形与天气合计普攻 ${signal(T.modifiers(initial,a.arm,d.arm).total)}。</p>
+      ${log}</details>`
+  }
+  return {controls,order,resetOrder,local,plans,iconbar,hud,report}
 })()
 </script>
 <script>'use strict'
@@ -2703,6 +4023,8 @@ const BattleArt=(()=>{
     77:'flame',78:'cavalry',79:'horse'
   }
   const palettes={
+    wildfire:['#ff8632','#982412'],raincall:['#8ee4ff','#0b4d78'],
+    decoy:['#d6b2ff','#352268'],ambush:['#ffe79f','#495926'],
     dragon:['#67ffd1','#036a4e'],silver:['#c4ecff','#2167a7'],tiger:['#dabaff','#4e2888'],
     trigrams:['#ffda82','#186485'],stars:['#92e7ff','#312573'],horse:['#f1ffff','#177cad'],
     cavalry:['#94caff','#193675'],eagle:['#ffdc6b','#a0590c'],arrows:['#ffe698','#866022'],
@@ -2897,6 +4219,51 @@ const BattleArt=(()=>{
     }
     c.restore()
   }
+  // Falling arrows land on the standard line. The glow becomes a rising plume
+  // at each impact, driven by the shared, pausable cut-in clock.
+  function fireArrows(c,t){
+    c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
+    for(let i=0;i<21;i++){
+      const u=(i*.718+t*1.65)%1,x=i*133%406-203,y=80+i*67%81
+      const q=Math.min(1,u/.72),px=x-(1-q)*(308+i%5*33),py=y-394*(1-q*q)
+      if(u<.72){
+        c.save();c.translate(px,py);c.rotate(Math.atan2(788*q,308+i%5*33))
+        c.globalAlpha=Math.min(1,q*4)
+        const tail=c.createLinearGradient(-165,0,0,0)
+        tail.addColorStop(0,'#ff390000');tail.addColorStop(.8,'#ff6722a9');tail.addColorStop(1,'#fffad3')
+        c.strokeStyle=tail;c.lineWidth=3.2
+        c.beginPath();c.moveTo(-165,14*q);c.quadraticCurveTo(-44,0,0,0);c.stroke()
+        c.fillStyle='#ffe28f';c.beginPath();c.moveTo(10,0);c.lineTo(-7,-5);c.lineTo(-7,5);c.fill()
+        halo(c,0,0,20,'#ffa62d',.88)
+        c.restore()
+      }else{
+        const ash=(u-.72)/.28
+        halo(c,x,y,42,'#ff7527',.93*(1-ash))
+        c.globalAlpha=1-ash;c.fillStyle='#ffb643'
+        for(let n=0;n<7;n++)c.fillRect(x+Math.sin(i+n*5)*ash*28,y-ash*(37+10*n)+ash*ash*14,3,6)
+      }
+    }
+    c.restore()
+  }
+  function downpour(c,t){
+    c.save();c.globalCompositeOperation='lighter';c.strokeStyle='#a0e1ff'
+    for(let i=0;i<110;i++){
+      const u=(t*(2.1+i%7*.18)+i*.889)%1
+      const x=i*135%574-286,y=150+i*24%103
+      c.globalAlpha=.62*Math.sin(u*Math.PI)
+      c.beginPath()
+      if(u<.77){
+        const dy=(u/.77-1)*(510+i%11*16),dx=-dy*.178
+        c.lineWidth=1.1+i%3*.57
+        c.moveTo(x+dx+7,y+dy-39);c.lineTo(x+dx,y+dy)
+      }else{
+        const r=2+(u-.77)*104
+        c.lineWidth=1.9;c.ellipse(x,y,r,r*.25,0,0,tau)
+      }
+      c.stroke()
+    }
+    c.restore()
+  }
   function chain(c,t){
     c.save();c.strokeStyle='#ffe0a2';c.lineWidth=4
     for(const side of [1,-1]){
@@ -2948,6 +4315,29 @@ const BattleArt=(()=>{
     halo(c,0,10,380,shade,.95)
     halo(c,0,5,235,tone,.42)
     switch(motif){
+      case 'wildfire':
+        summon(c,15,drift-26,2,450,.91,.08*Math.cos(12*t))
+        flames(c,t,tone)
+        c.save();c.translate(-30,-71);c.scale(.82,.83);flames(c,t*.95,'#ff4c0d');c.restore()
+        fireArrows(c,t)
+        break
+      case 'raincall':
+        compass(c,'#ffe6a1',t,false)
+        downpour(c,t)
+        break
+      case 'decoy':
+        compass(c,tone,t,true)
+        for(let i=-1;i<=1;i++){
+          const phase=t*8+i*1.63
+          summon(c,4,i*(126+24*Math.sin(phase)),34+Math.cos(phase)*19,340,.37+.31*Math.sin(phase+.8))
+        }
+        rings(c,t,tone)
+        break
+      case 'ambush':
+        summon(c,4,crossing*.81-118,-76,297,.58)
+        summon(c,4,crossing+36,21,397,1)
+        rain(c,tone,t,true)
+        break
       case 'dragon':
         summon(c,0,crossing-22,-6-drift*.8,522,1,-.18*wind)
         slash(c,tone,(t-.17)/.76,-.09)
@@ -3036,9 +4426,9 @@ const BattleArt=(()=>{
     c.restore()
   }
   function scene(host,event,h,preview=false){
-    const motif=motifs[h.id]||fallback[h.type],palette=palettes[motif]
+    const motif=event.motif||motifs[h.id]||fallback[h.type],palette=palettes[motif]
     const [tone,shade]=palette
-    const side=event.enemy?'敌军':'我军',level=event.ultimate?'绝技':'战法'
+    const side=event.enemy?'敌军':'我军',level=event.kind==='plan'?'军师计':event.ultimate?'绝技':'战法'
     const title=event.ultimate?P.title(h):h.name
     host.innerHTML=`<div class="cinema ${event.enemy?'foe':''} ${event.ultimate?'intense':''}" style="--glint:${tone};--shade:${shade}">
       <div class="wash"></div><canvas aria-hidden="true"></canvas>
@@ -3146,7 +4536,104 @@ const BattleArt=(()=>{
 </script>
 <script>'use strict'
 
+// Animated weather and status markers follow battle time. Pauses, speed changes
+// and practice on low-motion devices never alter simulation or random rolls.
+const FieldArt=(()=>{
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  const tau=2*Math.PI
+  function haze(c,w,h,t){
+    for(let i=0;i<6;i++){
+      c.save()
+      const x=(i*.31+t*(.020+i*.002))%1.55-.24
+      c.translate(x*w,h*(.26+.115*(i%4)));c.scale(1,.23)
+      const r=w*.46,cloud=c.createRadialGradient(0,0,0,0,0,r)
+      cloud.addColorStop(0,'#eff8f954');cloud.addColorStop(.68,'#c3d6db1f');cloud.addColorStop(1,'#a9b9bd00')
+      c.fillStyle=cloud;c.fillRect(-r,-r,2*r,2*r);c.restore()
+    }
+  }
+  function rain(c,w,h,t){
+    const count=Math.min(235,Math.ceil(w*.25))
+    c.strokeStyle='#dbeaff82';c.lineWidth=1
+    c.beginPath()
+    for(let i=0;i<count;i++){
+      const y=(i*.491+t*(1.06+i%7*.063))%1
+      const x=((i*.618034+1-y*.13)%1)*w,len=h*(.011+i%6*.004)
+      c.moveTo(x,y*h);c.lineTo(x-len*.28,y*h+len)
+    }
+    c.stroke()
+    for(let i=0;i<31;i++){
+      const u=(t*2.26+i*.839)%1
+      c.strokeStyle='rgba(223,244,251,'+.46*(1-u)+')'
+      c.beginPath();c.ellipse((i*.741%1)*w,(i*.347%1*.50+.38)*h,1+u*8,1+u*2,0,0,tau);c.stroke()
+    }
+  }
+  function snow(c,w,h,t){
+    c.fillStyle='#ffffffde';c.beginPath()
+    for(let i=0;i<Math.min(150,w*.24);i++){
+      const q=(i*.173+t*(.085+.023*(i%5)))%1
+      const x=((i*.697+q*.21)%1)*w+Math.sin(i+t*1.7)*13
+      c.moveTo(x,h*q);c.arc(x,q*h,.8+(i%7)*.32,0,tau)
+    }
+    c.fill()
+  }
+  function wind(c,w,h,t){
+    for(let i=0;i<41;i++){
+      const q=(i*.714+t*(.37+(i%3)*.073))%1
+      const x=(1.2*q-.1)*w,y=h*(.22+i*.188%1*.62)-Math.sin(q*7+i)*13
+      c.save();c.translate(x,y);c.rotate(Math.sin(i+t*5)*.5-.16)
+      c.fillStyle=['#ecc579','#d69947','#84532a','#b8ae5b'][i%4]
+      c.beginPath();c.ellipse(0,0,3+i%4,1.45,0,0,tau);c.fill()
+      if(i%4===0){c.strokeStyle='#fff6d279';c.beginPath();c.moveTo(-8,0);c.quadraticCurveTo(-35,4,-88,0);c.stroke()}
+      c.restore()
+    }
+  }
+  function status(c,a,x,y,w,h,t){
+    const f=a.staff
+    if(!f.guard&&!f.fire&&!f.soaked&&!f.silence)return
+    c.save();c.translate(x,y)
+    if(f.fire){
+      c.globalCompositeOperation='lighter'
+      for(let i=0;i<44;i++){
+        const u=(t*(.92+i%6*.074)+i*.47)%1,r=3+(i%5)*1.45
+        const dx=(i*.673%1-.5)*w*.32,dy=h*((i*.131%1-.5)*.36-u*.067)
+        c.fillStyle=i%3?'#ff6010':'#ffde65';c.globalAlpha=.88*(1-u)
+        c.beginPath();c.moveTo(dx-r,dy)
+        c.quadraticCurveTo(dx-r*2,dy-r*2,dx+Math.sin(i+t*14)*r,dy-r*4)
+        c.quadraticCurveTo(dx+r*2,dy-r,dx+r,dy);c.fill()
+      }
+    }else if(f.guard||f.soaked||f.silence){
+      const tone=f.guard?'#9df7c1':f.silence?'#e7b8ff':'#68ddff'
+      c.strokeStyle=tone;c.lineWidth=1.75
+      for(let i=0;i<3;i++){
+        const u=(t*.52+i*.333)%1
+        c.globalAlpha=Math.sin(u*Math.PI)*.78;c.beginPath()
+        c.ellipse(0,(.08-u*.17)*h,w*.18,h*.16,0,tau*u,tau*u+5.1);c.stroke()
+      }
+    }
+    c.restore()
+  }
+  function draw(c,b,w,h){
+    if(still.matches)return
+    const t=b.time
+    c.save()
+    switch(b.field.weather){
+      case 1:rain(c,w,h,t);break
+      case 2:haze(c,w,h,t);break
+      case 3:wind(c,w,h,t);break
+      case 4:snow(c,w,h,t);break
+    }
+    const x=.146+.212*Math.min(1,t/b.contact)
+    status(c,b.left,x*w,h*.58,w,h,t)
+    status(c,b.right,(1-x)*w,h*.58,w,h,t)
+    c.restore()
+  }
+  return {draw}
+})()
+</script>
+<script>'use strict'
+
 const Battlefield=(()=>{
+  const T=Tactics
   let b,root,canvas,pen,paused,wasPaused,speed,elapsed,last,frame,scheduled=false,lastFX,shown,lastBeat
   const units=new Image(),ranksImage=new Image()
   const neutral={name:'野',lord:'乡勇',color:'#94866c',dark:'#554a37',light:'#e1c992',hue:0,sprite:1}
@@ -3276,10 +4763,11 @@ const Battlefield=(()=>{
   const life=(a,i)=>a.captured[i]?'被俘':a.hp[i]<=0?'败退':Math.ceil(a.hp[i])+' / '+a.maxHp[i]
   function bar(a,side){
     return `<div class="camp ${side}" style="${colors(a.owner)}">
-      <div class="camp-info"><div class="general">${seal(a.owner)} ${faction(a.owner).lord}军 <small>${G.formations[a.form][0]}</small></div>
+      <div class="camp-info"><div class="general">${seal(a.owner)} ${faction(a.owner).lord}军 <em class="army-type">${T.arms[a.arm].name}</em> <small>${G.formations[a.form][0]}</small></div>
       <div class="camp-bond">${bondText(a.bonus)}</div>
       <div class="health"><i></i></div><div class="count"><b></b><span></span></div>
-      <div class="hp-row">${a.team.map((h,i)=>`<div class="hp-card">${face(h.id)}<div>${h.name}<small></small><div class="vital"><i></i></div></div></div>`).join('')}</div></div></div>`
+      <div class="hp-row">${a.team.map((h,i)=>`<div class="hp-card ${a.staff.index===i?'military-advisor':''}">${face(h.id)}<div>${h.name}<small></small><div class="vital"><i></i></div></div></div>`).join('')}</div>
+      <div class="conditions"></div></div></div>`
   }
   const ready=a=>a.hp.some(v=>v>0)
   let pair
@@ -3346,12 +4834,13 @@ const Battlefield=(()=>{
     BattleArt.skip()
     b=data;paused=false;speed=1;elapsed=0;last=performance.now();scheduled=false;shown='';lastFX=null;lastBeat=0
     root=$('#battle');root.hidden=false
+    root.className='terrain-'+b.field.terrain
     for(const el of root.parentElement.children)if(el!==root)el.inert=true
     root.innerHTML=`<canvas aria-label="双方军阵"></canvas><div class="battle-top">${bar(b.left,'left')}
-      <div class="clock"><h2>${place}之战</h2><span></span>${cmd('duel','单挑','red')}</div>${bar(b.right,'right')}</div>
+      <div class="clock"><h2>${place}之战</h2><span></span><div class="battle-climate"></div>${cmd('duel','单挑','red')}</div>${bar(b.right,'right')}</div>
       <div class="b-effects"></div><div class="freeze" hidden>暂停</div>
-      <div class="battle-bottom"><div class="ultimate-row">
-      ${b.left.team.map((h,i)=>b.left.ultimates[i]?cmd('ultimate'+i,'<i>绝</i><span>'+P.ultimate(h)+'</span>','gold-ultimate'):'').join('')}</div><div class="orders">
+      <div class="battle-bottom"><div class="command-ribbon">${WarRoom.iconbar(b.left)}<div class="ultimate-row">
+      ${b.left.team.map((h,i)=>b.left.ultimates[i]?cmd('ultimate'+i,'<i>绝</i><span>'+P.ultimate(h)+'</span>','gold-ultimate'):'').join('')}</div></div><div class="orders">
       ${cmd('charge',item(10)+'突击')+cmd('guard',item(9)+'固守')}
       ${b.left.team.map((h,i)=>cmd('skill'+(i||''),face(h.id)+'<span>'+h.skill+'</span>','red')).join('')}
       ${cmd('beast',spirit(b.beast)+'<span>'+G.beasts[b.beast][0]+'降临</span>','green')}</div>
@@ -3360,6 +4849,7 @@ const Battlefield=(()=>{
     updateHUD();frame=requestAnimationFrame(loop)
   }
   function updateHUD(){
+    WarRoom.hud(b,root)
     for(const [cls,a] of [['left',b.left],['right',b.right]]){
       const c=root.querySelector('.'+cls)
       const reinforcements=a.aid?' · 含'+faction(a.aid.owner).lord+'援军 '+fmt(Math.round(a.n*a.aid.n/a.initial)):''
@@ -3369,7 +4859,7 @@ const Battlefield=(()=>{
         el.querySelector('.vital i').style.width=100*(a.maxHp[i]?a.hp[i]/a.maxHp[i]:a.n/a.initial)+'%'
         el.classList.toggle('out',!G.alive(a,i))
       })
-      c.querySelector('.health i').style.width=(100*a.n/a.initial)+'%'
+      c.querySelector('.health i').style.width=(a.initial?100*a.n/a.initial:0)+'%'
       c.querySelector('.count b').textContent=fmt(a.n)+' / '+fmt(a.initial)
       c.querySelector('.count span').textContent=a.stun>0?'震慑 '+Math.ceil(a.stun)+'秒':a.buff>0?'攻击 +'+a.boost+'%':a.order>0?unitNames[a.command]+' '+Math.ceil(a.order)+'秒':b.time<b.contact?'进军':'交锋'
     }
@@ -3379,7 +4869,7 @@ const Battlefield=(()=>{
     get('duel').textContent=b.left.challenged?'已挑战':'单挑'
     b.left.team.forEach((h,i)=>{
       const button=get('skill'+(i||'')),cd=b.left.cds[i]
-      button.disabled=!G.alive(b.left,i)||cd>0||b.left.stun>0
+      button.disabled=!G.alive(b.left,i)||cd>0||b.left.stun>0||b.left.staff.silence>0
       button.title=h.name+' · '+G.skillStats(h).text
       button.querySelector('span').textContent=!G.alive(b.left,i)?life(b.left,i):cd>0?(Math.ceil(cd*10-1e-8)/10)+' 秒':h.skill
       const ultimate=get('ultimate'+i)
@@ -3441,6 +4931,17 @@ const Battlefield=(()=>{
   function input(action){
     if(scheduled)return
     if(action==='skip')return BattleArt.skip()
+    if(action==='plans'){
+      if(dialog||b.duel||!T.live(b.left)||b.winner!==null)return
+      wasPaused=paused;paused=true;updateHUD()
+      return WarRoom.plans(b)
+    }
+    if(dialog==='plans'){
+      if(action!=='close-plans'&&(!action.startsWith('plan-')||!G.scheme(b,action.slice(5))))return
+      closeDialog(true);resume()
+      if(b.winner!==null)complete()
+      return
+    }
     if(action==='duel'||dialog==='duel')return duelInput(action)
     if(action==='pause')paused=!paused
     if(action==='speed')speed=speed===1?2:speed===2?4:1
@@ -3476,7 +4977,7 @@ const Battlefield=(()=>{
     const ranks=[],flags=[]
     for(const [side,a] of [b.left,b.right].entries()){
       const dir=side?-1:1,edge=side?w:0
-      const count=Math.ceil(Math.min(98,35+a.initial/165)*a.n/a.initial)
+      const count=a.initial?Math.ceil(Math.min(98,35+a.initial/165)*a.n/a.initial):0
       const front=w*(.265+.225*progress)
       const pose=a.form,rows=9,cols=Math.ceil(count/rows)
       for(let i=0;i<count;i++){
@@ -3490,9 +4991,10 @@ const Battlefield=(()=>{
         const p=a.aid&&i<count*a.aid.n/a.initial?a.aid.owner:a.owner
         if(col===3&&[0,4,8].includes(row))flags.push({x,y,u,dir,p})
         if(a.aid&&i===0)flags.push({x:x-dir*u*.65,y,u,dir,p:a.aid.owner})
-        const archer=pose===2 && col>=Math.floor(cols*.55)
-        const heavy=!archer&&(a.command==='guard'||(pose===1&&col<cols*.54)||(landed&&col<2))
-        ranks.push({x,y,u,dir,p,i,archer,heavy,horse:false,stunned:a.stun>0})
+        const archer=a.arm===2&&(!landed||col>0)||pose===2&&col>=Math.floor(cols*.72)
+        const cavalry=!archer&&a.arm===1
+        const heavy=!archer&&!cavalry&&(a.command==='guard'||(pose===1&&col<cols*.32)||(landed&&col<1))
+        ranks.push({x,y,u:u*(cavalry?1.22:1),dir,p,i,archer,heavy,cavalry,horse:false,stunned:a.stun>0})
       }
       a.team.forEach((hero,i)=>{
         if(!G.alive(a,i))return
@@ -3515,11 +5017,12 @@ const Battlefield=(()=>{
       c.save();c.translate(x+(r.lunge||0),y-Math.abs(run)*u*.051);c.scale(dir,1)
       c.rotate(run*(horse?.028:landed?.077:.032)+(r.attack&&!r.counsel?Math.sin(r.attackAge*12)*.12:0))
       if(horse&&rider(c,r,u)){c.restore();continue}
-      const sx=horse?[1,199,395][p]:[25,213,406][p]
-      const sw=horse?[197,195,204][p]:[157,160,171][p]
+      const mount=horse||r.cavalry
+      const sx=mount?[1,199,395][p]:[25,213,406][p]
+      const sw=mount?[197,195,204][p]:[157,160,171][p]
       if(ranksImage.naturalWidth && (r.archer||r.heavy)){
         c.drawImage(spriteSheet(ranksImage,r.p),p*200,r.archer?0:201,200,r.archer?199:198,-u*.5,-u,u,u)
-      }else c.drawImage(spriteSheet(units,r.p),sx,horse?201:0,sw,horse?198:196,-u*.5,-u,u*(sw/196),u)
+      }else c.drawImage(spriteSheet(units,r.p),sx,mount?201:0,sw,mount?198:196,-u*.5,-u,u*(sw/196),u)
       c.restore()
     }
     for(const r of ranks)if(r.horse&&r.hero.id>=0){
@@ -3530,8 +5033,8 @@ const Battlefield=(()=>{
       c.fillRect(-width/2,-fs,width,fs*1.4);c.strokeRect(-width/2,-fs,width,fs*1.4)
       c.fillStyle='#fff1c4';c.fillText(r.hero.name,0,0);c.restore()
     }
-    if(!landed&&(b.left.form===2||b.right.form===2)){
-      for(const [i,a] of [b.left,b.right].entries())if(a.form===2)for(let j=0;j<18;j++){
+    if(!landed&&(T.ranged(b.left)||T.ranged(b.right))){
+      for(const [i,a] of [b.left,b.right].entries())if(T.ranged(a)&&a.n&&!a.stun)for(let j=0;j<18;j++){
         const q=(t*1.2+j*.139)%1,x=(i?1-q:q)*w*.48+w*.26,y=h*(.43+j*.017-.65*q*(1-q))
         c.save();c.translate(x,y);c.rotate((i?Math.PI:0)+Math.atan2(.65*h*(2*q-1),w*.48)*(i?-1:1))
         c.fillStyle='#382616';c.fillRect(-w*.012,-.7,w*.018,1.4)
@@ -3546,9 +5049,10 @@ const Battlefield=(()=>{
       }
       c.globalAlpha=1
     }
+    FieldArt.draw(c,b,w,h)
     if(b.event&&t-b.event.at<1.65&&(b.event.kind==='divine'||b.event.heroId===-1||!BattleArt.canPlay())&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const q=(t-b.event.at)/1.65,fx=b.event
-      const friendly=['buff','heal'].includes(fx.kind)||fx.kind==='divine'&&[0,3].includes(b.beast)
+      const friendly=['buff','heal'].includes(fx.kind)||fx.kind==='divine'&&[0,3].includes(b.beast)||fx.kind==='plan'&&['rampart','rain'].includes(fx.key)
       const cx=((friendly!==!!fx.enemy) ? .33 : .67)*w,cy=h*.59
       const tone=fx.kind==='divine'?['#71ffb6','#fffce8','#ff6b22','#74d6ff'][b.beast]:friendly?'#98fff0':'#ffb445'
       c.save();c.globalCompositeOperation='lighter';c.strokeStyle=tone;c.fillStyle=tone;c.shadowColor=tone;c.shadowBlur=10
@@ -3657,7 +5161,7 @@ function drawCities(){
     return `<path d="${d}" fill="none" stroke="#44260f" stroke-width="${on?6:4.2}" opacity="${on?.82:.44}"/><path class="${on?'route':''}" d="${d}" fill="none" stroke="${on?'#fff29c':'#fff1c8'}" stroke-dasharray="${on?'9 5':'5 6'}" stroke-linecap="round" stroke-width="${on?3.5:2.4}" opacity="${on?1:.81}"/>`
   }).join('')
   $('#cities').innerHTML=s.cities.map(c=>{const f=faction(c.owner),feature=G.cityFeatures[c.id];return `<button class="city ${c.capital?'capital':''} ${c.owner<0?'neutral':''} ${c.id===s.selected?'chosen':''}" data-city="${c.id}" aria-pressed="${c.id===s.selected}" aria-label="${c.name}，${c.owner<0?'中立':f.name+'军'}，${feature[0]}，${feature[1]}，兵力${fmt(c.army)}，人口${fmt(c.population)} / ${fmt(c.populationCap)}" title="${c.name} · ${feature[0]}：${feature[1]}" style="left:${c.x}%;top:${c.y}%;--city-id:${c.id};--feature-hue:${(c.id*27)%360}deg;${colors(c.owner)}">
-    <i class="halo"></i><i class="site ${c.id>=16?'mountain':'river'}" style="--hue:${f.hue*.18}deg;${grid(c.id%16,4,4)}"></i>${flag(c)}
+    <i class="halo"></i><i class="site ${c.id>=16?'mountain':'river'}" style="--hue:${f.hue*.18}deg;${grid(c.id%16,4,4)}"></i>${flag(c)}${c.project&&c.owner===s.player?'<i class="building-mark" title="本城有在建工程">建</i>':''}
     <span class="plaque">${c.owner===G.ally(s)?'<em class="ally-tag">盟</em>':''}${c.name}</span><span class="army">${icon('troops')}${fmt(c.army)}</span></button>`}).join('')
 }
 function header(){
@@ -3675,14 +5179,15 @@ function header(){
 }
 function detail(){
   const c=current(),ours=c.owner===s.player,hs=G.at(s,c.id)
+  const governor=G.civic(s,c.id).advisor
   const allies=G.adj(c.id).filter(id=>s.cities[id].owner===s.player)
   const allied=c.owner===G.ally(s)
   const treatyButton=c.owner<0||ours?'':allied?btn('diplomacy','盟约 · 余 '+(G.pact(s).until-s.turn)+' 月','green'):
     !G.pact(s)&&!G.pact(s,c.owner)&&!s.declined.includes(c.owner)?btn('propose','求盟','green',`data-id="${c.owner}"`):btn('diplomacy','外交','green')
   const feature=G.cityFeatures[c.id],artX=(c.id%6)*20,artY=Math.floor(c.id/6)*25
-  $('#detail').innerHTML=`<div class="frame ${collapsed?'mini':''}"><div class="townview" style="--city-art-x:${artX}%;--city-art-y:${artY}%"><i class="city-art"></i>${seal(c.owner)}<div class="town-title"><h1>${c.name}</h1><small title="${feature[1]}">${feature[0]} · ${feature[1]}</small></div><span class="rank">${['县城','郡城','州城','都城'][c.level-1]||'郡城'}</span><button class="collapse" data-act="collapse" aria-label="${collapsed?'展开':'收起'}城池信息">${icon('down')}</button></div>
+  $('#detail').innerHTML=`<div class="frame ${collapsed?'mini':''}"><div class="townview" style="--city-art-x:${artX}%;--city-art-y:${artY}%"><i class="city-art"></i>${seal(c.owner)}<div class="town-title"><div class="city-line"><h1>${c.name}</h1>${WarRoom.local(c)}</div><small title="${feature[1]}">${feature[0]} · ${feature[1]}</small></div><span class="rank">${['县城','郡城','州城','都城'][c.level-1]||'郡城'}</span><button class="collapse" data-act="collapse" aria-label="${collapsed?'展开':'收起'}城池信息">${icon('down')}</button></div>
   <div class="townstats">
-    <div class="pair"><span>太守</span><b>${hs[0]?.name||'校尉'}</b></div>
+    <div class="pair"><span>主政</span>${ours?`<button data-act="office" title="更换主政官">${governor?.name||'待任命'}</button>`:`<b>${governor?.name||'暂无'}</b>`}</div>
     <div class="pair"><span>武将</span><button data-act="local">${hs.length} 人</button></div>
     <div class="pair"><span>兵力</span><b class="num">${fmt(c.army)}</b></div>
     <div class="pair"><span>人口</span><b class="num">${fmt(c.population)} <small>/ ${fmt(c.populationCap)}</small></b></div>
@@ -3749,6 +5254,7 @@ function show(id,title,content,foot='',size='',locked=false){
 }
 function closeDialog(force=false){
   if(!force&&dialog==='duel')return
+  if(!force&&dialog==='plans')return Battlefield.input('close-plans')
   if(!force&&dialog==='showcase')return BattleArt.controls['end-show']()
   if(!force&&(s.invasion||s.dispatch||s.end||dialog==='result'||dialog==='retreat')){
     if(dialog==='retreat')return cancelRetreat()
@@ -3765,18 +5271,16 @@ function lack(){
   if(s.ap>0)return false
   toast('军令已用尽，请结束本月');return true
 }
-function admin(recruit){
+function recruit(){
   if(lack())return
-  const c=current(),v=G.civic(s,c.id)
-  const staff=`<div class="offices">${[[v.captain,'武力',v.war],[v.advisor,'智力',v.int]].map(([h,label,value])=>`<div>${face(h?.id??-1)}<span>${h?.name??'暂无驻将'}<small>${label} ${value}</small></span></div>`).join('')}</div>`
-  const rows=(recruit?['recruit']:['trade','farm','wall','feast']).map(k=>{
-    const [label,g,f]=G.actions[k],maxed=G.cap(c,k)
-    const status={recruit:fmt(c.army)+' / 30,000',trade:c.trade+' 级',farm:c.farm+' 级',wall:c.wall+' / 100',feast:c.morale+' / 100'}
-    const short=c.gold<g||c.food<f
-    return `<div class="row">${item({trade:0,farm:1,wall:8,feast:7,recruit:9}[k])}<div class="grow"><h3>${label} <small>${status[k]}</small></h3><p>${v.desc[k]}</p></div>${money(g,f)}
-      <button class="btn ${recruit?'red':''}" data-do="${k}" ${maxed||short?'disabled':''}>${maxed?'已满':short?'不足':recruit?'征兵':'执行'}</button></div>`
-  }).join('')
-  show('admin',c.name+' · '+(recruit?'征兵':'内政'),staff+hint('督军负责征兵与修墙，理政负责农田、市集和犒赏。主事武将获得 35 经验。')+rows,hint('每项消耗 1 道军令，本月还可执行 '+s.ap+' 次。征兵还受人口与本城资源限制。')+btn('close','返回'))
+  const c=current(),v=G.civic(s,c.id),[name,g,f]=G.actions.recruit
+  const blocked=c.army>=30000?'已满':c.gold<g||c.food<f?'不足':v.recruit<50?'人口不足':''
+  const details=`<div class="offices"><div>${face(v.captain?.id??-1)}<span>督军　${v.captain?.name??'校尉'}<small>武力 ${v.war}</small></span></div>
+    <div><span>人口 ${fmt(c.population)}<small>消耗 ${fmt(Math.ceil(v.recruit*.12))} 人</small></span></div></div>
+    <div class="row">${item(9)}<div class="grow"><h3>${name}<small>${fmt(c.army)} / 30,000</small></h3><p>${v.desc.recruit}</p></div>${money(g,f)}
+    <button class="btn red" data-do="recruit" ${blocked?'disabled':''}>${blocked||'征兵'}</button></div>`
+  show('admin',c.name+' · 征兵',details+hint('军械坊 '+c.buildings.forge+' 级。征兵量受督军、本城人口、军械坊和兵力上限影响。'),
+    hint('军令 1 · 督军获得 35 经验')+btn('close','返回'))
 }
 function commandHint(){
   return `在职 ${G.serving(s).length} 人 · 下月 ${G.commandLimit(s)} 道军令（基础 4 道，每 2 人加 1 道，最多 10 道）`
@@ -3786,16 +5290,18 @@ function traitLine(h){
   const trait=G.personality(h)
   return `<span class="trait">${trait.name}</span> <span class="loyalty">基础归降 ${trait.chance}%</span>`
 }
+const hireBlock=city=>!s.ap?'军令已尽':city.gold<1000?'本城金钱不足':''
 function card(h,city){
   const v=P.stats(h)
-  const hireLabel=h.city<0?(!s.ap?'军令已尽':city.gold<1000?'本城金钱不足':'征召'):''
+  const blocked=h.city<0&&hireBlock(city)
   const action=h.city>=0?btn('locate',s.cities[h.city].name,'',`data-id="${h.city}"`):
-    btn('hire',hireLabel,'red',`data-id="${h.id}" data-target="${city.id}" ${!s.ap||city.gold<1000?'disabled':''}`)
+    btn('hire',blocked||'征召','red',`data-id="${h.id}" data-target="${city.id}" aria-label="${blocked||'征召'+h.name+'入驻'+city.name}" ${blocked?'disabled':''}`)
   const links=h.city<0?G.bonds.filter(b=>b.ids.includes(h.id)).map(b=>{
     const partners=b.ids.filter(id=>id!==h.id).map(id=>s.heroes[id].name).join('、')
     return `<p>与${partners}同阵 · <strong>${b.name}</strong> ${stats(b)}</p>`
   }).join(''):''
-  return `<div class="row hero">${Gallery.inspect(h)}<div class="grow"><h3>${h.name} ${Gallery.rank(h)} ${traitLine(h)}</h3><small>武力 ${v.war}　智力 ${v.int}　战功 ${h.xp}　体力 ${G.health(h)}</small>
+  const trait=h.city<0?`<span class="trait">${G.personality(h).name}</span> <span class="loyalty">征召必成</span>`:traitLine(h)
+  return `<div class="row hero">${Gallery.inspect(h)}<div class="grow"><h3>${h.name} ${Gallery.rank(h)} ${trait}</h3><small>武力 ${v.war}　智力 ${v.int}　战功 ${h.xp}　体力 ${G.health(h)}</small>
       <p><strong>${h.skill}</strong>　${G.skillStats(h).text}</p><small class="source">${h.source} · 拒战机会 ${G.refusalChance(h)}%</small>${links}</div>${action}</div>`
 }
 function atlas(query='',order='war'){
@@ -3824,24 +5330,46 @@ function heroList(local=false){
   show('roster',local?current().name+' · 驻守武将':'武将名册',(local?'':tabs('heroes'))+content,hint('点击头像查看成长、换装和战法演示。')+btn('treasury','藏珍阁')+btn('close','返回'),'wide')
 }
 const friendlyCity=()=>current().owner===s.player?current():G.own(s).sort((a,b)=>b.gold-a.gold)[0]
-function wild(first,message){
+let visitResult
+function wild(result={}){
+  visitResult=result
+  const {first,loot}=result
   const towns=G.own(s),city=friendlyCity(),pool=s.heroes.filter(h=>h.city===-1)
   const found=pool.filter(h=>h.found).sort((a,b)=>Number(b===first)-Number(a===first))
   const {available,later,next,chance}=G.searchInfo(s),ready=available.length
   const waiting=next===null?'':`${next-s.turn} 个月后有新线索 · 另有 ${later} 人尚未出山`
   const luck=s.searchMisses>=3?'下次寻访必定相遇':s.searchMisses?`已连续 ${s.searchMisses} 次未遇，连失三次后必遇`:'连续三次未遇，下次必遇'
-  const picker=towns.length>1?`<div class="choices"><label>寻访城</label>${towns.map(t=>btn('wild-city',`${t.name} ${fmt(t.gold)}金`,t.id===city.id?'sel':'',`data-id="${t.id}" aria-pressed="${t.id===city.id}"`)).join('')}</div>`:''
+  const townLabel=t=>`${t.name} ${fmt(t.gold)} 金`
+  const picker=towns.length>3?`<label class="search-town">所在城<select>${towns.map(t=>`<option value="${t.id}" ${t.id===city.id?'selected':''}>${townLabel(t)}</option>`).join('')}</select></label>`:
+    towns.length>1?`<div class="choices"><label>所在城</label>${towns.map(t=>btn('wild-city',townLabel(t),t.id===city.id?'sel':'',`data-id="${t.id}" aria-pressed="${t.id===city.id}"`)).join('')}</div>`:''
   const prompt=`<div class="search-box">
     <div class="odds" style="--odds:${chance}%"><strong>${ready?chance+'%':'—'}</strong><small>相遇率</small></div>
     <div class="search-info"><h3>${city.name} · ${ready?'当前可访 '+ready+' 人':later?'静候贤才':'已访遍天下'}</h3>
       ${waiting?`<p>${waiting}</p>`:''}
       ${ready?`<p>${luck}</p>`:hint(later?'暂不消耗金钱和军令。':'暂无隐居武将。')}</div>
-    ${btn('search',!ready?later?'等待出山':'寻访已毕':!s.ap?'军令已尽':city.gold<300?'本城金钱不足':'搜索在野','red',!s.ap||city.gold<300||!ready?'disabled':'')}
-    ${ready?'<p class="search-price">优先寻找本地、邻城人才。每次花费 300 金、1 军令，未遇也消耗。</p>':''}</div>`
+    ${btn('search',!ready?later?'等待出山':'寻访已毕':!s.ap?'军令已尽':city.gold<300?'本城金钱不足':'搜索在野','red',`data-target="${city.id}" ${!s.ap||city.gold<300||!ready?'disabled':''}`)}
+    ${ready?'<p class="search-price">优先本地和邻城。每次 300 金、1 军令，未遇也扣费。</p>':''}</div>`
   const status=`待征召 ${found.length} 人 · 每人 1,000 金、1 军令，入驻${city.name}`
+  const reason=first&&hireBlock(city)
+  const message=first?`在${result.town}寻得${first.name}。${reason?reason+'，已列入待征召名单。':'可征召入驻'+city.name+'。'}`:
+    first===false?`${result.town}此行未遇贤才，已花费 300 金、1 军令。`:result.message
   const news=message?`<p class="hire-news ${first===false?'miss':''}" role="status">${message}</p>`:''
-  show('roster','访贤纳士',tabs('wild')+picker+prompt+news+hint(status)+(found.map(h=>card(h,city)).join('')||hint(ready?'尚未结识在野武将。':'暂无可征召武将。')),
-    hint(`本城金钱 ${fmt(city.gold)}　粮草 ${fmt(city.food)}　军令 ${s.ap} / ${s.apMax}　下月 ${G.commandLimit(s)} 道`)+btn('close','返回'),'wide')
+  show('roster','访贤纳士',tabs('wild')+picker+prompt+news+(loot?Gallery.searchLoot(loot):'')+hint(status)+found.map(h=>card(h,city)).join(''),
+    hint(`<span>${city.name} ${fmt(city.gold)} 金</span> <span>军令 ${s.ap}/${s.apMax}</span> <span>下月 ${G.commandLimit(s)} 道</span>`)+btn('close','返回'),'wide wild-roster')
+  const select=$('.search-town select')
+  if(select)select.onchange=()=>changeSearchTown(+select.value)
+  // Keep the officer and the action in view on short screens, including landscape.
+  if(message)(first?$('.wild-roster .hero'):$('.search-loot')||$('.hire-news'))?.scrollIntoView({block:'nearest'})
+}
+function changeSearchTown(id){
+  selectCity(id,true)
+  wild(visitResult)
+}
+function finishVisit(id,result){
+  // A fallback city chosen from the map may cease to be the richest after payment.
+  if(s.selected!==id){s.selected=id;collapsed=false;focusMap(current())}
+  render()
+  wild(result)
 }
 function relations(){
   const rows=G.bonds.map(b=>{
@@ -3855,7 +5383,8 @@ function relations(){
     ${together?btn('locate',s.cities[team[0].city].name,'',`data-id="${team[0].city}"`):''}</div>`).join(''),
     hint('全员同阵即生效，多组羁绊可叠加。点击城名可前往集结地。')+btn('close','返回'),'wide')
 }
-const stateTabs=active=>'<div class="tabs">'+btn('kingdom','势力总览',active?'':'sel')+btn('diplomacy','结盟外交',active?'sel':'')+'</div>'
+const stateTabs=active=>'<div class="tabs">'+[['kingdom','势力总览'],['towns','城务总览'],['diplomacy','结盟外交']]
+  .map(([id,label])=>btn(id,label,id===active?'sel':'')).join('')+'</div>'
 const termName=m=>({6:'六个月',12:'一年',24:'两年'})[m]
 const pactText=p=>G.pact(s,p)?'与'+F[G.ally(s,p)].lord+'结盟 · 余 '+(G.pact(s,p).until-s.turn)+' 个月':'尚未结盟'
 const giftText=goods=>`金钱 ${fmt(goods.gold)} · 粮草 ${fmt(goods.food)} · 人口 ${fmt(goods.population)}`
@@ -3871,7 +5400,7 @@ function diplomacy(){
     const action=friend===null&&!G.pact(s,p)&&!declined?btn('propose','请求结盟','green',`data-id="${p}"`):''
     return `<div class="row envoy">${face(f.head)}<div class="grow"><h3>${seal(p)} ${f.lord}</h3><p>${declined?'本月已婉拒':pactText(p)}</p></div>${action}</div>`
   }).join('')
-  show('diplomacy','天下大势',stateTabs(true)+status+waiting+rows,hint('盟礼 · '+giftText(G.tribute))+btn('close','返回'),'wide')
+  show('diplomacy','天下大势',stateTabs('diplomacy')+status+waiting+rows,hint('盟礼 · '+giftText(G.tribute))+btn('close','返回'),'wide')
 }
 function proposal(p,from,months=6){
   const towns=G.own(s),other=G.receivingCity(s,p)
@@ -3912,7 +5441,7 @@ function reply(accept){
 }
 function kingdom(){
   const inc=G.income(s)
-  show('kingdom','天下大势',stateTabs(false)+F.map((f,p)=>{
+  show('kingdom','天下大势',stateTabs('kingdom')+F.map((f,p)=>{
     const cs=G.own(s,p)
     return `<div class="row hero">${face(f.head)}<div class="grow"><h3>${f.lord} ${p===s.player?'<small>我方</small>':''}${G.pact(s,p)?'<small>'+pactText(p)+'</small>':''}</h3><p>城池 ${cs.length}　武将 ${G.serving(s,p).length}　兵力 ${fmt(cs.reduce((v,c)=>v+c.army,0))}</p><div class="chips">${cs.map(c=>btn('locate',c.name,'',`data-id="${c.id}"`)).join('')||'势力已灭'}</div></div>${seal(p)}</div>`
   }).join(''),hint('我方每月净收　金钱 +'+fmt(inc.gold)+'　粮草 '+(inc.food>=0?'+':'')+fmt(inc.food))+btn('new','选择势力')+btn('close','返回'),'wide')
@@ -3927,6 +5456,9 @@ function help(){
   show('help','行军指南',`<div class="help">
   <h3>一统山河</h3><p>夺取全部 30 座城池即可获胜。失去最后一城，战役结束。地图旗色表示归属，野旗表示中立，虚线连起可通行城池。各城有独立地标、特色简介和本地库存。</p>
   <h3>看懂疆域</h3><p>点「疆域」开关地图着色。金边圈出我方领土，野城保留山水原色。宽屏底部的旗号旁是各方城数，连续点击同一旗号可依次查看其领地。</p>
+  <h3>先看天时，再选兵种</h3><p>点城名旁的天气，对比本月和下月的普攻加成。每支军队选一种主力兵种，枪克骑、骑克弓、弓克枪，克制方普攻 +20%。枪兵固守更稳，骑兵接战快、突击强，弓兵能在接战前射击。兵种和阵形可以自由搭配。</p>
+  <h3>挑选军师</h3><p>在部署中从出战武将里选一人兼任军师。默认选智力最高者，智力越高，初始谋略越多、恢复越快、用计间隔越短。擅长的计策少耗 6 谋略。点战场下方「计策」会暂停战斗，先看效果再出手。军师退场后本战不能再用计。</p>
+  <h3>借势用计</h3><p>大风和林地增强火攻，固垒能灭火、减伤。智力 65 可在山地、林地或浓雾中用伏兵。智力 70 可用疑兵封锁对手的战法和计策。智力 75 可在水泽或雨天发动水攻。智力 90 可祈雨灭火，等筹划结束再用水攻。小心，敌军也可以借雨出招！</p>
   <h3>第一件宝物</h3><p>打开左侧「宝物」，选一件家藏，点「授予武将」查看换装前后的数值。刘备用雌雄双股剑、关羽用青龙偃月刀都有额外效果。每将可带一件兵器、一匹坐骑和一本兵书。转赐不花军令，离开势力的武将会交还装备。</p>
   <h3>收集与探索</h3><p>己城每季可探索一次遗迹，用本城 400 金和 1 道军令，必得一件新宝物，优先匹配驻将。寻访有三分之一的机会获宝。初次攻占新城、战胜有宝物尚未收集的名将、遇到宝藏事件也能入库。传国玉玺在攻占洛阳、累计五胜或集齐其他宝物后探索时获得，入库后我方招降率提高 10 个百分点。</p>
   <h3>武将成长</h3><p>打开「武将」，点击头像查看列传。每 100 经验升一级，每级体力增加 2。督军负责征兵、修墙，理政负责农田、市集、犒赏，每次主事者获得 35 经验。胜方未被俘者获得 100 经验，其他非撤军参战者获得 35 经验。单挑获胜另加 50 经验。</p>
@@ -3934,7 +5466,9 @@ function help(){
   <h3>群雄动向</h3><p>电脑势力会按本城钱粮发展农田、市集、城防与军队，定期寻访并征召在野武将，也会主动争夺相邻城池。兵力合适时更倾向进攻玩家领地；各势力的招贤、建设与出兵均受本地资源约束。</p>
   <h3>缔结盟约</h3><p>在「势力 → 结盟外交」选择君主、送礼城和盟期。可结盟六个月、一年或两年，双方各限一位盟友，盟期内互不进攻。盟礼为 3,000 金、6,000 粮和 5,000 人，拒绝则全部退回，下月可再请求。超出容量的礼金和物资会在有余量时入库。</p>
   <h3>盟军合攻</h3><p>出征时可邀请与目标城相邻的盟军，电脑有 85% 的概率应邀。援军由一座邻城派出，最多动用四成守军，上限 5,000 人，至少 500 人，自备军粮。双方按兵力分摊伤亡，援军余部归营。破城后城池归发起方，先从新城库金取三分之一付给援军，舍去零头，最多 1,000 金，再结算赏金。撤军或战败不付酬金。</p>
-  <h3>治理城池</h3><p>点选己方城池，每次内政、征兵、调兵或出征消耗 1 道军令。每月基础 4 道，每 2 名在职武将再加 1 道，最多 10 道，下月刷新，不能累积。粮草耗尽会损失兵力和士气。驻城武力最高者提高征兵量与城防，智力最高者提高市集收益，二者共同提升粮产、城防与犒赏效果。点击「势力」查看净收。</p>
+  <h3>治理城池</h3><p>每项城务、开工、征兵、调兵或出征消耗 1 道军令。每月基础 4 道，每 2 名在职武将再加 1 道，最多 10 道，下月刷新，不能累积。粮草耗尽会损失兵力和士气。「势力 → 城务总览」可查看各城收支和工期。</p>
+  <h3>任命与施政</h3><p>点「内政 → 任命」可更换主政官，默认按智力择贤。营造加快施工，治粟增粮，理财增税，抚民增加人口，军需节省军粮。武力最高者兼任督军。重农、通商、安民各有取舍，施政前先看月增试算。任命和施政免费，每城每月最多改变一次政策。</p>
+  <h3>建设城池</h3><p>每城同时修一项工程。水渠增粮防洪，义仓节粮防蝗，商行增税，民居安置百姓，军械坊增兵修城。学宫让驻将每月获得经验，并为本城出战的军师每级增加 7 点初始谋略。农田与市集升级可扩地，州城起能建二级建筑。工程和建筑随城保留，城池易主后需重新施政。</p>
   <h3>人口与城池资源</h3><p>每城拥有独立人口、金钱和粮草。人口每月增长，城池随农田与市集发展升级并提升人口与资源上限；征兵消耗人口并受本城粮钱约束。金钱粮草不可跨城调用，调兵界面可选择随军运送，并受目标城容量限制。</p><h3>月度事件</h3><p>隔月可能出现洪水、蝗灾、流民、丰收或宝藏等事件，影响发生城池的人口、金钱或粮草。</p><h3>寻访与征召</h3><p>天下共有 80 名武将，可在「武将 → 人物志」查阅出处与属性。36 名隐士分九批出山，首月可访 8 人。相遇率从 85% 逐步降至 25%，连续三次未遇，下次必遇。搜索每次花费 300 金、1 军令，征召花费 1,000 金、1 军令。未出山时无需搜索。</p>
   <h3>战后招降</h3><p>胜方自动招降对方出战武将，逐人按性格判定，主动撤军者的归降率减半。尚有城池的君主不会归降。归降者留驻战场所在城，拒降者归队。势力覆灭后，拒降者隐居两个月再接受寻访，未出战者可直接征召。</p>
   <h3>调兵与出征</h3><p>调兵可同时转移至多三名武将和兵力。出征最少 500 人，原城需留 100 人。攻下城池后全体出战武将与余部留守新城。无武将时由校尉领军。攻守双方各可选同城一至三将，共享兵力，主将统率权重为副将的两倍。羁绊可叠加，详见「武将」。</p>
@@ -3984,7 +5518,7 @@ function chooseOrder(type){
 }
 function pick(id){
   const d=draft
-  d.invite=false
+  d.invite=false;d.arm=undefined;d.advisor=undefined
   d.from=d.defense||d.reverse?id:s.selected;d.to=d.defense||d.reverse?s.selected:id
   const a=s.cities[d.from],b=s.cities[d.to]
   d.ids=G.lineup(s,d.defense?d.to:d.from).map(h=>h.id)
@@ -4031,10 +5565,12 @@ function orderDialog(){
   const slider=defense?'':`<div class="slab"><div class="rangehead"><label>${transfer?'调动':'出征'}兵力　<b id="number">${fmt(n)}</b></label><small id="leftover"></small></div><input id="amount" type="range" min="${transfer?0:Math.min(500,d.max)}" step="1" max="${d.max}" value="${n}" aria-label="兵力"><div class="quick">${[.25,.5,.8,1].map(x=>`<button data-ratio="${x}">${x===1?'最大':x*100+'%'}</button>`).join('')}</div></div>`
   const formation=transfer?'':`<div class="choices"><label>阵形</label>${G.formations.map((f,i)=>`<button class="btn ${form===i?'sel':''}" data-form="${i}">${f[0]}</button>`).join('')}</div>
   ${hint(G.formations[form][1]+'　·　敌军 '+G.formations[foe][0])}`
-  show('order',defense?b.name+'告急':transfer?'调兵遣将':'出征部署',`<div class="brief">${seal(home.owner)}<div><h3>${home.name}</h3><small>驻军 ${fmt(home.army)}</small></div>${defense?'来犯':icon('arrow')}<div><h3>${op.name}</h3><small>${defense?'来兵 '+fmt(s.invasion.n):'驻军 '+fmt(op.army)}</small></div>${seal(op.owner)}</div>
+  const muster=`<div class="brief">${seal(home.owner)}<div><h3>${home.name}</h3><small>驻军 ${fmt(home.army)}</small></div>${defense?'来犯':icon('arrow')}<div><h3>${op.name}</h3><small>${defense?'来兵 '+fmt(s.invasion.n):'驻军 '+fmt(op.army)}</small></div>${seal(op.owner)}</div>
     ${choices}${transfer?`<div class="transport-fields"><label>随军运输金钱<input id="transport-gold" type="number" min="0" max="${a.gold}" step="1" value="${d.transport?.gold??0}"></label><label>随军运输粮草<input id="transport-food" type="number" min="0" max="${a.food}" step="1" value="${d.transport?.food??0}"></label><small>本城存粮不能直接用于远征补给，需由调兵运至前线城池。</small></div>`:''}<div class="choices lineup"><label>${transfer?'随军':'选将'}<small>${ids.length} / 3</small></label><div class="leaders">${leaders}${transfer?`<button class="btn ${!ids.length?'sel':''}" data-hid="-1">仅兵力</button>`:!hs.length?'守备校尉':''}</div></div>
-    ${hs.length>1?hint('点击头像调整人选，最多三人，首位为主将。'):''}${teams}${aidPanel(d)}${slider}${formation}`,
-    (defense?hint('全城兵力迎战，无需军令。'):`<div id="cost"></div>`)+btn('go',transfer?'确认调兵':defense?'迎战':d.invite?'邀盟出征':'挥师出征','red'),'wide deployment',defense)
+    ${hs.length>1?hint('点击头像调整人选，最多三人，首位为主将。'):''}${teams}${aidPanel(d)}${slider}${formation}`
+  const content=transfer?muster:WarRoom.order(d,team,enemy,home,op,muster)
+  show('order',defense?b.name+'告急':transfer?'调兵遣将':'出征部署',content,
+    (defense?hint('全城兵力迎战，无需军令。'):`<div id="cost"></div>`)+btn('go',transfer?'确认调兵':defense?'迎战':d.invite?'邀盟出征':'挥师出征','red'),transfer?'wide deployment':'wide deployment war-room',defense)
   if(!defense)updateAmount(n)
 }
 function updateAmount(v){
@@ -4062,7 +5598,8 @@ function go(){
     if(!G.move(s,d.from,d.to,d.n,d.ids,d.transport))return toast('调兵失败，请检查兵力和军令')
     closeDialog(true);s.selected=d.to;render();focusMap(current());toast(s.logs[0][1]);return
   }
-  const b=d.defense?G.defend(s,d.ids,d.form):G.prepare(s,d.from,d.to,d.n,d.ids,d.form,d.invite)
+  const setup={arm:d.arm,advisor:d.advisor}
+  const b=d.defense?G.defend(s,d.ids,d.form,setup):G.prepare(s,d.from,d.to,d.n,d.ids,d.form,d.invite,setup)
   if(!b)return toast('当前无法出战')
   $('#toast').classList.remove('show');closeDialog(true);fighting=true;audio('gong')
   Battlefield.begin(b,s.cities[b.to].name)
@@ -4102,7 +5639,7 @@ function resultScreen(b){
   const duels=b.duelLog.map(q=>hint(q.text+(q.loser&&b[q.loser].owner===s.cities[b.to].owner?'，战后获救。':'。'))).join('')
   if(b.recovered)message+=(win?'我军':'敌军')+'伤兵归队 '+fmt(b.recovered)+' 人。'
   show('result',s.cities[b.to].name+'之战 · '+(win?'大捷':b.retired?'撤军':'战败'),
-    '<div class="report">'+report(b.left)+'<b>战报</b>'+report(b.right)+'</div>'+hint(message)+Gallery.report(b)+(b.aidReport?hint(b.aidReport):'')+duels+surrenderReport(b),
+    '<div class="report">'+report(b.left)+'<b>战报</b>'+report(b.right)+'</div>'+hint(message)+Gallery.report(b)+WarRoom.report(b)+(b.aidReport?hint(b.aidReport):'')+duels+surrenderReport(b),
     btn('back',s.end?'查看终局':'返回舆图','red'),'wide',true)
 }
 function back(){closeDialog(true);if(s.end)endGame()}
@@ -4116,7 +5653,10 @@ function endMonth(){
   else {
     const r=P.relics.find(r=>!prior[r.id]&&s.relics[r.id])
     if(r)Gallery.discovery(r,()=>closeDialog())
-    else {let t=G.date(s);toast(t.year+' '+t.month+'　·　'+s.logs[0][1])}
+    else {
+      const t=G.date(s),notice=s.civicNews.find(note=>note.includes('落成'))||s.civicNews[0]||s.logs[0][1]
+      toast(t.year+' '+t.month+'　·　'+notice)
+    }
   }
   if(former!==null&&G.ally(s)===null)toast('与'+F[former].lord+'的盟约'+(expired?'已到期，双方可再次交战':'因盟友覆灭而解除'))
 }
@@ -4157,22 +5697,21 @@ const controls={
    const scroll=$('.content').scrollTop
    draft.invite=!draft.invite;orderDialog();$('.content').scrollTop=scroll
  },
- domestic:()=>admin(false),recruit:()=>admin(true),next:endMonth,go,back,
+ office:()=>CityHall.open('office'),domestic:()=>CityHall.open(),recruit,next:endMonth,go,back,
+ ...CityHall.controls,...WarRoom.controls,
  march:()=>chooseOrder('march'),attack:()=>chooseOrder('attack'),transfer:()=>chooseOrder('transfer'),
  locate:b=>{closeDialog();selectCity(+b.dataset.id,true)},
- wild:()=>wild(),'wild-city':b=>{selectCity(+b.dataset.id);wild()},bonds:relations,atlas:()=>atlas(),
- search:()=>{
-   const prior=s.relics.slice(),h=G.search(s,friendlyCity().id)
-   if(h!==null){
-     render()
-     const r=P.relics.find(r=>!prior[r.id]&&s.relics[r.id])
-     const outcome=()=>wild(h,h?'寻访得见'+h.name+'，可立即征召。':'此行未遇贤才，已花费 300 金、1 军令。')
-     if(r)Gallery.discovery(r,outcome,h?'此行同时寻访得见'+h.name+'，点击「收下」可立即征召。':'')
-     else outcome()
-   }
+ wild:()=>wild(),'wild-city':b=>changeSearchTown(+b.dataset.id),bonds:relations,atlas:()=>atlas(),
+ search:b=>{
+   const id=+b.dataset.target,prior=s.relics.slice(),first=G.search(s,id)
+   if(first===null)return toast('当前无法寻访，未消耗金钱和军令')
+   const loot=P.relics.find(r=>!prior[r.id]&&s.relics[r.id])
+   if(loot)audio('treasure')
+   finishVisit(id,{first,loot,town:s.cities[id].name})
  },
  hire:b=>{
-   if(G.hire(s,+b.dataset.id,+b.dataset.target)){render();wild(null,s.logs[0][1])}
+   const city=+b.dataset.target
+   if(G.hire(s,+b.dataset.id,city))finishVisit(city,{message:s.logs[0][1]})
    else toast('请备好金钱与军令')
  },
  save:()=>{if(save(slotKey)){settings();toast('已保存当前战役')}},
@@ -4203,11 +5742,10 @@ document.addEventListener('click',event=>{
       ids.splice(i,1)
     }else if(ids.length===3)return toast('最多三人，先点选已上阵武将将其撤下')
     else ids.push(id)
-    const scroll=$('.content').scrollTop,leaders=$('.leaders').scrollTop
-    orderDialog()
-    $('.content').scrollTop=scroll;$('.leaders').scrollTop=leaders
+    if(!draft.ids.includes(draft.advisor))draft.advisor=undefined
+    WarRoom.resetOrder(()=>{})
   }
-  if(t.form!=null){draft.form=+t.form;orderDialog()}
+  if(t.form!=null)WarRoom.resetOrder(()=>{draft.form=+t.form})
   if(t.ratio!=null)updateAmount(+t.ratio===1?draft.max:Math.round(s.cities[draft.from].army*+t.ratio/100)*100)
 })
 document.addEventListener('input',e=>{if(['amount','transport-gold','transport-food'].includes(e.target.id))updateAmount(e.target.id==='amount'?+e.target.value:draft?.n||0)})
