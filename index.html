@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#18241f">
 <title>三国 · 山河志</title>
 <link rel="icon" href="assets/drum.webp">
-<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=aaa9614264') format('truetype');font-display:swap}
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=0827937fb2') format('truetype');font-display:swap}
 :root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
 *{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
 #cities{overflow:visible;pointer-events:none}
@@ -475,6 +475,77 @@
   .duel-live .duel-intent-card{margin:.24rem auto}
   .duel-fighters{margin-bottom:.32rem}
   .duel-window footer .duel-moves-grid .btn{min-height:2.35rem;padding:.2rem .22rem}
+}
+
+/* Multi-slot campaign archive manager */
+.save-entry{align-items:center}
+.save-entry .save-summary{font-family:var(--serif);overflow-wrap:anywhere}
+.save-entry-acts{display:flex;align-items:center;gap:.45rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.window.saves-window{width:min(52rem,100%)}
+.saves-body{display:grid;gap:.85rem;min-width:0}
+.save-auto,.save-card{display:flex;flex-direction:column;gap:.62rem;min-width:0;padding:.78rem .9rem;background:linear-gradient(135deg,#182623,#101917);border:1px solid #8c7046;box-shadow:inset 0 0 0 1px #0c1412,0 2px 8px #00000038;border-radius:.16rem}
+.save-auto{background:linear-gradient(112deg,#1c322b,#121d1a 72%);border-color:#c9a25e}
+.save-auto-head,.save-title-line,.save-lord-line,.save-stats-line,.saves-bar{display:flex;align-items:center;gap:.42rem;flex-wrap:wrap;min-width:0}
+.save-head{display:flex;align-items:flex-start;gap:.72rem;min-width:0}
+.save-crest{position:relative;flex-shrink:0;width:3.45rem;height:3.45rem}
+.save-crest .face{width:3.45rem;height:3.45rem}
+.save-crest .seal{position:absolute;right:-.24rem;bottom:-.24rem;width:1.38rem;height:1.48rem;font-size:1.05rem}
+.save-meta{flex:1;min-width:0;display:grid;gap:.24rem}
+.save-auto-acts{margin-left:auto;flex-shrink:0;display:flex;align-items:center}
+.saves-bar{justify-content:space-between;padding-top:.1rem;border-top:1px solid #8a6f4466}
+.saves-bar h3{font-size:1.1rem;color:#f6d99a;letter-spacing:.08em}
+.saves-bar small{color:#d3c29e}
+.saves-bar b{color:#ffe6a3}
+.save-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem;min-width:0}
+.save-card.empty-slot{background:linear-gradient(135deg,#131d1b,#0e1614);border-style:dashed;border-color:#6d593c}
+.save-card.corrupt-slot,.save-auto.corrupt-slot{border-color:#b85a46;background:linear-gradient(135deg,#2a1816,#151212)}
+.save-card.is-recent{border-color:#d8b068;box-shadow:inset 0 0 0 1px #9c793d66,0 0 12px #d49d3c1f}
+.slot-index{font:700 .82rem/1.3 var(--serif);padding:.08rem .42rem;border:1px solid #967a4c;background:#1e2a26;color:#f4d597;border-radius:.14rem;flex-shrink:0}
+.slot-note{font:700 1.02rem/1.3 var(--serif);color:#fff0c7;min-width:0;max-width:100%;overflow-wrap:anywhere;user-select:text}
+.slot-num{color:#bda984;font-size:.8rem}
+.slot-time{margin-left:auto;font:600 .8rem/1.2 Georgia,var(--serif);color:#c8b691;white-space:nowrap}
+.save-lord{font:700 .98rem/1.25 var(--serif);color:#ffe2a0}
+.save-stats-line{gap:.22rem .7rem}
+.save-stats-line small{font-size:.84rem;line-height:1.35;color:#d6c7a8}
+.slot-empty-tag{font-size:.82rem;color:#9eb0a2}
+.slot-empty-desc{font-size:.86rem;line-height:1.5;color:#bfb69c;flex:1}
+.slot-badge{display:inline-flex;align-items:center;padding:.05rem .38rem;font:600 .78rem/1.35 var(--serif);border-radius:.14rem;border:1px solid #856b43;background:#212c27;color:#f3d89c;white-space:nowrap}
+.slot-badge.auto{background:#24483a;border-color:#74b38e;color:#bdf5d2}
+.slot-badge.recent{background:#523e1d;border-color:#e0b768;color:#ffeaad}
+.slot-badge.diff-easy{background:#1d3b2f;border-color:#5b9976;color:#b2f0cc}
+.slot-badge.diff-normal{background:#342d1b;border-color:#b89452;color:#f7dca1}
+.slot-badge.diff-hard{background:#4b201b;border-color:#d47157;color:#ffc4b2}
+.slot-badge.end-won{background:#5e4218;border-color:#ffd374;color:#fff0b4}
+.slot-badge.end-lost{background:#3d1d1c;border-color:#a35b55;color:#f5b7b0}
+.slot-badge.corrupt{background:#5c201a;border-color:#e07864;color:#ffd0c4}
+.save-actions{display:flex;align-items:center;gap:.4rem;margin-top:auto;padding-top:.48rem;border-top:1px solid #8a704744;flex-wrap:wrap}
+.save-actions .btn{flex:1 1 auto;min-height:2.1rem;padding:.24rem .5rem;font-size:.9rem;letter-spacing:.04em;text-indent:.04em}
+.save-actions .btn.danger{background:linear-gradient(#4d2621,#2d1513);border-color:#a86457;color:#ffc9be}
+.save-confirm{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap;margin-top:auto;padding:.48rem .6rem;background:#311b15d6;border:1px solid #cf7f5d;border-radius:.14rem}
+.save-confirm span{font-size:.84rem;line-height:1.4;color:#ffe2c2;flex:1 1 11rem;min-width:0}
+.save-confirm-acts{display:flex;align-items:center;gap:.38rem;flex-shrink:0}
+.save-confirm-acts .btn{min-height:1.95rem;padding:.2rem .58rem;font-size:.86rem}
+.save-rename-bar{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:auto;padding-top:.48rem;border-top:1px solid #8a704744}
+.save-note-input{flex:1 1 9.5rem;min-width:0;min-height:2.1rem;padding:.28rem .56rem;font-family:var(--serif);font-size:.9rem;font-weight:600;color:#fff2cc;background:#101a18;border:1px solid #c9a15a;border-radius:.13rem;user-select:text;-webkit-user-select:text}
+.save-note-input::placeholder{color:#9f957a}
+.save-note-input:focus{outline:2px solid #ffe39d;outline-offset:1px}
+.save-rename-acts{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+.save-rename-acts .btn{min-height:2.1rem;padding:.22rem .6rem;font-size:.88rem}
+@media(max-width:720px){
+  .save-grid{grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .save-auto,.save-card{padding:.68rem .74rem}
+  .save-crest,.save-crest .face{width:3rem;height:3rem}
+  .save-crest .seal{width:1.25rem;height:1.34rem;font-size:.94rem}
+  .save-actions .btn{font-size:.88rem;padding:.24rem .42rem}
+}
+@media(max-width:550px){
+  .save-entry-acts{width:100%;justify-content:flex-start}
+  .save-entry-acts .btn{flex:1 1 auto;padding:.28rem .46rem;font-size:.9rem}
+  .save-auto .save-head{flex-wrap:wrap}
+  .save-auto-acts{width:100%;margin-left:0}
+  .save-auto-acts .btn{width:100%;min-height:2.1rem}
+  .save-confirm-acts{width:100%;justify-content:flex-end}
+  .save-rename-acts{width:100%;justify-content:flex-end}
 }
 </style>
 <style>/* The province painting shares the camera, map scale and the road layer. */
@@ -9696,25 +9767,679 @@ const Battlefield=(()=>{
 })()
 </script>
 <script>'use strict'
+
+// Multi-slot campaign persistence (1 auto-save + 6 isolated manual slots)
+// and archive manager UI. Keeps shanhe-chronicle-5 as raw Game JSON.
+const Saves=(()=>{
+  const AUTO_KEY='shanhe-chronicle-5'
+  const AUTO_META_KEY=AUTO_KEY+'-auto-meta'
+  const LEGACY_MANUAL_KEY=AUTO_KEY+'-manual'
+  const INDEX_KEY=AUTO_KEY+'-slots'
+  const SLOT_PREFIX=AUTO_KEY+'-slot-'
+  const SLOT_COUNT=6
+  const MAX_NOTE_LENGTH=24
+
+  const isValidSlotId=id=>Number.isInteger(id)&&id>=1&&id<=SLOT_COUNT
+  const slotKey=id=>SLOT_PREFIX+id
+  const escapeHTML=str=>String(str??'').replace(/[&<>"']/g,ch=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]))
+
+  function cleanNote(raw){
+    const text=String(raw??'').replace(/[\r\n\t]+/g,' ').trim()
+    return [...text].slice(0,MAX_NOTE_LENGTH).join('')
+  }
+
+  function formatTime(ms){
+    if(!Number.isFinite(ms)||ms<=0)return '旧版迁移'
+    const d=new Date(ms)
+    if(Number.isNaN(d.getTime()))return '旧版迁移'
+    const pad=n=>String(n).padStart(2,'0')
+    return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  }
+
+  function storageErrorKind(err){
+    if(!err)return 'unavailable'
+    const name=err.name||''
+    const code=err.code
+    if(name==='QuotaExceededError'||name==='NS_ERROR_DOM_QUOTA_REACHED'||code===22||code===1014)return 'quota'
+    return 'unavailable'
+  }
+
+  function errorMessage(kind,forAuto=false){
+    if(kind==='quota')return '存储空间已满，请先删除旧存档'
+    return forAuto?'浏览器禁止本地存储，当前进度仅保留至关闭页面':'浏览器禁止本地存储'
+  }
+
+  function resolveGame(override){
+    if(override)return override
+    if(typeof Game!=='undefined')return Game
+    if(typeof require==='function')return require('./game.js')
+    return null
+  }
+
+  function resolveStorage(override){
+    if(override!==undefined)return override
+    try{return typeof localStorage!=='undefined'?localStorage:null}catch{return null}
+  }
+
+  function createStore(options={}){
+    const game=resolveGame(options.game)
+    const now=options.now||(()=>Date.now())
+    const getStorage=()=>resolveStorage(options.storage)
+
+    function safeGet(key){
+      const st=getStorage()
+      if(!st)return null
+      try{return st.getItem(key)}catch{return null}
+    }
+
+    function safeGetFallback(key){
+      return safeGet(key)??safeGet(key.replace('-5','-4'))??safeGet(key.replace('-5','-3'))??
+        safeGet(key.replace('-5','-2'))??safeGet(key.replace('-5','-1'))
+    }
+
+    function summarize(state){
+      const d=game.date(state)
+      const diff=game.difficultyConfig(state)
+      const lordInfo=game.factions[state.player]||{lord:'',head:0}
+      return {
+        player:state.player,
+        lord:lordInfo.lord,
+        head:lordInfo.head,
+        difficulty:diff.key,
+        difficultyName:diff.name,
+        year:d.year,
+        month:d.month,
+        turn:state.turn,
+        cities:game.own(state).length,
+        totalCities:state.cities.length,
+        officers:game.serving(state).length,
+        wins:state.wins||0,
+        end:state.end||null,
+        cityName:state.cities[state.selected]?.name||''
+      }
+    }
+
+    function parseGame(raw){
+      if(typeof raw!=='string'||!raw)return null
+      try{
+        const parsed=JSON.parse(raw)
+        return game.restore(parsed)
+      }catch{return null}
+    }
+
+    function writeIndex(index){
+      const st=getStorage()
+      if(!st)return {ok:false,error:'unavailable'}
+      try{
+        st.setItem(INDEX_KEY,JSON.stringify(index))
+        return {ok:true}
+      }catch(err){
+        return {ok:false,error:storageErrorKind(err)}
+      }
+    }
+
+    function parseIndexRaw(){
+      const raw=safeGet(INDEX_KEY)
+      if(!raw)return null
+      try{
+        const data=JSON.parse(raw)
+        if(!data||typeof data!=='object'||data.version!==1||!data.slots||typeof data.slots!=='object'||Array.isArray(data.slots))return null
+        return {
+          version:1,
+          migratedLegacy:!!data.migratedLegacy,
+          lastSlot:isValidSlotId(data.lastSlot)?data.lastSlot:null,
+          slots:data.slots
+        }
+      }catch{return null}
+    }
+
+    function pickFallbackLastSlot(slotsObj){
+      let bestId=null,bestTime=-1
+      for(let id=1;id<=SLOT_COUNT;id++){
+        const entry=slotsObj[String(id)]
+        if(!entry||entry.corrupt)continue
+        const t=Number.isFinite(entry.savedAt)?entry.savedAt:0
+        if(bestId===null||t>bestTime){bestId=id;bestTime=t}
+      }
+      return bestId
+    }
+
+    function rebuildIndex(){
+      const slots={}
+      for(let id=1;id<=SLOT_COUNT;id++){
+        const raw=safeGet(slotKey(id))
+        if(raw===null)continue
+        const restored=parseGame(raw)
+        if(restored){
+          slots[String(id)]={name:'',savedAt:null,summary:summarize(restored)}
+        }
+      }
+      return {
+        version:1,
+        migratedLegacy:false,
+        lastSlot:pickFallbackLastSlot(slots),
+        slots
+      }
+    }
+
+    function ensureIndex(){
+      let index=parseIndexRaw()
+      let dirty=false
+      if(!index){
+        index=rebuildIndex()
+        dirty=true
+      }
+      if(!index.migratedLegacy){
+        const slot1Raw=safeGet(slotKey(1))
+        if(slot1Raw===null){
+          const legacyRaw=safeGetFallback(LEGACY_MANUAL_KEY)
+          const restored=parseGame(legacyRaw)
+          if(restored){
+            const st=getStorage()
+            if(st){
+              try{
+                st.setItem(slotKey(1),JSON.stringify(restored))
+                index.slots['1']={name:'旧版手动存档',savedAt:null,summary:summarize(restored)}
+                if(!isValidSlotId(index.lastSlot))index.lastSlot=1
+                index.migratedLegacy=true
+                dirty=true
+              }catch{
+                // Leave migratedLegacy false so migration can retry once space is available.
+              }
+            }
+          }else{
+            index.migratedLegacy=true
+            dirty=true
+          }
+        }else{
+          index.migratedLegacy=true
+          dirty=true
+        }
+      }
+      if(dirty)writeIndex(index)
+      return index
+    }
+
+    function inspectSlot(id,index){
+      const raw=safeGet(slotKey(id))
+      const meta=index.slots[String(id)]
+      if(raw===null){
+        return {id,empty:true,corrupt:false,name:'',savedAt:null,summary:null}
+      }
+      const restored=parseGame(raw)
+      if(!restored){
+        return {
+          id,empty:false,corrupt:true,
+          name:cleanNote(meta?.name||''),
+          savedAt:Number.isFinite(meta?.savedAt)?meta.savedAt:null,
+          summary:null
+        }
+      }
+      const summary=summarize(restored)
+      const name=cleanNote(meta?.name||'')
+      const savedAt=Number.isFinite(meta?.savedAt)?meta.savedAt:null
+      return {id,empty:false,corrupt:false,name,savedAt,summary}
+    }
+
+    function loadAuto(){
+      return parseGame(safeGetFallback(AUTO_KEY))
+    }
+
+    function getAutoMeta(){
+      const raw=safeGet(AUTO_META_KEY)
+      if(!raw)return {savedAt:null}
+      try{
+        const parsed=JSON.parse(raw)
+        return {savedAt:Number.isFinite(parsed?.savedAt)?parsed.savedAt:null}
+      }catch{return {savedAt:null}}
+    }
+
+    function saveAuto(state){
+      const st=getStorage()
+      if(!st)return {ok:false,error:'unavailable'}
+      try{
+        st.setItem(AUTO_KEY,JSON.stringify(state))
+      }catch(err){
+        return {ok:false,error:storageErrorKind(err)}
+      }
+      try{
+        st.setItem(AUTO_META_KEY,JSON.stringify({savedAt:now()}))
+      }catch{}
+      return {ok:true}
+    }
+
+    function getAutoInfo(){
+      const raw=safeGetFallback(AUTO_KEY)
+      if(raw===null)return {exists:false,corrupt:false,savedAt:null,summary:null}
+      const restored=parseGame(raw)
+      if(!restored)return {exists:true,corrupt:true,savedAt:null,summary:null}
+      return {exists:true,corrupt:false,savedAt:getAutoMeta().savedAt,summary:summarize(restored)}
+    }
+
+    function list(){
+      const index=ensureIndex()
+      const slots=[]
+      let validCount=0,usedCount=0,indexChanged=false
+      for(let id=1;id<=SLOT_COUNT;id++){
+        const item=inspectSlot(id,index)
+        slots.push(item)
+        if(!item.empty)usedCount++
+        if(!item.empty&&!item.corrupt){
+          validCount++
+          const prev=index.slots[String(id)]
+          if(!prev||!prev.summary||prev.summary.turn!==item.summary.turn||prev.summary.player!==item.summary.player||prev.summary.cities!==item.summary.cities){
+            index.slots[String(id)]={name:item.name,savedAt:item.savedAt,summary:item.summary}
+            indexChanged=true
+          }
+        }else if(item.empty&&index.slots[String(id)]){
+          delete index.slots[String(id)]
+          indexChanged=true
+        }
+      }
+      const latestSlot=findPreferredValidSlot(slots,index.lastSlot)
+      if(index.lastSlot!==null&&!slots.find(x=>x.id===index.lastSlot&&!x.empty&&!x.corrupt)){
+        index.lastSlot=latestSlot?latestSlot.id:null
+        indexChanged=true
+      }
+      if(indexChanged)writeIndex(index)
+      return {
+        auto:getAutoInfo(),
+        slots,
+        usedCount,
+        validCount,
+        lastSlot:index.lastSlot,
+        latestManual:latestSlot
+      }
+    }
+
+    function findPreferredValidSlot(slots,lastSlot){
+      if(isValidSlotId(lastSlot)){
+        const hit=slots.find(x=>x.id===lastSlot&&!x.empty&&!x.corrupt)
+        if(hit)return hit
+      }
+      let best=null
+      for(const x of slots){
+        if(x.empty||x.corrupt)continue
+        if(!best){best=x;continue}
+        const a=Number.isFinite(x.savedAt)?x.savedAt:-1
+        const b=Number.isFinite(best.savedAt)?best.savedAt:-1
+        if(a>b)best=x
+      }
+      return best
+    }
+
+    function saveSlot(id,state,note){
+      if(!isValidSlotId(id))return {ok:false,error:'invalid'}
+      const st=getStorage()
+      if(!st)return {ok:false,error:'unavailable'}
+      const index=ensureIndex()
+      const key=slotKey(id)
+      const prevRaw=safeGet(key)
+      let payload
+      try{payload=JSON.stringify(state)}catch{return {ok:false,error:'invalid'}}
+      try{
+        st.setItem(key,payload)
+      }catch(err){
+        return {ok:false,error:storageErrorKind(err)}
+      }
+      const prevMeta=index.slots[String(id)]
+      const cleaned=note===undefined?cleanNote(prevMeta?.name||''):cleanNote(note)
+      const savedAt=now()
+      const summary=summarize(state)
+      const nextIndex={
+        ...index,
+        lastSlot:id,
+        slots:{
+          ...index.slots,
+          [String(id)]:{name:cleaned,savedAt,summary}
+        }
+      }
+      const idxRes=writeIndex(nextIndex)
+      if(!idxRes.ok){
+        try{
+          if(prevRaw===null)st.removeItem(key)
+          else st.setItem(key,prevRaw)
+        }catch{}
+        return idxRes
+      }
+      return {ok:true,slot:id,entry:{id,empty:false,corrupt:false,name:cleaned,savedAt,summary}}
+    }
+
+    function loadSlot(id){
+      if(!isValidSlotId(id))return {ok:false,error:'invalid',state:null}
+      const index=ensureIndex()
+      const raw=safeGet(slotKey(id))
+      if(raw===null)return {ok:false,error:'empty',state:null}
+      const state=parseGame(raw)
+      if(!state)return {ok:false,error:'corrupt',state:null}
+      index.lastSlot=id
+      writeIndex(index)
+      return {ok:true,slot:id,state}
+    }
+
+    function renameSlot(id,note){
+      if(!isValidSlotId(id))return {ok:false,error:'invalid'}
+      const index=ensureIndex()
+      const item=inspectSlot(id,index)
+      if(item.empty)return {ok:false,error:'empty'}
+      if(item.corrupt)return {ok:false,error:'corrupt'}
+      const name=cleanNote(note)
+      index.slots[String(id)]={name,savedAt:item.savedAt,summary:item.summary}
+      const res=writeIndex(index)
+      if(!res.ok)return res
+      return {ok:true,slot:id,name}
+    }
+
+    function deleteSlot(id){
+      if(!isValidSlotId(id))return {ok:false,error:'invalid'}
+      const st=getStorage()
+      if(!st)return {ok:false,error:'unavailable'}
+      const index=ensureIndex()
+      try{st.removeItem(slotKey(id))}catch(err){return {ok:false,error:storageErrorKind(err)}}
+      delete index.slots[String(id)]
+      if(index.lastSlot===id){
+        const remaining=[]
+        for(let i=1;i<=SLOT_COUNT;i++)remaining.push(inspectSlot(i,index))
+        const next=findPreferredValidSlot(remaining,null)
+        index.lastSlot=next?next.id:null
+      }
+      const res=writeIndex(index)
+      return res.ok?{ok:true,slot:id}:res
+    }
+
+    function quickSave(state){
+      const index=ensureIndex()
+      const target=isValidSlotId(index.lastSlot)?index.lastSlot:1
+      return saveSlot(target,state)
+    }
+
+    function quickLoad(){
+      const info=list()
+      const target=info.latestManual
+      if(!target)return {ok:false,error:'empty',state:null}
+      return loadSlot(target.id)
+    }
+
+    return {
+      loadAuto,saveAuto,getAutoInfo,list,saveSlot,loadSlot,renameSlot,deleteSlot,quickSave,quickLoad,
+      summarize
+    }
+  }
+
+  let defaultStore=null
+  const store=()=>defaultStore||(defaultStore=createStore())
+
+  // Modal UI state for the multi-slot archive window
+  let ui={confirm:null,editing:null,returnTo:'setting'}
+
+  function guardBattle(){
+    if(typeof fighting!=='undefined'&&fighting){
+      toast('战斗中无法存取存档')
+      return true
+    }
+    return false
+  }
+
+  function renderAutoCard(auto){
+    if(!auto.exists){
+      return `<section class="save-auto"><div class="save-auto-head"><span class="slot-badge auto">自动存档</span><small>每次行动后自动保存</small></div><p class="slot-empty-desc">尚无本地自动存档。</p></section>`
+    }
+    if(auto.corrupt){
+      return `<section class="save-auto corrupt-slot"><div class="save-auto-head"><span class="slot-badge auto">自动存档</span><span class="slot-badge corrupt">存档已损坏</span></div><p class="slot-empty-desc">自动存档读取失败，不影响手动存档。</p></section>`
+    }
+    const m=auto.summary
+    const endBadge=m.end?`<span class="slot-badge end-${m.end}">${m.end==='won'?'已一统':'已败北'}</span>`:''
+    const confirming=ui.confirm?.kind==='load-auto'
+    const actionBlock=confirming
+      ?`<div class="save-confirm" role="alert"><span>确认读取自动存档？将重新载入上次自动保存的进度。</span><div class="save-confirm-acts">${btn('save-confirm-cancel','取消')}${btn('save-confirm-ok','确认读取','red')}</div></div>`
+      :`<div class="save-auto-acts">${btn('save-ask-auto','读取','green')}</div>`
+    return `<section class="save-auto">
+      <div class="save-head">
+        <div class="save-crest">${face(m.head)}${seal(m.player)}</div>
+        <div class="save-meta">
+          <div class="save-title-line"><span class="slot-badge auto">自动存档</span><strong class="save-lord">${escapeHTML(m.lord)}</strong><span class="slot-badge diff-${m.difficulty}">${escapeHTML(m.difficultyName)}</span>${endBadge}<span class="slot-time">${escapeHTML(formatTime(auto.savedAt))}</span></div>
+          <div class="save-stats-line"><small>${escapeHTML(m.year+m.month)} · 第 ${m.turn+1} 月</small><small>${m.cities} / ${m.totalCities} 城 · ${m.officers} 将 · ${m.wins} 胜</small></div>
+        </div>
+        ${confirming?'':actionBlock}
+      </div>
+      ${confirming?actionBlock:''}
+    </section>`
+  }
+
+  function confirmCopy(kind){
+    if(kind==='overwrite')return {text:'确认覆盖此槽位？原有存档将被替换。',cta:'确认覆盖'}
+    if(kind==='load')return {text:'确认读取此存档？当前未手动保存的自动进度将被替换。',cta:'确认读取'}
+    return {text:'确认删除此存档？删除后无法恢复。',cta:'确认删除'}
+  }
+
+  function renderSlotCard(slot,lastSlot){
+    if(slot.empty){
+      return `<article class="save-card empty-slot" data-slot="${slot.id}">
+        <div class="save-title-line"><span class="slot-index">槽位 ${slot.id}</span><span class="slot-empty-tag">空槽位</span></div>
+        <p class="slot-empty-desc">暂无存档，可存入当前战役进度。</p>
+        <div class="save-actions"><button class="btn red" data-act="save-write" data-slot="${slot.id}">存入此位</button></div>
+      </article>`
+    }
+    const confirming=ui.confirm&&ui.confirm.id===slot.id
+    if(slot.corrupt){
+      const copy=confirming?confirmCopy(ui.confirm.kind):null
+      const bottom=confirming
+        ?`<div class="save-confirm" role="alert"><span>${copy.text}</span><div class="save-confirm-acts">${btn('save-confirm-cancel','取消')}${btn('save-confirm-ok',copy.cta,'red')}</div></div>`
+        :`<div class="save-actions"><button class="btn" data-act="save-ask" data-kind="overwrite" data-slot="${slot.id}">覆盖</button><button class="btn danger" data-act="save-ask" data-kind="delete" data-slot="${slot.id}">删除</button></div>`
+      return `<article class="save-card corrupt-slot" data-slot="${slot.id}">
+        <div class="save-title-line"><span class="slot-index">槽位 ${slot.id}</span><span class="slot-badge corrupt">存档已损坏</span></div>
+        <p class="slot-empty-desc">此槽位数据已损坏，不影响其他存档。可覆盖当前进度或删除。</p>
+        ${bottom}
+      </article>`
+    }
+    const m=slot.summary
+    const displayNote=slot.name||`槽位 ${slot.id}`
+    const endBadge=m.end?`<span class="slot-badge end-${m.end}">${m.end==='won'?'已一统':'已败北'}</span>`:''
+    const recentBadge=slot.id===lastSlot?'<span class="slot-badge recent">最近</span>':''
+    const editing=ui.editing===slot.id
+    let bottom
+    if(editing){
+      bottom=`<div class="save-rename-bar"><input type="text" class="save-note-input" data-slot="${slot.id}" maxlength="${MAX_NOTE_LENGTH}" value="${escapeHTML(slot.name)}" placeholder="输入备注（最多 ${MAX_NOTE_LENGTH} 字）" aria-label="槽位 ${slot.id} 备注"><div class="save-rename-acts"><button class="btn red" data-act="save-rename-ok" data-slot="${slot.id}">确定</button><button class="btn" data-act="save-rename-cancel">取消</button></div></div>`
+    }else if(confirming){
+      const copy=confirmCopy(ui.confirm.kind)
+      bottom=`<div class="save-confirm" role="alert"><span>${copy.text}</span><div class="save-confirm-acts">${btn('save-confirm-cancel','取消')}${btn('save-confirm-ok',copy.cta,'red')}</div></div>`
+    }else{
+      bottom=`<div class="save-actions"><button class="btn green" data-act="save-ask" data-kind="load" data-slot="${slot.id}">读取</button><button class="btn" data-act="save-ask" data-kind="overwrite" data-slot="${slot.id}">覆盖</button><button class="btn" data-act="save-rename" data-slot="${slot.id}">改名</button><button class="btn danger" data-act="save-ask" data-kind="delete" data-slot="${slot.id}">删除</button></div>`
+    }
+    return `<article class="save-card filled-slot ${slot.id===lastSlot?'is-recent':''}" data-slot="${slot.id}">
+      <div class="save-head">
+        <div class="save-crest">${face(m.head)}${seal(m.player)}</div>
+        <div class="save-meta">
+          <div class="save-title-line"><span class="slot-note">${escapeHTML(displayNote)}</span>${slot.name?`<small class="slot-num">#${slot.id}</small>`:''}<span class="slot-time">${escapeHTML(formatTime(slot.savedAt))}</span></div>
+          <div class="save-lord-line"><strong class="save-lord">${escapeHTML(m.lord)}</strong><span class="slot-badge diff-${m.difficulty}">${escapeHTML(m.difficultyName)}</span>${endBadge}${recentBadge}</div>
+          <div class="save-stats-line"><small>${escapeHTML(m.year+m.month)} · 第 ${m.turn+1} 月</small><small>${m.cities} / ${m.totalCities} 城 · ${m.officers} 将 · ${m.wins} 胜</small></div>
+        </div>
+      </div>
+      ${bottom}
+    </article>`
+  }
+
+  function renderModal(preserveScroll=false){
+    const prevScroll=preserveScroll?$('.content')?.scrollTop:0
+    const info=store().list()
+    const body=`<div class="saves-body">
+      ${renderAutoCard(info.auto)}
+      <div class="saves-bar"><h3>手动存档</h3><small>已存 <b>${info.validCount}</b> / ${SLOT_COUNT} 份</small></div>
+      <div class="save-grid">${info.slots.map(slot=>renderSlotCard(slot,info.lastSlot)).join('')}</div>
+    </div>`
+    const backAct=s.end?'end':ui.returnTo==='end'?'end':'setting'
+    show('saves','战役存档',body,hint('手动存档互相独立，换势力开局不会清除手动存档。')+btn(backAct,'返回'),'wide saves-window')
+    if(preserveScroll&&$('.content'))$('.content').scrollTop=prevScroll
+    if(ui.editing!==null){
+      const input=$('.save-note-input')
+      if(input){
+        input.focus({preventScroll:true})
+        input.select()
+        input.addEventListener('keydown',e=>{
+          if(e.key==='Enter'){
+            e.preventDefault();e.stopPropagation()
+            commitRename(+input.dataset.slot,input.value)
+          }else if(e.key==='Escape'){
+            e.preventDefault();e.stopPropagation()
+            cancelEdit()
+          }
+        })
+      }
+    }
+  }
+
+  function open(from){
+    if(guardBattle())return
+    ui={confirm:null,editing:null,returnTo:from||(s.end?'end':'setting')}
+    renderModal(false)
+  }
+
+  function cancelEdit(){
+    if(ui.editing===null)return false
+    ui.editing=null
+    renderModal(true)
+    return true
+  }
+
+  function commitRename(id,value){
+    if(guardBattle())return
+    const res=store().renameSlot(id,value)
+    ui.editing=null
+    if(!res.ok){
+      toast(errorMessage(res.error))
+      renderModal(true)
+      return
+    }
+    renderModal(true)
+    toast(res.name?`槽位 ${id} 已备注为「${res.name}」`:`已恢复槽位 ${id} 默认名称`)
+  }
+
+  function writeToSlot(id,isOverwrite=false){
+    if(guardBattle())return
+    const res=store().saveSlot(id,s)
+    ui.confirm=null
+    if(!res.ok){
+      toast(errorMessage(res.error))
+      renderModal(true)
+      return
+    }
+    renderModal(true)
+    toast(isOverwrite?`已覆盖槽位 ${id}`:`已保存至槽位 ${id}`)
+  }
+
+  function performConfirm(){
+    if(guardBattle()||!ui.confirm)return
+    const {kind,id}=ui.confirm
+    ui.confirm=null
+    if(kind==='overwrite')return writeToSlot(id,true)
+    if(kind==='delete'){
+      const res=store().deleteSlot(id)
+      if(!res.ok){toast(errorMessage(res.error));renderModal(true);return}
+      renderModal(true)
+      toast(`已删除槽位 ${id}`)
+      return
+    }
+    if(kind==='load'){
+      const res=store().loadSlot(id)
+      if(!res.ok){
+        toast(res.error==='corrupt'?'该存档已损坏，无法读取':'尚无可读取的存档')
+        renderModal(true)
+        return
+      }
+      reset(res.state)
+      toast(`已读取槽位 ${id}`)
+      return
+    }
+    if(kind==='load-auto'){
+      const state=store().loadAuto()
+      if(!state){
+        toast('自动存档不可用')
+        renderModal(true)
+        return
+      }
+      reset(state)
+      toast('已读取自动存档')
+    }
+  }
+
+  const controls={
+    saves:()=>open(dialog==='end'||s.end?'end':'setting'),
+    save:()=>{
+      if(guardBattle())return
+      const res=store().quickSave(s)
+      if(!res.ok)return toast(errorMessage(res.error))
+      if(dialog==='setting')settings()
+      else if(dialog==='saves')renderModal(true)
+      toast(`已快速保存至槽位 ${res.slot}`)
+    },
+    load:()=>{
+      if(guardBattle())return
+      const res=store().quickLoad()
+      if(!res.ok)return toast('尚无可读取的存档')
+      reset(res.state)
+      toast(`已读取槽位 ${res.slot}`)
+    },
+    'save-write':b=>writeToSlot(+b.dataset.slot,false),
+    'save-ask':b=>{
+      if(guardBattle())return
+      ui.editing=null
+      ui.confirm={kind:b.dataset.kind,id:+b.dataset.slot}
+      renderModal(true)
+    },
+    'save-ask-auto':()=>{
+      if(guardBattle())return
+      ui.editing=null
+      ui.confirm={kind:'load-auto',id:'auto'}
+      renderModal(true)
+    },
+    'save-confirm-cancel':()=>{
+      ui.confirm=null
+      renderModal(true)
+    },
+    'save-confirm-ok':performConfirm,
+    'save-rename':b=>{
+      if(guardBattle())return
+      ui.confirm=null
+      ui.editing=+b.dataset.slot
+      renderModal(true)
+    },
+    'save-rename-ok':b=>{
+      const input=$('.save-note-input')
+      commitRename(+b.dataset.slot,input?input.value:'')
+    },
+    'save-rename-cancel':()=>{cancelEdit()}
+  }
+
+  return {
+    AUTO_KEY,AUTO_META_KEY,LEGACY_MANUAL_KEY,INDEX_KEY,SLOT_PREFIX,SLOT_COUNT,MAX_NOTE_LENGTH,
+    escapeHTML,cleanNote,formatTime,storageErrorKind,errorMessage,
+    createStore,
+    loadAuto:()=>store().loadAuto(),
+    saveAuto:state=>store().saveAuto(state),
+    overview:()=>store().list(),
+    open,cancelEdit,controls
+  }
+})()
+if(typeof module!=='undefined')module.exports=Saves
+</script>
+<script>'use strict'
 const $=s=>document.querySelector(s), G=Game, F=G.factions, fmt=G.fmt, P=G.progress
-const autoKey='shanhe-chronicle-5', slotKey=autoKey+'-manual'
-function loadGame(key){
-  try{
-    const data=localStorage.getItem(key)??localStorage.getItem(key.replace('-5','-4'))??localStorage.getItem(key.replace('-5','-3'))??localStorage.getItem(key.replace('-5','-2'))??localStorage.getItem(key.replace('-5','-1'))
-    return G.restore(JSON.parse(data))
-  }catch{}
-  return null
-}
+const autoKey='shanhe-chronicle-5'
 let music=false
-let s=loadGame(autoKey)||G.create(), collapsed=false, dialog='', draft=null, chosenDifficulty=s.difficulty||'normal', timer, sound=true, ctx, fighting=false
+let s=Saves.loadAuto()||G.create(), collapsed=false, dialog='', draft=null, chosenDifficulty=s.difficulty||'normal', timer, sound=true, ctx, fighting=false
 const current=()=>s.cities[s.selected]
 const toast=message=>{
   const box=$('#toast');box.textContent=message;box.classList.add('show')
   clearTimeout(timer);timer=setTimeout(()=>box.classList.remove('show'),2400)
 }
-function save(key=autoKey){
-  try{ localStorage.setItem(key,JSON.stringify(s));return true }
-  catch{toast('浏览器禁止本地存储，当前进度仅保留至关闭页面');return false}
+function save(){
+  if(fighting)return false
+  const res=Saves.saveAuto(s)
+  if(res.ok)return true
+  toast(Saves.errorMessage(res.error,true))
+  return false
 }
 try{sound=localStorage.getItem('shanhe-sound')!=='off';music=localStorage.getItem('shanhe-music')==='on'}catch{}
 if(typeof CombatSFX!=='undefined')CombatSFX.setMuted(!sound)
@@ -9882,10 +10607,11 @@ function closeDialog(force=false){
   if(!force&&dialog==='duel')return
   if(!force&&dialog==='plans')return Battlefield.input('close-plans')
   if(!force&&dialog==='showcase')return BattleArt.controls['end-show']()
+  if(!force&&dialog==='saves'&&Saves.cancelEdit())return
   if(!force&&(s.invasion||s.dispatch||s.end||dialog==='result'||dialog==='retreat')){
     if(dialog==='retreat')return cancelRetreat()
     if(dialog==='result')return back()
-    if(dialog==='new'&&s.end)return endGame()
+    if((dialog==='new'||dialog==='saves')&&s.end)return endGame()
     return
   }
   layer.hidden=true;layer.innerHTML='';dialog='';$('#game').inert=false
@@ -10107,15 +10833,18 @@ function help(){
   <h3>战场动效</h3><p>名驹会改变坐骑的毛色和蹄光。出招时可见骑将突进、专属立绘和招式效果。单挑暴击伤害为平时的 1.5 倍，坐骑的先手加成能帮助武将在同一合中抢先出手。</p>
   <h3>阵前单挑</h3><p>双方每战各能挑战一次。被挑战者智力越高，越容易获得拒绝选项。猛攻克佯攻，佯攻克格挡，格挡克猛攻。败者当场被俘，失去指挥、羁绊与出招能力，本场不能再战。己方获胜可救回俘将，否则按战后招降处理。快速结算由电脑应战。</p>
   <h3>四季配乐</h3><p>开启背景音乐后，会依当前月份在春、夏、秋、冬之间切换不同旋律、音色与节奏。浏览器需先有一次操作才能播放声音。</p>
-  <h3>地图与存档</h3><p>滚轮或右侧加减号缩放，拖动查看远处。战场按空格暂停。每次行动后自动保存，战斗中刷新会返回开战前。点齿轮可手动存读档，或换势力开局。</p></div>`,btn('close','知晓','red'))
+  <h3>地图与存档</h3><p>滚轮或右侧加减号缩放，拖动查看远处。战场按空格暂停。每次行动后自动保存，战斗中刷新会返回开战前。点齿轮可快速存读档、管理 6 份手动存档（支持备注与覆盖、读取、删除确认），或换势力开局。</p></div>`,btn('close','知晓','red'))
 }
 function settings(){
-  const slot=loadGame(slotKey),d=slot&&G.date(slot)
+  const info=Saves.overview(),recent=info.latestManual,m=recent?.summary
+  const summary=m
+    ?`已存 ${info.validCount} / ${Saves.SLOT_COUNT} 份 · 最近：${Saves.escapeHTML(recent.name||('槽位 '+recent.id))}（${m.lord} · ${m.year}${m.month} · ${m.cities} 城）`
+    :`已存 0 / ${Saves.SLOT_COUNT} 份 · 暂无手动存档`
   show('setting','三国 · 山河志',`<div class="options">
     <div class="row">${item(4)}<div class="grow"><h3>战法特写</h3><p>${matchMedia('(prefers-reduced-motion: reduce)').matches?'系统已开启减弱动态效果，战场用简明提示。':'实战可随时跳过，关闭后保留战法提示。'}</p></div>${btn('art-toggle',BattleArt.enabled()?'已开启':'已关闭')}</div>
-    <div class="row">${item(7)}<div class="grow"><h3>手动存档</h3><p>${slot?`${F[slot.player].lord} · ${d.year}${d.month} · ${G.own(slot).length} 城`:'暂无手动存档'}</p></div>${btn('save','保存')}${btn('load','读取','',slot?'':'disabled')}</div>
+    <div class="row save-entry">${item(7)}<div class="grow"><h3>战役存档</h3><p class="save-summary">${summary}</p></div><div class="save-entry-acts">${btn('saves','存档管理','red')}${btn('save','快速保存')}${btn('load','快速读取','',recent?'':'disabled')}</div></div>
     <div class="row">${item(6)}<div class="grow"><h3>另起战役</h3><p>当前为${G.difficultyConfig(s).name}难度，可重选难度与君主</p></div>${btn('new','选择势力','red')}</div>
-    <div class="row">${item(5)}<div class="grow"><h3>游戏声音</h3><p>音效与配乐总开关</p></div>${btn('sound',sound?'已开启':'已关闭')}</div><div class="row">${item(3)}<div class="grow"><h3>四季背景音乐</h3><p>春夏秋冬四种轻音乐，随季节切换</p></div>${btn('music',music?'已开启':'已关闭')}</div></div>`,hint('自动存档保存在当前浏览器。')+btn('close','继续游戏'))
+    <div class="row">${item(5)}<div class="grow"><h3>游戏声音</h3><p>音效与配乐总开关</p></div>${btn('sound',sound?'已开启':'已关闭')}</div><div class="row">${item(3)}<div class="grow"><h3>四季背景音乐</h3><p>春夏秋冬四种轻音乐，随季节切换</p></div>${btn('music',music?'已开启':'已关闭')}</div></div>`,hint('自动存档与 6 份手动存档均保存在当前浏览器。')+btn('close','继续游戏'))
 }
 function confirmAbandon(){
   const c=current(),adjacent=G.adj(c.id).filter(id=>s.cities[id].owner===s.player&&s.cities[id].army<30000)
@@ -10129,11 +10858,12 @@ function newGame(){
   const diffs=`<div class="difficulty-bar" role="group" aria-label="电脑智能难度">${G.difficultyList.map(d=>
     `<button class="diff-btn ${d.key===active.key?'sel':''}" data-diff="${d.key}" aria-pressed="${d.key===active.key}"><strong>${d.name}</strong><small>${d.title}</small></button>`
   ).join('')}</div><p class="diff-desc">${active.desc}</p>`
-  show('new','择主起兵',diffs+`<div class="lords">${F.map((f,p)=>`<button data-new="${p}" style="${colors(p)}">${face(f.head)}<h3>${seal(p)} ${f.lord}</h3><p>${s.cities[f.capital].name}起兵</p></button>`).join('')}</div>`,hint('先选电脑难度，再选君主开局（将替换自动进度，保留手动存档）。')+btn(s.end?'end':'setting','返回'),'wide')
+  show('new','择主起兵',diffs+`<div class="lords">${F.map((f,p)=>`<button data-new="${p}" style="${colors(p)}">${face(f.head)}<h3>${seal(p)} ${f.lord}</h3><p>${s.cities[f.capital].name}起兵</p></button>`).join('')}</div>`,hint('先选电脑难度，再选君主开局（将替换自动进度，保留所有手动存档）。')+btn(s.end?'end':'setting','返回'),'wide')
 }
 function endGame(){
-  const diff=G.difficultyConfig(s)
-  show('end',s.end==='won'?'山河一统':'霸业未竟',`<div class="ending">${face(F[s.player].head)}<h3>${F[s.player].lord} · ${s.end==='won'?'天下归一':'城池尽失'}</h3><p>${diff.name}难度　历时 ${s.turn+1} 月　大捷 ${s.wins} 场　占领 ${G.own(s).length} 城</p></div>`,(loadGame(slotKey)?btn('load','读取存档'):'')+btn('new','再启征程','red'),'',true)
+  const diff=G.difficultyConfig(s),info=Saves.overview()
+  const canLoad=info.validCount>0||(info.auto.exists&&!info.auto.corrupt)
+  show('end',s.end==='won'?'山河一统':'霸业未竟',`<div class="ending">${face(F[s.player].head)}<h3>${F[s.player].lord} · ${s.end==='won'?'天下归一':'城池尽失'}</h3><p>${diff.name}难度　历时 ${s.turn+1} 月　大捷 ${s.wins} 场　占领 ${G.own(s).length} 城</p></div>`,(canLoad?btn('saves','读取存档'):'')+btn('new','再启征程','red'),'',true)
 }
 function chooseOrder(type){
   const defense=type==='defend',transfer=type==='transfer',reverse=type==='attack'
@@ -10304,7 +11034,7 @@ function endMonth(){
 }
 function reset(state){
   Territory.reset()
-  s=state;closeDialog(true);collapsed=false;focusMap(current(),true);render()
+  s=state;chosenDifficulty=s.difficulty||'normal';closeDialog(true);collapsed=false;focusMap(current(),true);render()
   if(s.end)endGame()
   else if(s.dispatch)dispatchDialog()
   else if(s.invasion)chooseOrder('defend')
@@ -10357,8 +11087,7 @@ const controls={
    if(G.hire(s,+b.dataset.id,city))finishVisit(city,{message:s.logs[0][1]})
    else toast('请备好金钱与军令')
  },
- save:()=>{if(save(slotKey)){settings();toast('已保存当前战役')}},
- load:()=>{const state=loadGame(slotKey);if(state){reset(state);toast('已读取手动存档')}else toast('尚无可读取的存档')},
+ ...Saves.controls,
  new:newGame,end:endGame,stay:cancelRetreat,leave:()=>{closeDialog(true);Battlefield.leave()}
 }
 document.addEventListener('click',event=>{
