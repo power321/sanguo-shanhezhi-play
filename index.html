@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#18241f">
 <title>三国 · 山河志</title>
 <link rel="icon" href="assets/drum.webp">
-<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=0827937fb2') format('truetype');font-display:swap}
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=80abd81ebe') format('truetype');font-display:swap}
 :root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
 *{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
 #cities{overflow:visible;pointer-events:none}
@@ -5909,7 +5909,7 @@ const Game = (() => {
   }
   const hostile=(s,p,q)=>p!==q&&ally(s,p)!==q
   const canPay=c=>Object.keys(tribute).every(k=>c[k]>=tribute[k])
-  const reward=c=>Math.min(1000,Math.floor(c.gold/3))
+  const reward=(city,available=city.gold-provisions(city,city.army).gold)=>Math.min(1000,Math.floor(available/3))
   function expireAlliances(s){
     s.alliances=s.alliances.filter(t=>{
       if(t.until>s.turn&&own(s,t.a).length&&own(s,t.b).length)return true
@@ -6265,7 +6265,7 @@ const Game = (() => {
     if(a.owner<0||a.owner===s.player||target.owner===s.player||a.food<cost(n)||n>a.army-100)return false
     const fight=start(s,from,to,n,lineup(s,from).map(h=>h.id),enemyFormation(s,from,to,false),false,aid)
     if(!fight)return false
-    a.food-=cost(n)
+    payProvisions(a,fight.left.muster.goods)
     fight.rival=true;fight.spent=true;finish(fight);resolve(s,fight)
     return true
   }
@@ -6344,12 +6344,51 @@ const Game = (() => {
     a.withdraw=Math.min(20,total('withdraw'))
     a.recover=total('recover')
   }
+  function provisions(city,n,generous=false){
+    const scale=generous?2:1
+    return {food:Math.min(city.food,cost(n)*scale),gold:Math.min(city.gold,Math.ceil(n*.03)*scale)}
+  }
+  function payProvisions(city,goods){
+    city.food-=goods.food
+    city.gold-=goods.gold
+  }
+  function musterMorale(city,n,team,advisor,generous=false,aid=null,aidCity=null){
+    const goods=provisions(city,n,generous)
+    const extra=aid?provisions(aidCity,aid.n):{food:0,gold:0}
+    const total=Math.max(1,n+(aid?.n||0))
+    const chief=team[0]||militia,staff=team.find(h=>h.id===advisor&&h.id>=0)
+    const command=Math.round((P.stats(chief).war-70)/5)
+    const counsel=staff?Math.round((P.stats(staff).int-65)/6):0
+    const ration=(amount,target)=>Math.round(8*(Math.min(2,amount/(total*target))-1))
+    const food=ration(goods.food+extra.food,.18),gold=ration(goods.gold+extra.gold,.03)
+    const base=city.morale
+    return {base,command,counsel,food,gold,goods,extra,value:Math.max(0,Math.min(100,base+command+counsel+food+gold))}
+  }
+  const moraleRules={shake:35,rally:45,interval:6}
+  function checkMorale(b,a){
+    if(a.morale>=moraleRules.rally){a.nextMorale=null;return}
+    if(a.nextMorale===null){
+      if(a.morale>=moraleRules.shake)return
+      a.nextMorale=b.time
+    }
+    while(a.n>0&&b.time+1e-8>=a.nextMorale){
+      a.nextMorale+=moraleRules.interval
+      const severity=1-a.morale/moraleRules.rally
+      if(roll(b)>=.2+.65*severity)continue
+      const lost=Math.min(a.n,Math.max(1,Math.round(a.n*(.01+.05*severity))))
+      const prisoners=Math.round(lost*severity**2*.85)
+      a.n-=lost
+      a.fled+=lost-prisoners
+      a.surrendered+=prisoners
+    }
+  }
+  const casualties=a=>Math.max(0,a.initial-a.n-a.fled-a.surrendered)
   function side(c,n,team,f,fort) {
     if(!team.length)team=[militia]
     const maxHp=team.map(health)
     const a={n,initial:n,owner:c.owner,team,maxHp,hp:maxHp.slice(),captured:team.map(()=>false),retreated:team.map(()=>false),challenged:false,
       gcd:0,cds:team.map(()=>0),ultimates:team.map(h=>P.level(h)>=10),war:team.map(h=>P.stats(h).war),
-      autoAt:0,windup:null,chargeAt:0,form:f,wall:fort?c.wall:0,morale:c.morale,buff:0,boost:0,stun:0,damage:0,command:'advance',order:0}
+      autoAt:0,windup:null,chargeAt:0,form:f,wall:fort?c.wall:0,morale:c.morale,nextMorale:null,fled:0,surrendered:0,buff:0,boost:0,stun:0,damage:0,command:'advance',order:0}
     refresh(a)
     return a
   }
@@ -6367,12 +6406,20 @@ const Game = (() => {
     if(aid)(defence?right:left).aid=aid
     const fight={from,to,n,defence,difficulty:normalizeDifficulty(s.difficulty),left,right,aid,refused,seed:s.seed,duel:null,duelLog:[],
       time:0,contact:5.2,beast:s.beast,divine:0,enemyRally:0,enemyRallied:false,spent:false,winner:null,event:null,fx:[],done:false}
-    return T.setup(fight,s,our,their,setup)
+    T.setup(fight,s,our,their,setup)
+    for(const [army,city] of [[left,our],[right,their]]){
+      const ally=army.aid
+      army.muster=musterMorale(city,army.initial-(ally?.n||0),army.team,army.team[army.staff.index]?.id,
+        army===left&&setup.generous,ally,ally?s.cities[ally.from]:null)
+      army.morale=army.muster.value
+      checkMorale(fight,army)
+    }
+    return fight
   }
   function prepare(s,from,to,n,hid,f,invite=false,setup={}){
     if(!allowed(s,from)||s.cities[from].capturedTurn===s.turn||!adj(from).includes(to)||s.cities[to].owner===s.player||!Number.isInteger(n)||n<500||n>s.cities[from].army-100||cost(n)>s.cities[from].food)return null
     const b=start(s,from,to,n,hid,f,false,invite,setup)
-    if(b){s.cities[from].food-=cost(n);s.food=own(s).reduce((v,c)=>v+c.food,0);s.ap--}
+    if(b){payProvisions(s.cities[from],b.left.muster.goods);s.gold=own(s).reduce((v,c)=>v+c.gold,0);s.food=own(s).reduce((v,c)=>v+c.food,0);s.ap--}
     return b
   }
   function defend(s,hid,f,setup={}){
@@ -6470,6 +6517,7 @@ const Game = (() => {
     const cap=res.moraleCap||100
     b.left.morale=Math.max(0,Math.min(cap,b.left.morale+(res.morale?.left||0)))
     b.right.morale=Math.max(0,Math.min(cap,b.right.morale+(res.morale?.right||0)))
+    checkMorale(b,b.left);checkMorale(b,b.right)
     if(res.stun?.left>0)b.left.stun=Math.max(b.left.stun,res.stun.left)
     if(res.stun?.right>0)b.right.stun=Math.max(b.right.stun,res.stun.right)
     if(res.buffSeconds>0&&res.winner){
@@ -6639,7 +6687,7 @@ const Game = (() => {
     a.cds[index]=cooldown;a.gcd=3.5;a.windup=null
     let effect,value
     if(kind==='heal'){
-      const recovered=a.n?Math.min(a.initial-a.n,Math.round(a.initial*power/100)):0
+      const recovered=a.n?Math.min(casualties(a),Math.round(a.initial*power/100)):0
       a.n+=recovered
       let restored=0
       if(!a.n)for(const [i,hp] of a.hp.entries())if(hp>0){
@@ -6753,6 +6801,7 @@ const Game = (() => {
     const previous=b.time
     b.time+=dt
     const l=b.left,r=b.right
+    checkMorale(b,l);checkMorale(b,r)
     l.gcd=decay(l.gcd,dt);r.gcd=decay(r.gcd,dt)
     if(b.fx){
       if(previous<b.contact&&b.time>=b.contact)T.emitFx(b,'contact',false)
@@ -6838,8 +6887,8 @@ const Game = (() => {
     if(!b.aid)return b.refused?'盟友婉拒出兵，未收取酬劳。':''
     const {from,owner,n,sameFaction}=b.aid,c=s.cities[from],target=s.cities[b.to]
     // Allied or pincer ranks share casualties with the initiator and return home.
-    const returned=Math.round(att.n*n/att.initial),fee=captured&&!sameFaction?reward(target):0
-    c.army-=n-returned;c.food=Math.max(0,c.food-cost(n))
+    const returned=Math.round(att.n*n/att.initial),fee=captured&&!sameFaction?reward(target,target.gold):0
+    c.army-=n-returned;payProvisions(c,att.muster.extra)
     if(fee){
       target.gold-=fee
       deposit(s,c,{gold:fee})
@@ -6855,9 +6904,13 @@ const Game = (() => {
     const a=s.cities[b.from],d=s.cities[b.to],win=b.winner===0,attackerWon=win!==b.defence
     const att=b.defence?b.right:b.left,def=b.defence?b.left:b.right
     const victors=win?b.left:b.right
-    b.recovered=Math.min(victors.initial-victors.n,Math.round((victors.initial-victors.n)*victors.recover/100))
+    b.recovered=Math.min(casualties(victors),Math.round(casualties(victors)*victors.recover/100))
     victors.n+=b.recovered
-    if(b.defence)a.food=Math.max(0,a.food-cost(b.n))
+    for(const army of [att,def]){
+      army.report={casualties:casualties(army),fled:army.fled,surrendered:army.surrendered,remaining:army.n}
+    }
+    payProvisions(d,def.muster.goods)
+    if(b.defence)payProvisions(a,att.muster.goods)
     b.aidReport=settleAid(s,b,att,attackerWon)
     const remainingAttackers=att.n-(b.aid?.returned||0)
     att.homeRemaining=remainingAttackers
@@ -6885,7 +6938,11 @@ const Game = (() => {
     }
     b.growth=P.battleGrowth(s,b)
     const duels=b.duelLog.map(v=>v.text+'。').join('')
-    const offers=b.aidReport+duels+persuade(s,b,victors)
+    const strengthReport=[att,def].map((army,i)=>{
+      const r=army.report
+      return (i?'守方':'攻方')+'伤亡 '+fmt(r.casualties)+'、逃散 '+fmt(r.fled)+'、请降 '+fmt(r.surrendered)+'、余部 '+fmt(r.remaining)
+    }).join('；')+'。'
+    const offers=strengthReport+b.aidReport+duels+persuade(s,b,victors)
     if(b.rival){
       check(s)
       log(s,factions[a.owner].lord+'自'+a.name+'发兵，'+(win?'攻下':'未能攻下')+d.name+'。'+offers)
@@ -6913,7 +6970,7 @@ const Game = (() => {
   }
   return {progress:P,tactics:T,duel:D,scheme,governance:City,appoint,build,govern,explore,exploreInfo,administrator,tribute,terms,pact,ally,canPay,receivingCity,offerAlliance,answerDispatch,support,treatyChance,aidChance,reward,
     difficulties,difficultyList,difficultyConfig,beastUnlocked,beastNeed,enemyFormation,influenceMap,skillMotif,
-    cityFeatures,health,leadership,alive,refusalChance,challenge,answer,autoAnswer,duelRound,autoDuel,moves,civic,monthlyEvents,restore,commandLimit,serving,lineup,bonds,bonuses,search,factions,roads,formations,personality,skillStats,searchInfo,beasts,actions,adj,own,at,fmt,date,create,income,cap,act,hire,move,abandon,next,cost,prepare,defend,cast,summon,order,step,finish,retreat,resolve,militia}
+    musterMorale,moraleRules,cityFeatures,health,leadership,alive,refusalChance,challenge,answer,autoAnswer,duelRound,autoDuel,moves,civic,monthlyEvents,restore,commandLimit,serving,lineup,bonds,bonuses,search,factions,roads,formations,personality,skillStats,searchInfo,beasts,actions,adj,own,at,fmt,date,create,income,cap,act,hire,move,abandon,next,cost,prepare,defend,cast,summon,order,step,finish,retreat,resolve,militia}
 })()
 if(typeof module!=='undefined')module.exports=Game
 </script>
@@ -7615,6 +7672,8 @@ const WarRoom=(()=>{
   }
   const controls={
     survey,
+    'standard-pay':()=>resetOrder(()=>{draft.generous=false}),
+    'extra-pay':()=>resetOrder(()=>{draft.generous=true}),
     'jump-plan':()=>$('.war-manual').scrollIntoView({block:'start'}),
     arm:b=>resetOrder(()=>{draft.arm=+b.dataset.id}),
     advisor:b=>resetOrder(()=>{draft.advisor=+b.dataset.id}),
@@ -9493,7 +9552,7 @@ const Battlefield=(()=>{
     for(const [cls,a] of [['left',b.left],['right',b.right]]){
       const c=root.querySelector('.'+cls)
       const reinforcements=a.aid?' · 含'+faction(a.aid.owner).lord+'援军 '+fmt(Math.round(a.n*a.aid.n/a.initial)):''
-      c.querySelector('.camp-bond').textContent=bondText(a.bonus)+reinforcements
+      c.querySelector('.camp-bond').textContent=bondText(a.bonus)+reinforcements+' · 士气 '+a.morale+(a.nextMorale!==null?'（动摇）':'')+(a.fled||a.surrendered?' · 逃 '+fmt(a.fled)+' / 降 '+fmt(a.surrendered):'')
       c.classList.toggle('hit-flash',(cls==='left'?fl.left:fl.right)>0.25)
       c.classList.toggle('buff-surge',a.buff>0)
       c.querySelectorAll('.hp-card').forEach((el,i)=>{
@@ -10830,6 +10889,7 @@ function help(){
   <h3>弃守撤退</h3><p>拥有多座城池时，可在城池面板选择「弃守城池」。必须有相邻己城接应，撤军和驻将会转移至邻城；超出接收容量的余兵遣散，钱粮留在旧城，弃守耗费 1 道军令且不能弃守最后一城。</p>
   <h3>武将战法</h3><p>武击和振奋偏重武力，谋攻和回复偏重智力。武力提高震慑杀伤，智力延长震慑时间、缩短冷却。前 6 点战功强化战法。杀伤和回兵的百分比按施法方出战时的兵力计算，伤害还会受到羁绊和神兽影响。</p>
   <h3>交锋与四象</h3><p>锋矢克雁行，雁行克方圆，方圆克锋矢。突击提高攻势，也会增加损失，固守适合抵挡敌将强攻。一方兵力和所有武将体力都归零时战斗结束，不限时。武力提高武将体力和军队攻势，智力降低部队受到的普攻伤害。神兽每战可召唤一次，胜利解锁更多神兽。</p>
+  <h3>战场士气</h3><p>犒军提高城池士气。出阵时，主将武力、军师智力与每人分得的粮饷共同决定本军士气。加倍拨付受本城库存限制。低于 ${G.moraleRules.shake} 时立即检定，此后每 ${G.moraleRules.interval} 秒复检，恢复至 ${G.moraleRules.rally} 后停止。士气越低，离阵者中请降的比例越高。逃兵与降兵均退出本场，救治只让伤兵归队。</p>
   <h3>战场动效</h3><p>名驹会改变坐骑的毛色和蹄光。出招时可见骑将突进、专属立绘和招式效果。单挑暴击伤害为平时的 1.5 倍，坐骑的先手加成能帮助武将在同一合中抢先出手。</p>
   <h3>阵前单挑</h3><p>双方每战各能挑战一次。被挑战者智力越高，越容易获得拒绝选项。猛攻克佯攻，佯攻克格挡，格挡克猛攻。败者当场被俘，失去指挥、羁绊与出招能力，本场不能再战。己方获胜可救回俘将，否则按战后招降处理。快速结算由电脑应战。</p>
   <h3>四季配乐</h3><p>开启背景音乐后，会依当前月份在春、夏、秋、冬之间切换不同旋律、音色与节奏。浏览器需先有一次操作才能播放声音。</p>
@@ -10912,6 +10972,20 @@ function aidPanel(d){
     <small>盟军分担伤亡，余部归营。若盟友拒绝，我军将独自出征。</small></div>
     ${btn('invite',d.invite?'取消邀请':'邀请合攻',d.invite?'sel':'green',`aria-pressed="${d.invite}"`)}</div>`
 }
+function updateMoralePreview(d){
+  const home=s.cities[d.defense?d.to:d.from],foe=s.cities[d.defense?d.from:d.to]
+  const team=d.ids.map(id=>s.heroes[id]),enemy=G.lineup(s,foe.id)
+  const aid=d.defense?s.invasion.aid:d.invite&&G.support(s,s.player,d.to)
+  const aidCity=aid?s.cities[aid.from]:null
+  const mine=G.musterMorale(home,d.n,team,d.advisor??G.tactics.advisor(team),d.generous,d.defense?null:aid,aidCity)
+  const theirs=G.musterMorale(foe,d.defense?s.invasion.n:foe.army,enemy,G.tactics.advisor(enemy),false,d.defense?aid:null,aidCity)
+  const signed=v=>(v>=0?'+':'')+v
+  const row=(label,m)=>`<p><b>${label}预计士气 ${m.value}</b>　城池 ${m.base} · 主将 ${signed(m.command)} · 军师 ${signed(m.counsel)} · 粮 ${signed(m.food)} · 饷 ${signed(m.gold)}</p>`
+  const alone=aid&&!d.defense?G.musterMorale(home,d.n,team,d.advisor??G.tactics.advisor(team),d.generous):null
+  $('#morale-preview').innerHTML=row('我军',mine)+row('敌军',theirs)+
+    `<small>本城拨粮 ${fmt(mine.goods.food)}、军饷 ${fmt(mine.goods.gold)}。低于 ${G.moraleRules.shake} 动摇，每 ${G.moraleRules.interval} 秒复检，达到 ${G.moraleRules.rally} 重整。${alone?'若盟友拒援，我军预计士气 '+alone.value+'。':''}</small>`
+  return mine.goods
+}
 function orderDialog(){
   const d=draft,{from,to,form,foe,transfer,defense,reverse,ids,list,n}=d
   const a=s.cities[from],b=s.cities[to],home=defense?b:a,op=defense?a:b
@@ -10937,11 +11011,12 @@ function orderDialog(){
   ${hint(G.formations[form][1]+'　·　'+(known?'敌军 '+G.formations[foe][0]:'敌阵未明（需智力 '+G.tactics.scoutIntel+'+ 军师侦察）'))}`
   const muster=`<div class="brief">${seal(home.owner)}<div><h3>${home.name}</h3><small>驻军 ${fmt(home.army)}</small></div>${defense?'来犯':icon('arrow')}<div><h3>${op.name}</h3><small>${defense?'来兵 '+fmt(s.invasion.n):'驻军 '+fmt(op.army)}</small></div>${seal(op.owner)}</div>
     ${choices}${transfer?`<div class="transport-fields"><label>随军运输金钱<input id="transport-gold" type="number" min="0" max="${a.gold}" step="1" value="${d.transport?.gold??0}"></label><label>随军运输粮草<input id="transport-food" type="number" min="0" max="${a.food}" step="1" value="${d.transport?.food??0}"></label><small>本城存粮不能直接用于远征补给，需由调兵运至前线城池。</small></div>`:''}<div class="choices lineup"><label>${transfer?'随军':'选将'}<small>${ids.length} / 3</small></label><div class="leaders">${leaders}${transfer?`<button class="btn ${!ids.length?'sel':''}" data-hid="-1">仅兵力</button>`:!hs.length?'守备校尉':''}</div></div>
-    ${hs.length>1?hint('点击头像调整人选，最多三人，首位为主将。'):''}${teams}${aidPanel(d)}${slider}${formation}`
+    ${hs.length>1?hint('点击头像调整人选，最多三人，首位为主将。'):''}${teams}${aidPanel(d)}${slider}${transfer?'':`<section class="slab"><div class="choices"><label>军粮与军饷</label>${btn('standard-pay','常额',d.generous?'':'sel')}${btn('extra-pay','加倍拨付',d.generous?'sel':'')}</div><div id="morale-preview" aria-live="polite"></div></section>`}${formation}`
   const content=transfer?muster:WarRoom.order(d,team,enemy,home,op,muster)
   show('order',defense?b.name+'告急':transfer?'调兵遣将':'出征部署',content,
     (defense?hint('全城兵力迎战，无需军令。'):`<div id="cost"></div>`)+btn('go',transfer?'确认调兵':defense?'迎战':d.invite?'邀盟出征':'挥师出征','red'),transfer?'wide deployment':'wide deployment war-room',defense)
-  if(!defense)updateAmount(n)
+  if(defense)updateMoralePreview(d)
+  else updateAmount(n)
 }
 function updateAmount(v){
   const d=draft,a=s.cities[d.from]
@@ -10959,7 +11034,8 @@ function updateAmount(v){
   }else if(d.n<500)err='出征至少 500 人'
   else if(a.food<G.cost(d.n))err='本城粮草不足'
   const aid=d.invite&&G.support(s,s.player,d.to)
-  $('#cost').innerHTML=err||'军令 1　'+(d.transfer?'':money(0,G.cost(d.n)))+(aid?'　应邀后共 '+fmt(d.n+aid.n)+' 人':'')
+  const goods=d.transfer?null:updateMoralePreview(d)
+  $('#cost').innerHTML=err||'军令 1　'+(d.transfer?'':money(goods.gold,goods.food))+(aid?'　应邀后共 '+fmt(d.n+aid.n)+' 人':'')
   $('[data-act="go"]').disabled=!!err
 }
 function go(){
@@ -10968,7 +11044,7 @@ function go(){
     if(!G.move(s,d.from,d.to,d.n,d.ids,d.transport))return toast('调兵失败，请检查兵力和军令')
     closeDialog(true);s.selected=d.to;render();focusMap(current());toast(s.logs[0][1]);return
   }
-  const setup={arm:d.arm,advisor:d.advisor}
+  const setup={arm:d.arm,advisor:d.advisor,generous:d.generous}
   const b=d.defense?G.defend(s,d.ids,d.form,setup):G.prepare(s,d.from,d.to,d.n,d.ids,d.form,d.invite,setup)
   if(!b)return toast('当前无法出战')
   $('#toast').classList.remove('show');closeDialog(true);fighting=true;audio('gong')
@@ -10994,8 +11070,8 @@ function resultScreen(b){
   const priorBeasts=G.beasts.map((_,i)=>G.beastUnlocked(s,i))
   G.resolve(s,b);fighting=false;render();focusMap(current())
   const report=a=>{
-    const remaining=a.homeRemaining??a.n,loss=a.initial-(a.aid?.n||0)-remaining
-    return `<div>${portraits(a.team)}<h3>${names(a.team)}</h3><small>${bondText(a.bonus)}</small><p>${a.aid?'本军':''}损兵 ${fmt(loss)}</p><small>余部 ${fmt(remaining)}</small></div>`
+    const r=a.report
+    return `<div>${portraits(a.team)}<h3>${names(a.team)}</h3><small>${bondText(a.bonus)}</small><p>${a.aid?'含援军 · ':''}伤亡 ${fmt(r.casualties)} · 逃散 ${fmt(r.fled)}</p><p>请降（被俘） ${fmt(r.surrendered)}</p><small>战后余部 ${fmt(r.remaining)}</small></div>`
   }
   audio(win?'win':'lose')
   let message
