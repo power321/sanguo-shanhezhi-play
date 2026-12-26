@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#18241f">
 <title>三国 · 山河志</title>
 <link rel="icon" href="assets/drum.webp">
-<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=80abd81ebe') format('truetype');font-display:swap}
+<style>@font-face{font-family:Brush;src:url('assets/brush.ttf?v=7335f32566') format('truetype');font-display:swap}
 :root{--cream:#fff0c7;--gold:#e9c47b;--edge:#ae8750;--ink:#141c1b;--serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--brush:Brush,"Kaiti SC",KaiTi,var(--serif);--metal:linear-gradient(90deg,#7a4c22,#fbe2a3,#ae8041 28%,#ffd898 60%,#865524 89%,#edc477);--panel:linear-gradient(128deg,#26302d,#172020 45%,#101716);font-size:min(1.12vw,1.94vh,22px);color:var(--cream);font-family:var(--serif);font-weight:600;line-height:1.35}
 *{box-sizing:border-box}body{margin:0;background:#18251e;overflow:hidden;user-select:none}button,input,select{font:inherit;color:inherit}button{position:relative;background:none;border:0;padding:0;cursor:pointer;text-shadow:0 1px 3px #070605;transition:filter .17s,scale .17s,background-color .15s;white-space:nowrap}button:hover:not(:disabled){filter:brightness(1.22)}button:active:not(:disabled){scale:.97}button:focus-visible{outline:2px solid #ffe39d;outline-offset:3px}button:disabled{cursor:default;filter:saturate(.35);opacity:.5}button, [data-act]{touch-action:manipulation}[hidden]{display:none!important}svg{vertical-align:middle}p,h1,h2,h3{margin:0}b,strong{font-weight:700}i,em{font-style:normal}small{font-size:.85em}#game,#layer,#map,#world,#terrain,#roads,#cities,.vignette,#mist,#battle{position:absolute;inset:0;overflow:hidden}#game{isolation:isolate}#map{touch-action:none;cursor:grab;background:#18261f}#map.drag{cursor:grabbing}#world{transform-origin:0 0;will-change:transform;overflow:visible}#terrain{background:url(assets/world.webp) center/100% 100% no-repeat}#roads{width:100%;height:100%;pointer-events:none;overflow:visible}.vignette{pointer-events:none;background:linear-gradient(180deg,#1c170e66,transparent 19%,transparent 77%,#1a180b24),radial-gradient(ellipse 81% 84% at 51% 42%,transparent 52%,#1f211976 100%)}#mist{pointer-events:none;background:radial-gradient(ellipse 19% 8% at 74% 11%,#fff8d93b,transparent),radial-gradient(ellipse 20% 4% at 49% 94%,#fffbe954,transparent);animation:cloud 28s infinite alternate ease-in-out}@keyframes cloud{to{transform:translateX(-8%) scale(1.08)}}
 #cities{overflow:visible;pointer-events:none}
@@ -667,7 +667,21 @@
 .folio footer,.discovery footer{padding:.72rem 1.28rem}
 :root{--pavilion:url(assets/pavilion.webp)}
 .officer-layout,.vault-layout{display:grid;grid-template-columns:44% minmax(0,1fr);background:radial-gradient(ellipse at 60% 0,#26463f57,transparent 68%),linear-gradient(130deg,#142923,#13211f 55%,#0c1717)}
-.officer-art{position:relative;isolation:isolate;overflow:hidden;min-width:0;border-right:1px solid #947641;background:linear-gradient(180deg,#111c21b0,transparent 32%,#0a1414aa 90%),var(--pavilion) 36% center/cover}
+.officer-shell{container-type:inline-size;container-name:officer-card}
+.officer-layout{
+  --card-accent:var(--light,#f2cc83);
+  --card-border:color-mix(in srgb,var(--light,#d3ae6e) 44%,#6d5632);
+  --card-surface:linear-gradient(145deg,color-mix(in srgb,var(--dark,#142923) 34%,#13221f),#0d1816 74%);
+  --card-paper:linear-gradient(160deg,color-mix(in srgb,var(--dark,#142923) 26%,#152420),#0c1614 82%);
+  --card-ink:#f2e5c9;
+  --card-ink-muted:#c4b696;
+  --card-seal:#9b2f1d;
+  --card-hist:#4f8d6d;
+  --card-mixed:#a87c33;
+  --card-romance:#9c3e32;
+  background:radial-gradient(ellipse at 62% 0,color-mix(in srgb,var(--color,#26463f) 24%,transparent),transparent 66%),var(--card-surface);
+}
+.officer-art{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:29rem;border-right:1px solid var(--card-border,#947641);background:linear-gradient(180deg,#111c21b0,transparent 32%,#0a1414aa 90%),var(--pavilion) 36% center/cover}
 .officer-art:after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(transparent 58%,#0a1715a3 77%,#071513 99%)}
 .officer-art .crest{position:absolute;top:1.12rem;left:1.38rem;display:flex;align-items:center;gap:.73rem;z-index:1;color:#fff2cd;text-shadow:0 1px 3px #000}
 .crest .seal{width:2.45rem;height:2.75rem;font-size:1.95rem}
@@ -677,20 +691,25 @@
 .master .hero-figure{filter:drop-shadow(0 0 .2rem #ffd78a) drop-shadow(0 0 1.2rem #da7d30)}
 .master .hero-figure:before{content:"";position:absolute;inset:6% 9% 18%;border-radius:100%;border:2px solid #f7c65b;box-shadow:0 0 0 .26rem #7b4a21a8,0 0 0 .31rem #ffd67b,inset 0 0 3rem #f29424,0 0 2rem #ffae33;background:repeating-conic-gradient(#fbcb703d 0 1deg,transparent 2deg 6deg);animation:crown-ring 35s linear infinite}
 @keyframes crown-ring{to{transform:rotate(360deg)}}
+.officer-art .provenance-stamp{position:absolute;top:1.12rem;right:1.16rem;z-index:2;writing-mode:vertical-rl;text-orientation:upright;padding:.42rem .22rem;font:600 .86rem/1 var(--serif);letter-spacing:.14em;color:#fff4d8;border:1px solid #f0cb83a8;box-shadow:0 0 0 2px #101916d6,inset 0 0 0 1px #0000004d;border-radius:.12rem;background:#2a4f3d}
+.officer-art .provenance-stamp.prov-history{background:linear-gradient(180deg,#25543e,#153527)}
+.officer-art .provenance-stamp.prov-mixed{background:linear-gradient(180deg,#7c581f,#4c330f)}
+.officer-art .provenance-stamp.prov-romance{background:linear-gradient(180deg,#8d2c20,#561710)}
 .officer-name{position:absolute;bottom:1.46rem;left:1.66rem;right:1.66rem;z-index:1;text-shadow:0 2px 3px #000}
-.officer-name h3{font:3.52rem/1.2 var(--brush);letter-spacing:.095em;color:#fff2c9}
-.officer-name .level{font-size:1.01rem;vertical-align:.53rem;letter-spacing:.06em}
+.officer-name h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .52rem;font:3.35rem/1.18 var(--brush);letter-spacing:.085em;color:#fff2c9}
+.officer-name .courtesy-tag{font:600 1.06rem/1.35 var(--serif);letter-spacing:.12em;color:#f7d897;padding:.12rem .44rem;border:1px solid #d5b06a82;background:#0b1815cc;border-radius:.12rem;text-shadow:none;align-self:center}
+.officer-name .level{font-size:1.01rem;vertical-align:middle;letter-spacing:.06em;align-self:center}
 .officer-name strong{letter-spacing:.22em;color:#ffce74}
 .officer-name p{display:flex;justify-content:space-between;font-size:.9rem;gap:.3rem;flex-wrap:wrap;color:#decba9}
 .experience{margin:.6rem 0 .36rem;height:.55rem;background:#03120e;box-shadow:inset 0 0 0 1px #191509,0 0 0 1px #af8e56}
 .experience span{display:block;height:100%;background:linear-gradient(#ffebb3,#d69f44,#b06d25)}
-.officer-body{padding:1.28rem 1.6rem 1.48rem;min-width:0}
-.officer-numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:.39rem 0;background:#09171582;border-block:1px solid #ccad6c69}
+.officer-body{padding:1.05rem 1.45rem 1.2rem;min-width:0}
+.officer-numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:.35rem 0;background:#09171582;border-block:1px solid #ccad6c69}
 .officer-numbers>div{display:flex;align-items:center;justify-content:center;gap:.46rem}
 .officer-numbers>div+div{border-left:1px solid #ba975852}
-.officer-numbers b{font:700 1.65rem Georgia,var(--serif);color:#fff0bd}
+.officer-numbers b{font:700 1.6rem Georgia,var(--serif);color:#fff0bd}
 .officer-numbers em,.grantee em{font-size:.84rem;color:#84e8b3}
-.officer-body h4{display:flex;align-items:center;gap:.64rem;margin:1.15rem 0 .58rem;font-size:1.16rem;color:#f2cc83;letter-spacing:.1em}
+.officer-body h4{display:flex;align-items:center;gap:.64rem;margin:.86rem 0 .46rem;font-size:1.12rem;color:#f2cc83;letter-spacing:.1em}
 .officer-body h4:before{content:"";width:.4rem;height:.4rem;border:1px solid #e0b364;transform:rotate(45deg);box-shadow:inset 0 0 0 .1rem #1e322a;background:#eac47b}
 .officer-body h4 small{margin-left:auto;letter-spacing:0;font-size:.83rem;color:#b9b6a2;font-weight:500}
 .gear-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
@@ -718,6 +737,57 @@
 .milestones small{display:block;font-size:.81rem;line-height:1.42;color:#bdb7a4}
 .milestones .lit i{border-color:#f5d385;background:linear-gradient(#ae5c26,#7d2e1b);color:#fff0b1;box-shadow:0 0 .5rem #f5b04c5e}
 .milestones .lit strong{color:#ffcb68}
+
+/* Dual-view dossier card, structured Infobox, CLReq typography & faceted atlas */
+.officer-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem;margin:.66rem 0 .72rem}
+.officer-tabs button{min-height:2.2rem;padding:.3rem .6rem;border:1px solid var(--card-border,#866b41);background:linear-gradient(#23332d,#131e1b);color:#d7c6a2;font:600 .98rem/1.2 var(--serif);letter-spacing:.16em;text-indent:.16em;box-shadow:inset 0 0 0 .12rem #0a141180}
+.officer-tabs button[aria-selected="true"]{color:#fff1c4;border-color:#ebbf6f;background:linear-gradient(155deg,color-mix(in srgb,var(--color,#7d5a2a) 52%,#4f381b),#2c2012);box-shadow:inset 0 0 0 .14rem #20160d,0 0 .5rem color-mix(in srgb,var(--light,#f2c86b) 28%,transparent)}
+.dossier-infobox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.34rem .7rem;margin:0;padding:.62rem .78rem;border:1px solid var(--card-border,#8f7344);background:var(--card-paper,#111d1a);box-shadow:inset 0 0 0 .16rem #09131088,inset 0 0 0 .22rem #c8a4622b}
+.dossier-infobox .info-cell{display:flex;align-items:baseline;gap:.55rem;min-width:0;padding:.14rem 0}
+.dossier-infobox .info-wide{grid-column:1/-1;border-top:1px solid #bfa06533;padding-top:.46rem;margin-top:.12rem;align-items:flex-start}
+.dossier-infobox dt{flex-shrink:0;font-size:.82rem;letter-spacing:.14em;color:#c9ae78;min-width:2.6rem}
+.dossier-infobox dd{margin:0;min-width:0;font-size:.93rem;line-height:1.45;color:var(--card-ink,#f2e5c9);font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:.28rem .42rem;overflow-wrap:anywhere}
+.dossier-infobox .unattested{color:#9ca89d;font-size:.86rem}
+.dossier-infobox .source-ref{color:#d3c3a0;font-size:.84rem}
+.prov-badge{display:inline-flex;align-items:center;padding:.06rem .38rem;font:600 .74rem/1.35 var(--serif);letter-spacing:.06em;border-radius:.12rem;border:1px solid #d5b47666;color:#fff2ce;white-space:nowrap}
+.prov-badge.prov-history{background:#1d4a36;border-color:#6bc29566}
+.prov-badge.prov-mixed{background:#664818;border-color:#e5b86475}
+.prov-badge.prov-romance{background:#73241b;border-color:#eb897575}
+.office-list{display:flex;flex-wrap:wrap;gap:.32rem}
+.office-chip{display:inline-block;padding:.1rem .44rem;border:1px solid color-mix(in srgb,var(--card-accent,#e3bc71) 46%,#65502d);background:#182b25;color:#f7e4b9;font-size:.84rem;line-height:1.35;letter-spacing:.04em}
+.office-role{color:#dac9a3;font-size:.88rem}
+.dossier-bio{margin:0;padding:.54rem .78rem;border-left:2px solid var(--card-accent,#dfb768);background:#0b171485;font:400 .94rem/1.74 var(--serif);letter-spacing:.03em;color:var(--card-ink,#f2e5c9);text-align:justify;text-justify:inter-ideograph;line-break:strict;overflow-wrap:anywhere}
+.achievement-list{list-style:none;margin:0;padding:0;display:grid;gap:.36rem}
+.achievement-list li{position:relative;padding:.32rem .54rem .32rem 1.34rem;background:#0c181575;border:1px solid #7f6b463d;font:400 .89rem/1.56 var(--serif);letter-spacing:.02em;color:#e9dcbd;overflow-wrap:anywhere}
+.achievement-list li:before{content:"";position:absolute;left:.52rem;top:.72rem;width:.34rem;height:.34rem;background:#e6bd71;border:1px solid #8a5e25;transform:rotate(45deg)}
+.dossier-links{display:flex;flex-wrap:wrap;gap:.38rem}
+.relation-chip{display:inline-flex;align-items:center;gap:.42rem;min-width:0;max-width:100%;padding:.28rem .52rem .28rem .3rem;border:1px solid #7d6741;background:linear-gradient(135deg,#21352e,#121f1c);color:#f3e5c3;text-align:left;white-space:normal}
+.relation-chip:hover{border-color:#f5d28d}
+.relation-chip .face{width:1.95rem;height:1.95rem;border-width:1px;box-shadow:0 0 0 1px #140d07}
+.relation-chip .relic-icon{width:1.95rem;height:1.95rem}
+.relation-chip span{display:grid;gap:.08rem;min-width:0}
+.relation-chip strong{font-size:.88rem;line-height:1.2;color:#ffebb9}
+.relation-chip small{font-size:.74rem;line-height:1.25;color:#b8cab7}
+.relation-chip.relic-chip{border-color:color-mix(in srgb,var(--grade,#c9a667) 65%,#544324)}
+.relation-chip.relic-chip strong{color:var(--grade,#ffda7f)}
+
+.courtesy-inline{display:inline-block;font:500 .8rem/1.25 var(--serif);letter-spacing:.06em;color:#e7cb8f;padding:.05rem .3rem;border:1px solid #b5925459;background:#162520;vertical-align:middle;margin-left:.16rem}
+.atlas-office{display:block;color:#d9c89f;font-size:.82rem;line-height:1.4;margin:.12rem 0 .16rem}
+.catalog-facets{display:grid;gap:.44rem;margin:0 0 .68rem;padding:.56rem .64rem;background:#0e1917b8;border:1px solid #7a643d6b}
+.facet-group{display:flex;flex-wrap:wrap;align-items:center;gap:.32rem}
+.facet-chip{padding:.22rem .54rem;min-height:1.82rem;border:1px solid #7d694580;background:#182622;color:#d6c7a6;font-size:.83rem;line-height:1.2;letter-spacing:.04em}
+.facet-chip[aria-pressed="true"]{color:#fff0bf;border-color:#e5b968;background:linear-gradient(#694d25,#3d2b14);box-shadow:inset 0 0 0 1px #24190c}
+.facet-count{margin-left:auto;font-size:.82rem;color:#c9b892;white-space:nowrap}
+
+@container officer-card (max-width:44rem){
+  .officer-layout{grid-template-columns:minmax(0,1fr)}
+  .officer-art{min-height:18rem;height:18.5rem;border-right:0;border-bottom:1px solid var(--card-border,#9c804b)}
+}
+@container officer-card (max-width:25rem){
+  .dossier-infobox{grid-template-columns:minmax(0,1fr);padding:.62rem .68rem}
+  .officer-name h3{font-size:2.4rem}
+  .officer-name .courtesy-tag{font-size:.9rem}
+}
 
 /* Treasure gallery and equipment transfer */
 .vault-layout{grid-template-columns:43% minmax(0,1fr)}
@@ -829,16 +899,23 @@
 @media(max-width:720px){
   #layer{padding:.88rem}
   .officer-layout,.vault-layout{display:block}
-  .officer-art{height:18.5rem;border-right:0;border-bottom:1px solid #9c804b}
+  .officer-art{height:18.5rem;min-height:18rem;border-right:0;border-bottom:1px solid var(--card-border,#9c804b)}
+  .officer-art .provenance-stamp{top:.82rem;right:.82rem;font-size:.78rem;padding:.32rem .18rem}
   .hero-figure{bottom:-2.5rem;left:auto;right:-1rem;width:20.5rem;max-width:85%}
   .officer-art .crest{top:1rem;left:1rem;gap:.53rem}
   .crest .seal{width:1.93rem;height:2.35rem;font-size:1.52rem}
   .crest span{font-size:.91rem}
   .officer-name{inset:auto 1.12rem 1rem}
-  .officer-name h3{font-size:2.57rem}
-  .officer-name .level{vertical-align:.26rem;font-size:.9rem}
+  .officer-name h3{font-size:2.45rem}
+  .officer-name .courtesy-tag{font-size:.9rem;padding:.08rem .34rem}
+  .officer-name .level{vertical-align:middle;font-size:.9rem}
   .officer-name p{font-size:.86rem}
   .officer-body{padding:1rem}
+  .officer-tabs{margin:.7rem 0 .76rem}
+  .dossier-infobox{grid-template-columns:minmax(0,1fr);padding:.64rem .72rem}
+  .dossier-bio{padding:.55rem .72rem;font-size:.92rem;line-height:1.72}
+  .achievement-list li{font-size:.88rem}
+  .facet-count{width:100%;margin-left:0;margin-top:.12rem}
   .officer-body h4{margin:1.03rem 0 .61rem}
   .officer-body h4 small{font-size:.78rem}
   .officer-numbers>div{gap:.28rem}
@@ -1019,6 +1096,7 @@
   .folio>header h2,.discovery>header h2{font-size:1.55rem}
   .folio footer,.discovery footer{padding:.42rem .94rem}
   .folio .content{flex:1;min-height:0}
+  .officer-shell{height:100%}
   .officer-layout,.vault-layout{display:grid;height:100%;grid-template-columns:minmax(0,41fr) minmax(0,59fr);grid-template-rows:minmax(0,1fr)}
   .officer-body,.display-case,.cabinet{min-height:0;scrollbar-width:thin;scrollbar-color:#866638 #11201a}
   .officer-body,.display-case{overflow:auto}
@@ -2453,6 +2531,398 @@ const Progression=(()=>{
     equip,wearer,count,reclaim,prestige,season,draw,award,sealReady,victoryLoot,battleGrowth}
 })()
 if(typeof module!=='undefined')module.exports=Progression
+</script>
+<script>'use strict'
+
+// Static prosopographical dossiers keyed by permanent officer ID (Flyweight).
+// Never serialized into campaign saves or transfer codes.
+const Biographies = (() => {
+  const provenanceMeta = Object.freeze({
+    history: Object.freeze({ key: 'history', label: '正史记载', short: '正史' }),
+    mixed: Object.freeze({ key: 'mixed', label: '史演兼采', short: '史演' }),
+    romance: Object.freeze({ key: 'romance', label: '演义人物', short: '演义' })
+  })
+
+  // [courtesy, origin, lifespan, offices, bio, achievements, provenance, role]
+  const raw = [
+    ['玄德', '涿郡涿县', '161—223', ['豫州牧', '左将军', '汉中王', '蜀汉昭烈帝'],
+      '汉景帝中山靖王之后，起兵平黄巾，历经徐州、荆州流离而矢志不渝。联吴拒曹于赤壁，入主益州、夺取汉中，终在成都称帝建立蜀汉。',
+      ['联吴抗曹取得赤壁大捷，奠定三分天下格局', '定益州、克汉中，进位汉中王', '创立蜀汉政权，以仁德信义聚拢关张诸葛等名臣'],
+      'history'],
+    ['云长', '河东解县', '?—220', ['汉寿亭侯', '襄阳太守', '前将军'],
+      '早年追随刘备辗转四方，曾暂降曹操并于白马阵斩颜良，辞封归汉。后镇守荆州，北伐襄樊水淹七军、擒于禁斩庞德，威震华夏。',
+      ['白马之战单骑斩颜良，解围而去守义归刘', '襄樊之战水淹七军，擒于禁、斩庞德，威震华夏', '长期独当荆州一面，镇护蜀汉东线门户'],
+      'history'],
+    ['益德', '涿郡', '?—221', ['巴西太守', '车骑将军', '司隶校尉'],
+      '少与关羽同侍刘备，勇冠三军且粗中有细。长坂坡据水断桥瞋目退曹军，入蜀义释严颜，汉中之战于宕渠大破张郃。',
+      ['当阳长坂据水断桥，掩护刘备主力脱险', '入蜀义释巴郡太守严颜，沿途望风归附', '瓦口关大破魏名将张郃，稳固巴蜀北疆'],
+      'history'],
+    ['孔明', '琅邪阳都', '181—234', ['军师中郎将', '蜀汉丞相', '武乡侯'],
+      '躬耕南阳，隆中一席对答定下跨有荆益、联吴抗曹大计。白帝城受托孤后抚定南中、修明法度，五次北伐中原，鞠躬尽瘁卒于五丈原。',
+      ['草庐献《隆中对》，擘画联吴立蜀战略蓝图', '白帝托孤后南征平叛，内修法度安辑蜀汉', '五度北伐中原，改良连弩木牛并演兵法八阵'],
+      'history'],
+    ['子龙', '常山真定', '?—229', ['翊军将军', '中护军', '镇东将军'],
+      '本属公孙瓒，识刘备于微时而终身相随。当阳长坂怀抱幼主阿斗杀出重围，汉中汉水之战空营退曹兵，箕谷退军敛众固守、军资无损。',
+      ['长坂乱军中护全甘夫人与后主刘禅', '汉水空营计惊退曹操大军，获赞「一身是胆」', '多次谏止轻战与私赏，治军严整进退有度'],
+      'history'],
+    ['孟德', '沛国谯县', '155—220', ['司空', '东汉丞相', '魏王'],
+      '年少机警任侠，讨董卓起兵，迎汉献帝迁都许昌而挟天子以令诸侯。推行屯田、唯才是举，官渡破袁绍一统北方，亦为建安文学领袖。',
+      ['官渡之战以少胜多击破袁绍，统一中国北方', '推行屯田制与唯才是举令，恢复中原农耕与秩序', '著《孙子略解》并作建安诗篇，文武兼备'],
+      'history'],
+    ['元让', '沛国谯县', '?—220', ['河南尹', '伏波将军', '大将军'],
+      '曹操起兵最早的宗室宿将，曾遭流矢伤左目仍力战不退。长年总督后方军政、兼领河南尹，兴修水利劝课农桑，深得曹操独宠。',
+      ['随曹操转战中原，独目奋战镇抚徐豫诸郡', '任河南尹断太寿水作陂劝农，保障曹魏粮饷', '曹魏建国后官至大将军，为宗室军功之首'],
+      'history'],
+    ['奉孝', '颍川阳翟', '170—207', ['司空军祭酒', '洧阳亭侯'],
+      '初见袁绍即知其难成大事，经荀彧荐入曹操幕府。论「十胜十败」坚曹操官渡决战之心，建言急攻吕布、奇袭乌桓，惜英年早逝。',
+      ['陈「十胜十败」之论，坚定官渡抗袁信心', '力主借势缓图二袁，坐收冀幽河北之地', '建策轻兵奇袭柳城乌桓，一战肃清北疆'],
+      'history'],
+    ['文远', '雁门马邑', '169—222', ['荡寇将军', '征东将军', '前将军'],
+      '历仕丁原、董卓、吕布，下邳归降曹操后屡建大功。白狼山阵斩乌桓单于蹋顿，合肥逍遥津率八百死士冲阵退孙权十万大军。',
+      ['白狼山之战临阵斩蹋顿，大破乌桓主力', '逍遥津率八百勇士冲击吴军，威震江东', '位列曹魏五子良将之首，配享曹操庙庭'],
+      'history'],
+    ['仲康', '谯国谯县', '东汉末—魏初', ['武卫中郎将', '武卫将军', '牟乡侯'],
+      '容貌雄毅、勇力绝人，率宗族聚众归附曹操后长掌虎士宿卫。潼关渡河一手执鞍护曹操免于马超矢石，瞋目一顾即慑止马超突袭。',
+      ['统领虎卫禁军，屡次于危局中保全曹操性命', '渭南渡口盾护曹操脱险，瞋目慑退马超', '平生谨肃忠诚，获曹氏三代倚重'],
+      'history'],
+    ['仲谋', '吴郡富春', '182—252', ['讨虏将军', '吴王', '东吴大帝'],
+      '十九岁继父兄之业统领江东，善任周瑜、鲁肃、吕蒙、陆逊等贤能。先联刘破曹于赤壁，后袭取荆州、夷陵挫蜀，终称帝建立东吴。',
+      ['决断抗曹取得赤壁大捷，保住江东基业', '任贤使能克荆州、胜夷陵，稳固长江天险', '在位最长之三国君主，开发江南与交广'],
+      'history'],
+    ['公瑾', '庐江舒县', '175—210', ['建威中郎将', '偏将军', '南郡太守'],
+      '姿貌俊秀、精于音律，与孙策总角相交，助其平定江东。曹操南下时力排众议主战，与程普共督吴军火烧赤壁，惜病卒于巴丘。',
+      ['辅助孙策横扫江东，奠定孙氏基业', '赤壁之战力主抗曹并施火攻，大破曹操水师', '攻克南郡重镇，提出「二分天下」进取构想'],
+      'history'],
+    ['兴霸', '巴郡临江', '东汉末', ['折冲将军', '西陵太守'],
+      '少负侠气号锦帆贼，后弃黄祖归孙权，献西进取荆州之策。从破赤壁、取夷陵，濡须口率百骑夜劫曹营未损一人，孙权誉可匹张辽。',
+      ['向孙权进言「先取黄祖、再图巴蜀」方略', '濡须口百骑夜袭曹营，震动全军而全师返还', '镇守西陵，为东吴最善突袭之猛将'],
+      'history'],
+    ['子敬', '临淮东城', '172—217', ['赞军校尉', '汉昌太守', '横江将军'],
+      '家富好施，指囷赠粮结交周瑜，遂入幕辅佐孙权。倡「榻上策」并坚定推动孙刘联盟，赤壁后代周瑜督军，单刀赴会周旋荆州争端。',
+      ['献《榻上策》，为东吴确立鼎足江东战略', '促成孙刘联合抗曹，维系赤壁后联盟大局', '单刀会直面关羽，以胆识稳住荆州边界'],
+      'history'],
+    ['汉升', '南阳', '?—220', ['讨虏将军', '征西将军', '后将军'],
+      '初任刘表中郎将守长沙，归附刘备后入蜀常先登陷阵。汉中之战年逾古稀，于定军山居高疾击，一举斩杀曹魏征西将军夏侯渊。',
+      ['入川作战勇毅冠绝诸军，屡破益州防线', '定军山之战临阵斩杀夏侯渊，扭转汉中战局', '以老将之身位列蜀汉四方将军，赐爵关内侯'],
+      'history'],
+    ['伯言', '吴郡吴县', '183—245', ['大都督', '上大将军', '东吴丞相'],
+      '吴郡大族出身，先随吕蒙袭取荆州，旋于夷陵以火攻大破刘备七百里连营。后于石亭败曹休，出将入相二十余载，统御东吴军政。',
+      ['配合吕蒙白衣渡江，兵不血刃袭定荆州', '夷陵之战诱敌深入、火烧连营，大破蜀军主力', '石亭之战再败曹休，官至东吴丞相'],
+      'history'],
+    ['景升', '山阳高平', '142—208', ['荆州刺史', '荆州牧', '镇南将军'],
+      '名列「八俊」，单骑入宜城联合蔡蒯等豪族平定荆州。在任十余年兴办儒学、收容中原避乱士人，使荆襄富庶安定，惜缺进取中原之断。',
+      ['单骑定荆州，收服南郡至江南八郡', '建学宫立五经章句，令荆襄成汉末文化重镇', '在乱世中维持荆州十余载安宁富庶'],
+      'history'],
+    ['德珪', '南郡襄阳', '东汉末', ['镇南大将军军师', '长水校尉', '汉阳亭侯'],
+      '荆州大族首领，妹嫁刘表，助刘表单骑定荆州并执掌军务。刘表卒后拥立刘琮降曹，仕魏至长水校尉；演义将其塑造成荆州水军都督。',
+      ['协助刘表安抚荆州豪强，执掌荆襄兵权', '刘表卒后促成刘琮举州归附曹操', '演义中统领荆州水师，操练水军抵御江东'],
+      'mixed'],
+    [null, '荆州', '?—208', ['江夏太守'],
+      '刘表麾下重将，长期镇守江夏扼守长江中游。曾于岘山射杀孙坚，屡拒孙策、孙权西进，建安十三年终为吴军攻破阵亡。',
+      ['岘山之战击杀孙坚，保住荆州东疆', '镇守江夏十余年，屡次阻挡江东水师西进'],
+      'mixed'],
+    ['仲业', '南阳宛县', '东汉末—魏初', ['江夏太守', '后将军', '新野侯'],
+      '原为刘表大将镇守北方，刘琮降曹后待主意已决方归曹操，以忠义见重。受命镇守江夏数十年，曾以空城疑兵之势拒退孙权五万大军。',
+      ['以「不能保全土境」自责而见重曹操，获授重镇', '镇守江夏数十年，恩威并著使吴军不敢轻犯', '江夏城残之际以静制动，疑退孙权亲征大军'],
+      'history'],
+    ['本初', '汝南汝阳', '?—202', ['渤海太守', '冀州牧', '大将军'],
+      '出身四世三公汝南袁氏，任关东联军盟主讨伐董卓。后兼并冀、青、幽、并四州，成为汉末北方最强诸侯，终因官渡失策败于曹操。',
+      ['首倡并统领关东诸侯联军讨伐董卓', '击败公孙瓒，一统冀青幽并四州雄踞河北', '一度聚兵十万南下，与曹操决胜中原'],
+      'history'],
+    [null, '冀州', '?—200', ['袁绍部大将'],
+      '袁绍麾下头号猛将，与文丑齐名，孔融曾称其勇冠三军。建安五年奉命率前锋围攻白马，遭曹操轻兵突袭，于万众之中为关羽所斩。',
+      ['长期担任袁绍军先锋，威名震慑中原诸侯', '建安五年统率河北精锐渡河围攻白马重镇'],
+      'history'],
+    [null, '冀州', '?—200', ['袁绍部大将'],
+      '袁绍帐下宿将，以骑战骁勇闻名河北。白马战后奉命渡河追击曹军辎重，于延津中曹操饵敌之计，混战中败亡。',
+      ['与颜良并称河北名将，统领袁军主力骑兵', '延津之战率数千骑突击曹军，一度逼迫荀攸设伏应对'],
+      'history'],
+    ['元皓', '巨鹿', '?—200', ['冀州别驾'],
+      '博学多才、刚直敢言，任袁绍别驾多献良策。力谏袁绍趁曹操征徐州时袭许，又建言持久耗曹勿决战官渡，反被下狱，官渡败后遭杀。',
+      ['建言「持久扰敌、坐疲曹操」的官渡上策', '早先规劝迎奉天子与乘虚袭许，皆中战略要害'],
+      'history'],
+    ['公路', '汝南汝阳', '?—199', ['后将军', '南阳太守', '左将军'],
+      '汝南袁氏嫡系，初据南阳，后转战淮南坐拥寿春。得传国玉玺后于建安二年僭号称帝建「仲家」，旋遭诸侯共讨、粮尽众叛而病亡。',
+      ['割据南阳与淮南寿春，一度控扼江淮要冲', '汉末首位称帝诸侯，加速群雄割据格局演变'],
+      'history'],
+    [null, null, '东汉末', ['袁术部将'],
+      '袁术麾下主将，曾率步骑三万攻打小沛刘备，因吕布辕门射戟调解而退兵。演义中将其刻画为使五十斤三尖两刃刀的淮南悍将。',
+      ['统领三万淮南军攻伐小沛，促成「辕门射戟」名局', '多次作为袁术主力前锋征战徐淮'],
+      'mixed'],
+    [null, null, '东汉末', ['袁术大将'],
+      '袁术倚重的大将，曾奉命统领七路兵马大举攻打徐州吕布，因杨奉、韩暹临阵倒戈而败。袁术死后欲投孙策，中途为庐江太守刘勋所截。',
+      ['率领七路大军讨伐吕布，执掌袁术军主力', '袁术败亡后收敛余众，维持淮南旧部建制'],
+      'history'],
+    [null, null, '东汉末', ['袁术长史'],
+      '袁术帐下首席长史与谋主，参赞淮南军政。袁术死后与张勋共护袁氏宗族余部南奔，半途被刘勋袭击俘虏。',
+      ['长期任袁术长史，主持淮南政令与谋划', '主亡之际协同张勋护送袁氏遗族与旧部撤离'],
+      'history'],
+    ['季玉', '江夏竟陵', '?—219', ['振威将军', '益州牧'],
+      '刘焉之子，继领益州牧，性情宽仁而乏决断。因惧曹操与张鲁，听张松之议迎刘备入蜀，反为所袭，成都被围后为免百姓涂炭而开城出降。',
+      ['主政益州二十载，维持巴蜀内部长期休养', '成都兵临城下时念及百姓苦战，主动开城止戈'],
+      'history'],
+    [null, '蜀郡', '?—213', ['益州从事'],
+      '家世寒门而忠勇有节，任刘璋益州从事。刘备反攻益州时率军拒守雒城，兵败被擒仍厉声「老臣终不复事二主」从容就义；演义增落凤坡射庞统事。',
+      ['率益州军死守雁桥与雒城，重挫入蜀联军攻势', '兵败不屈死节，令刘备叹息厚葬'],
+      'mixed'],
+    [null, '巴郡', '东汉末', ['巴郡太守'],
+      '刘璋麾下巴郡太守，老成持重。刘备入川时曾叹「独坐穷山，放虎自卫」，江州城破被张飞生擒，宁死不跪反赢得张飞敬重释缚为上宾。',
+      ['预判迎刘备入蜀之患，直言示警巴蜀局势', '江州破城后「但有断头将军，无降将军」名垂青史'],
+      'history'],
+    ['公衡', '巴西阆中', '?—240', ['治中从事', '镇北将军', '魏车骑将军'],
+      '初为刘璋主簿力谏勿迎刘备，归蜀后受重用，献计促成汉中之战。夷陵之战负责督江北防魏，退路断绝无奈降魏，在魏不毁旧主，官至车骑将军。',
+      ['向刘备献策进取汉中，直指「失汉中则三巴不振」', '夷陵败后全师保身入魏，仍守节义获两国敬重'],
+      'history'],
+    ['寿成', '扶风茂陵', '?—212', ['征西将军', '前将军', '卫尉'],
+      '伏波将军马援之后，起兵凉州，与韩遂共掌西凉铁骑。曾率部袭长安讨李傕，后应曹操征召入朝为卫尉，因马超起兵潼关牵连遇害。',
+      ['统御西凉铁骑纵横关陇，维系西北边镇武力', '起兵扶汉讨伐董卓余党李傕，官至卫尉'],
+      'history'],
+    ['孟起', '扶风茂陵', '176—222', ['偏将军', '左将军', '骠骑将军'],
+      '马腾长子，骁勇善战，威望素著西羌。潼关之战联合关中诸将几乎生擒曹操，后辗转归附刘备，兵临成都促成刘璋出降，镇守蜀汉西疆。',
+      ['潼关之战率关西联军重创曹军，逼得曹操割须弃袍', '兵抵成都城下震慑守军，促成刘璋开城归降', '封斄乡侯、任骠骑将军，威抚羌氐震慑西陲'],
+      'history'],
+    ['令明', '南安狟道', '?—219', ['中郎将', '立义将军', '关门亭侯'],
+      '初随马腾、马超征战关中，常骑白马冲锋，关羽军呼为「白马将军」。汉中归曹后随曹仁援樊城，抬棺决战一箭射中关羽额头，兵败拒降而死。',
+      ['早年阵斩袁绍部将郭援，勇名震动关中', '樊城之战抬棺赴死，箭伤关羽并死战不降'],
+      'history'],
+    ['文约', '金城', '?—215', ['镇西将军', '征西将军'],
+      '凉州名士出身，乱世中盘踞关西三十余年，与马腾时合时分。潼关之战与马超联军抗曹，中贾诩离间计而与马超生隙，终败退金城。',
+      ['割据凉州三十余载，为西北影响最深之军阀', '联合关中十部与曹操决战渭南，一时震动中原'],
+      'history'],
+    ['奉先', '五原九原', '?—199', ['奋威将军', '温侯', '左将军'],
+      '便弓马、膂力过人，号为「飞将」，历事丁原、董卓并诛卓封温侯。后袭夺兖州、入主徐州，辕门射戟解刘备之围，建安三年败亡于下邳白门楼。',
+      ['联手王允诛杀董卓，封温侯并执掌朝政', '袭据兖徐与曹操周旋数年，辕门射戟化解袁刘战火', '以无双骑射与单兵武艺留名史册'],
+      'history'],
+    [null, null, null, [],
+      '《三国演义》核心女性人物，本司徒王允歌伎，感念王允忧国之情，甘愿施展「连环计」周旋于董卓与吕布之间，终令父子反目、董卓伏诛。',
+      ['以身入局行连环计，离间董卓与吕布', '促成凤仪亭事变，助王允除掉乱政权臣董卓'],
+      'romance', '演义虚构人物'],
+    ['公台', '东郡东武阳', '?—199', ['东郡从事', '吕布谋主'],
+      '性情刚直有烈士风，初助曹操领兖州牧，后因政见决裂迎吕布入兖州。此后竭力辅佐吕布谋划守徐州、拒曹操，下邳破城后慷慨赴死。',
+      ['初迎曹操领兖州，旋又策反兖州诸郡与曹抗衡', '多次为吕布献掎角守城之策，忠贞至死不降'],
+      'history'],
+    ['士元', '南郡襄阳', '179—214', ['耒阳令', '治中从事', '军师中郎将'],
+      '与诸葛亮齐名，号称「凤雏」，水镜先生司马徽誉其为南州士之冠冕。归刘备后力主取益州并献上中下三策，进围雒城时中流矢殉职。',
+      ['与诸葛亮并称「卧龙凤雏」，名重荆襄士林', '为刘备筹划夺取益州三策，助定入蜀大局'],
+      'history'],
+    ['元直', '颍川长社', '东汉末—魏初', ['魏右中郎将', '御史中丞'],
+      '少任侠击剑，折节向学后避乱荆州，客居新野深受刘备器重并荐举诸葛亮。长坂之乱老母为曹军所获，辞备北归曹操，仕魏官至御史中丞。',
+      ['在新野识拔并向刘备力荐诸葛亮', '南下之际因母被俘辞主北归，以孝义留名'],
+      'history'],
+    ['仲达', '河内温县', '179—251', ['抚军大将军', '太尉', '魏太傅'],
+      '少有奇节、深谋善断，仕魏历辅四代。奇兵平孟达、远征灭公孙渊，屡拒诸葛亮北伐，高平陵之变执掌曹魏军政，奠定西晋立国基业。',
+      ['多次稳守关中，成功抵御诸葛亮北伐', '八日奔袭擒孟达、百日平辽东公孙渊', '高平陵政变掌控朝局，为西晋开国奠基'],
+      'mixed'],
+    ['文若', '颍川颍阴', '163—212', ['守尚书令', '侍中', '万岁亭侯'],
+      '被曹操誉为「吾之子房」，总揽后方政务与人才举荐十余载，力保兖州三城、建言迎献帝都许、举荐郭嘉荀攸等名臣，后因反对曹操进魏公而逝。',
+      ['建言「奉天子以令不臣」，确立曹魏政治正统', '坚守兖州三城并荐举大批颍川谋士，奠定官渡后勤', '居尚书令十余年，统筹中原军国大政'],
+      'history'],
+    [null, '陈留己吾', '?—197', ['校尉'],
+      '形貌魁梧、旅力过人，擅使八十斤双戟，曹操赞为「古之恶来」。濮阳之战冒矢石救曹操突围，宛城张绣夜袭时独守营门力战而死，护曹操脱身。',
+      ['濮阳烈火中率死士突阵，力保曹操安然退兵', '宛城夜袭独扼寨门死战殉主，赢得千古忠勇之名'],
+      'history'],
+    [null, '吴郡富春', '东汉末', [],
+      '孙坚之女、孙权之妹，才捷刚猛有诸兄之风，侍婢百余人皆执刀侍立。建安十四年嫁刘备以固孙刘联盟，后乘刘备入蜀归返江东。',
+      ['联姻刘备巩固赤壁后孙刘联盟', '以刚勇果敢之风成为三国最具代表性的女性将门形象'],
+      'history', '吴侯之妹 · 蜀汉夫人'],
+    ['子义', '东莱黄县', '166—206', ['折冲中郎将', '建昌都尉'],
+      '猿臂善射、弦不虚发，曾单骑突黄巾重围为孔融求援。神亭岭与孙策酣战不相上下，归附后代孙策抚定海昏、拒守刘磐，临终叹大丈夫未竟功业。',
+      ['北海单骑突围搬救兵，解孔融危局', '神亭岭独斗孙策，归吴后单身赴华歆旧部信义招抚', '镇守建昌都尉，屡破荆州黄祖刘磐侵扰'],
+      'history'],
+    ['文长', '义阳', '?—234', ['汉中太守', '镇北将军', '征西大将军'],
+      '随刘备入蜀屡立战功，破格拔为汉中太守并筑重门御敌，守境十余年滴水不漏。北伐期间于阳溪大破郭淮，惜性格矜高，五丈原后因内讧身亡。',
+      ['破格出任汉中太守，创「重门御敌」防线固守十余年', '北伐阳溪大破魏将郭淮、费曜，威震陇右', '提出「子午谷奇谋」，展现锐意进取的战略眼光'],
+      'history'],
+    ['伯约', '天水冀县', '202—264', ['征西将军', '卫将军', '蜀汉大将军'],
+      '原为曹魏天水参军，诸葛亮首次北伐时归蜀并获赞「凉州上士」。承继北伐遗志十一次出师，洮西大破王经，剑阁死拒钟会，蜀亡后仍图复汉殉身。',
+      ['继承诸葛亮北伐遗志，十一次率军伐魏', '洮西之战大破魏军数万，名震关陇', '固守剑阁阻钟会十余万大军，至死不弃复汉之志'],
+      'history'],
+    ['元化', '沛国谯县', '东汉末', [],
+      '东汉末年杰出医学家，精内外科、针灸与养生，屡辞官府征辟行医济世。创「麻沸散」行开腹手术，编「五禽戏」强身健体，后因触怒曹操遇害。',
+      ['发明麻醉药「麻沸散」，开创外科剖腹手术先河', '创编养生导引术「五禽戏」，流传至今', '医术遍惠江淮中原，被后世尊为「外科圣手」'],
+      'history', '布衣名医（辞辟不仕）'],
+    [null, '凉州', '东汉末', [],
+      '益州刺史赵昂之妻，胆识谋略过人。马超围攻冀城及卤城之战中，助丈夫周旋应对、献九奇计破敌，宁舍爱子以全大义，获裴注高度赞誉。',
+      ['协助守冀城并佐夫筹划「九奇计」收复陇右', '为大局忍痛割爱，保全凉州诸郡免于动荡'],
+      'history', '赵昂之妻 · 陇右女杰'],
+    ['公达', '颍川颍阴', '157—214', ['军师', '尚书令', '陵树亭侯'],
+      '荀彧从侄，深沉善谋、外愚内智。随曹操南征北战十八载，筹划水淹下邳、声东击西破颜良、火烧乌巢等「十二奇策」，被曹丕赞为谋主。',
+      ['献「水淹下邳」破吕布、声东击西斩颜良等奇策', '官渡之战力促接纳许攸并奇袭乌巢粮仓', '随军筹划十二奇策，功成不居位至尚书令'],
+      'history'],
+    ['仲德', '东郡东阿', '141—220', ['振威将军', '卫尉', '安乡侯'],
+      '胆略果决、刚毅善断，吕布袭兖州时与荀彧力保鄄城等三城，为曹操留住根基。官渡之战率七百守兵拒袁绍十万不敢渡，仕魏官至卫尉。',
+      ['吕布袭兖州之际死守东阿等三城，保住曹操大本营', '官渡前线以七百兵据守鄄城，慑止袁绍大军渡河', '献十面埋伏与截击之计，助曹操平定中原'],
+      'history'],
+    ['文和', '武威姑臧', '147—223', ['执金吾', '冀州牧', '魏太尉'],
+      '三国第一权变谋士，精于审时度势与明哲保身。先后佐张绣两败曹操，旋劝张绣归曹；官渡赞决战、潼关献离间计破马超韩遂，终以魏太尉善终。',
+      ['助张绣于宛城与穰城两度重创曹操', '渭南献离间计瓦解马超韩遂关西联军', '定曹魏储位之争，官至太尉而全家善终'],
+      'history'],
+    ['子孝', '沛国谯县', '168—223', ['征南将军', '车骑将军', '魏大司马'],
+      '曹操从弟，严整奉法、善守能攻。赤壁后独守江陵力拒周瑜年余，又于樊城洪水围城之际沉马盟誓死守不退，为曹魏南线第一砥柱。',
+      ['赤壁战后死守江陵，亲率数十骑冲阵救出部将牛金', '樊城遭水淹绝境仍誓死坚守，挫败关羽北伐锋芒', '历事曹氏两代，官至曹魏大司马'],
+      'history'],
+    ['妙才', '沛国谯县', '?—219', ['护军将军', '征西将军', '博昌亭侯'],
+      '曹操族弟，以「三日五百、六日一千」神速奔袭著称。平定关右、大破韩遂宋建、平定汉中张鲁，独镇西北数载，建安二十四年阵亡于定军山。',
+      ['以疾行奔袭扫平关陇叛乱，横行凉州三十余年顽敌悉平', '随曹操收降汉中张鲁，奉命总督汉中防务', '创「典军校尉」奇兵突袭战术，威震关西'],
+      'history'],
+    ['公明', '河东杨县', '?—227', ['平寇将军', '右将军', '阳平侯'],
+      '原属杨奉，归曹后屡立战功，治军严整号令如山。官渡焚袁军粮车、樊城长驱直入破关羽十重围堑，曹操赞其有「周亚夫之风」。',
+      ['官渡之战袭焚袁绍数千辆运粮车，削弱袁军后勤', '樊城之战率新兵长驱破围，解曹仁倒悬之危', '位列五子良将，治军整肃获曹操赞誉周亚夫之风'],
+      'history'],
+    ['文则', '泰山巨平', '?—221', ['虎威将军', '左将军', '安远将军'],
+      '从曹操征战三十年，治军严毅、屡破强敌，为五子良将中唯一假节钺者。宛城乱军中整阵拒敌受赞，惜樊城援救时遇汉水暴涨兵败投降，晚节受损。',
+      ['宛城溃退之际独整营垒击退追兵，受封益寿亭侯', '随征官渡、荆州屡建战功，官至左将军假节钺'],
+      'history'],
+    ['文谦', '阳平卫国', '?—218', ['折冲将军', '右将军', '广昌亭侯'],
+      '身材短小而胆烈过人，每战必先登陷阵。随曹操破吕布、斩淳于琼、定河北、守合肥，与张辽、李典共御孙权，位列曹魏五子良将。',
+      ['濮阳、官渡、乌巢等战役屡任先登，攻无不克', '与张辽、李典协防合肥，共创以少胜多战绩'],
+      'history'],
+    ['儁乂', '河间鄚县', '?—231', ['荡寇将军', '左将军', '征西车骑将军'],
+      '原为袁绍名将，官渡归曹后屡立战功，善识地形巧变用兵。汉中定军山后稳住魏军阵脚，街亭断蜀军水道大破马谡，连诸葛亮亦深为忌惮。',
+      ['街亭之战绝汲道大破马谡，迫使蜀军首次北伐退兵', '夏侯渊阵亡后临危代统汉中诸军，稳住魏军军心', '历征乌桓、马超、蜀汉，以巧变善战列名五子良将'],
+      'history'],
+    ['子桓', '沛国谯县', '187—226', ['五官中郎将', '魏王', '曹魏文帝'],
+      '曹操次子，文武兼资，建安二十五年受汉禅称帝建立曹魏。采纳陈群九品中正制整合士族，著《典论·论文》开中国文学批评先河。',
+      ['受禅建魏，确立曹魏王朝法统与礼制', '推行九品中正制，稳固北方士族与政权基础', '著《典论·论文》并作《燕歌行》，领建安文坛之风'],
+      'history'],
+    ['伯符', '吴郡富春', '175—200', ['讨逆将军', '吴侯'],
+      '孙坚长子，英锐果敢，年仅二十即借兵渡江，数年间横扫刘繇、严白虎、王朗等割据势力，平定江东六郡，奠定东吴立国根基，惜遇刺英年早逝。',
+      ['数载间席卷江东六郡，奠定孙氏立国版图', '礼贤周瑜、张昭、太史慈，打造东吴初代班底'],
+      'history'],
+    ['文台', '吴郡富春', '155—191', ['长沙太守', '破虏将军', '乌程侯'],
+      '孙武后裔，十七岁孤身退海盗，平黄巾、征凉州皆立殊功。讨董卓时斩华雄、破吕布，首入洛阳修缮汉室宗庙，后攻刘表时中伏阵亡于岘山。',
+      ['关东联军中唯一连破董卓主力、首入洛阳的诸侯', '斩华雄、败胡轸吕布，以「江东猛虎」威震天下'],
+      'history'],
+    ['公覆', '零陵泉陵', '东汉末', ['丹阳都尉', '武锋中郎将', '偏将军'],
+      '历事孙坚、孙策、孙权三世的老将，明断政务且善战。赤壁之战审势献火攻诈降之计，亲率蒙冲斗舰顺风纵火烧毁曹军水寨，立下首功。',
+      ['赤壁之战首倡火攻诈降，亲率火船烧毁曹操战船', '治理武陵长沙严明果断，平定山越与叛乱'],
+      'history'],
+    ['德谋', '右北平土垠', '东汉末', ['荡寇中郎将', '裨将军', '江夏太守'],
+      '东吴资历最深的宿将，历辅孙氏三代，战功卓著。初与周瑜不睦，终为其气度折服，赤壁之战任右都督共破曹军，深为江东诸将敬重。',
+      ['辅佐孙坚孙策平定江东，屡救危局于重围', '赤壁之战任右都督，与周瑜携手大破曹操'],
+      'history'],
+    ['子明', '汝南富陂', '178—220', ['虎威将军', '南郡太守', '孱陵侯'],
+      '早年以勇武从军，受孙权劝学后发愤读书，令鲁肃叹「士别三日，即更刮目相待」。代掌西线后称病麻痹关羽，白衣渡江奇袭荆州，全据长江。',
+      ['发愤力学由勇将蜕变为统帅，留「吴下阿蒙」典故', '白衣渡江奇袭公安江陵，不战而定荆州全境'],
+      'history'],
+    ['幼平', '九江下蔡', '东汉末—吴初', ['平虏将军', '汉中太守', '奋威将军'],
+      '早年随孙策征战，孙权领宣城时遇数千山贼突袭，周泰独身护主身受十二创仍力战不退。后濡须驻防，孙权指其满身伤疤赐青罗伞盖，诸将皆服。',
+      ['宣城血战身中十二创护全孙权性命', '镇守濡须口屡拒曹军，获赐青罗伞盖统御朱然徐盛'],
+      'history'],
+    ['公绩', '吴郡余杭', '189—217', ['承烈都尉', '偏将军'],
+      '父凌操战死于甘宁之手，年少继领父兵，破黄祖、战赤壁皆勇冠三军。濡须口舍身断后力保孙权渡桥，与甘宁化干戈为玉帛，深具国士之风。',
+      ['濡须口率亲兵力战保孙权脱险，忠勇过人', '攻夏口、克皖城屡作先锋，且顾全大局与甘宁释嫌'],
+      'history'],
+    ['子布', '彭城', '156—236', ['长史', '抚军中郎将', '辅吴将军'],
+      '江东文臣之首，孙策临终托以「内事不决问张昭」。虽赤壁力主迎降与孙权生隙，然数十年坐镇后方整顿法度、直言犯谏，深为江东士民敬畏。',
+      ['受孙策托孤，稳固东吴初年政局与文官体系', '长期总领江东内政礼法，以刚直敢谏闻名'],
+      'history'],
+    ['文向', '琅邪莒县', '东汉末—吴初', ['建武将军', '安东将军', '芜湖侯'],
+      '避乱客居吴中，以胆略为孙权器重。濡须战曹军乘风破敌，夷陵助陆逊攻拔蜀营，曹丕大举伐吴时于广陵筑数百里假城楼橹，一举疑退魏帝大军。',
+      ['广陵临江设数百里「疑城」，兵不血刃退曹丕大军', '濡须大风中独率战船登岸破曹，夺回牙旗战船'],
+      'history'],
+    [null, '庐江皖县', '东汉末', [],
+      '庐江桥公长女，国色天姿，建安四年孙策攻克皖城后纳之。《三国演义》中称其为大乔，与小乔并称「江东二乔」，成为赤壁故事的经典意象。',
+      ['与孙策结缘，留名《三国志·周瑜传》', '与小乔合称「江东二乔」，成后世诗词与演义名典'],
+      'mixed', '桥公长女 · 孙策配偶'],
+    ['孝直', '扶风郿县', '176—220', ['蜀郡太守', '扬武将军', '尚书令'],
+      '初仕刘璋未得施展，密谋迎刘备入蜀。善奇谋决断，建言夺取汉中并在定军山献策击斩夏侯渊，诸葛亮亦叹若法孝直在必能止夷陵东征之败。',
+      ['筹划迎刘备入蜀，助定益州大局', '力主进取汉中并定军山献奇策，斩杀夏侯渊'],
+      'history'],
+    ['季常', '襄阳宜城', '187—222', ['左将军掾', '侍中'],
+      '马氏五常之冠，眉中有白毛故称「白眉最良」。才华出众且谦和善交，奉命出使东吴深得孙权敬重，随刘备东征时赴武陵招抚五溪蛮夷，惜殉于夷陵。',
+      ['奉使东吴维护孙刘外交，赢得孙权礼敬', '只身深入武陵招抚五溪诸部，威信远播南疆'],
+      'history'],
+    ['幼常', '襄阳宜城', '190—228', ['越巂太守', '丞相参军'],
+      '马良之弟，才器过人好论军计，南征时向诸葛亮献「攻心为上」良策。惜首次北伐守街亭违背节度舍水上山，为张郃断水大败，诸葛亮挥泪斩之。',
+      ['献「攻心为上、攻城为下」之策，奠定平定南中基调', '深得诸葛亮赏识参赞军机，却因街亭失守留警后世'],
+      'history'],
+    [null, '河东解县', '?—220', [],
+      '正史为关羽亲生长子，随父长期镇守荆州，建安二十四年襄樊战败后与关羽一同在临沮遇害。《三国演义》改写为关羽义子，随父征战屡建战功。',
+      ['随父关羽镇守荆州并转战襄樊', '临沮城败与父同殉，忠孝之名流传后世'],
+      'history', '关羽长子（随守荆州）'],
+    ['安国', '河东解县', '东汉末—蜀汉初', ['侍中', '中监军'],
+      '关羽次子，少有令问，深得诸葛亮器重。弱冠即任侍中、中监军，承担宿卫与军政要职，惜数岁而卒；演义写其与张苞结义为北伐先锋。',
+      ['弱冠获诸葛亮拔擢，出任侍中、中监军要职', '演义中承父遗志，多次随诸葛亮出师北伐'],
+      'history'],
+    [null, '涿郡', '东汉末—蜀汉初', [],
+      '正史《三国志》仅载其为张飞长子且早夭。《三国演义》中重塑其形象，写他承袭父矛与关兴结为兄弟，在伐吴及北伐诸役中勇冠三军。',
+      ['正史载为张飞长子，留名《三国志·张飞传》', '演义中使丈八蛇矛，与关兴并称蜀汉二代双雄'],
+      'mixed', '张飞长子（正史早夭）'],
+    [null, '建宁', '蜀汉', ['御史中丞'],
+      '南中大姓豪帅，为夷汉所服。诸葛亮南征时将其七擒七纵，孟获终心悦诚服誓「南人不复反」，后入仕蜀汉官至御史中丞；演义演为南蛮王。',
+      ['素得南中夷汉信服，归心后保障蜀汉南疆长治久安', '演义中与诸葛亮「七擒七纵」，成三国攻心经典'],
+      'mixed'],
+    [null, null, null, [],
+      '《三国演义》虚构的南中女将，孟获之妻，传说为火神祝融氏后裔。善使飞刀且武艺出众，阵前连擒张嶷、马忠，成为演义中唯一亲上战场的女性猛将。',
+      ['阵前以飞刀绝技连擒蜀将张嶷、马忠', '作为演义南中篇代表人物，与孟获共抗蜀军'],
+      'romance', '演义虚构人物'],
+    ['仲颖', '陇西临洮', '?—192', ['河东太守', '太尉', '相国', '太师'],
+      '凉州悍将出身，率西凉军进京平十常侍之乱后废少帝立献帝，自任相国专断朝政、焚迁洛阳至长安，激起关东诸侯共讨，终死于吕布与王允之手。',
+      ['统凉州铁骑入主洛阳，打破东汉皇权旧秩序', '引发关东诸侯联军讨伐，直接揭开群雄割据序幕'],
+      'history'],
+    ['伯珪', '辽西令支', '?—199', ['奋武将军', '前将军', '易侯'],
+      '声如洪钟、貌伟善战，长期镇守幽州边塞，组建精锐骑兵「白马义从」威震乌桓胡骑。后与袁绍争霸河北，界桥战败退守易京，兵败自焚。',
+      ['组建精锐骑兵「白马义从」，令塞外乌桓望风披靡', '曾收留同窗刘备与青年赵云，雄踞幽州十余年'],
+      'history']
+  ]
+
+  const entries = Object.freeze(raw.map(([courtesy, origin, lifespan, offices, bio, achievements, provenance, role = null], id) => Object.freeze({
+    id,
+    courtesy,
+    origin,
+    lifespan,
+    offices: Object.freeze(offices),
+    bio,
+    achievements: Object.freeze(achievements),
+    provenance,
+    role
+  })))
+
+  const get = idOrHero => {
+    const id = typeof idOrHero === 'number' ? idOrHero : idOrHero?.id
+    return entries[id] || null
+  }
+
+  const provenanceInfo = key => provenanceMeta[key] || provenanceMeta.history
+
+  const officeText = entry => {
+    if (!entry) return ''
+    if (entry.offices.length) return entry.offices.join(' · ')
+    return entry.role || '无正史官职'
+  }
+
+  const searchTokens = entry => {
+    if (!entry) return []
+    return [
+      entry.courtesy,
+      entry.origin,
+      entry.role,
+      ...entry.offices,
+      ...entry.achievements,
+      provenanceInfo(entry.provenance).label
+    ].filter(Boolean)
+  }
+
+  const escapeHTML = str => String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+
+  return Object.freeze({
+    entries,
+    provenanceMeta,
+    get,
+    provenanceInfo,
+    officeText,
+    searchTokens,
+    escapeHTML
+  })
+})()
+
+if (typeof module !== 'undefined') module.exports = Biographies
 </script>
 <script>'use strict'
 
@@ -5909,7 +6379,22 @@ const Game = (() => {
   }
   const hostile=(s,p,q)=>p!==q&&ally(s,p)!==q
   const canPay=c=>Object.keys(tribute).every(k=>c[k]>=tribute[k])
-  const reward=(city,available=city.gold-provisions(city,city.army).gold)=>Math.min(1000,Math.floor(available/3))
+  const reward=aid=>{
+    const n=typeof aid==='number'?aid:aid?.n||0
+    return Math.min(5000,Math.floor(n/100)*50)
+  }
+  function payAidFee(s,from,aid){
+    if(!aid||aid.sameFaction)return 0
+    const a=s.cities[from],c=s.cities[aid.from]
+    const fee=Math.min(a.gold,reward(aid))
+    if(fee>0){
+      a.gold-=fee
+      deposit(s,c,{gold:fee})
+      s.gold=own(s).reduce((v,city)=>v+city.gold,0)
+    }
+    aid.fee=fee;aid.paid=true
+    return fee
+  }
   function expireAlliances(s){
     s.alliances=s.alliances.filter(t=>{
       if(t.until>s.turn&&own(s,t.a).length&&own(s,t.b).length)return true
@@ -6191,7 +6676,8 @@ const Game = (() => {
           if(!hostile(s,p,b.owner))continue
           const isPlayer=b.owner===s.player
           if(isPlayer&&earlyPlayerBlocked)continue
-          const aid=support(s,p,id)||pincer(s,p,a.id,id)
+          const rawAid=support(s,p,id)
+          const aid=(rawAid&&a.gold>=reward(rawAid)?rawAid:null)||pincer(s,p,a.id,id)
           const defOfficers=lineup(s,id)
           const defQuality=defOfficers.length?1+.08*(defOfficers.length-1)+(defOfficers[0].war>=90?.07:0):.75
           const attEff=(n+(aid?.n||0)*(aid?.sameFaction?.88:.72))*atkQuality
@@ -6223,9 +6709,10 @@ const Game = (() => {
       if(opt.aid&&contestedCities.has(opt.aid.from))continue
       const a=s.cities[opt.from],b=s.cities[opt.to]
       if(a.owner!==opt.p||!hostile(s,opt.p,b.owner)||a.army<opt.n+100||a.food<cost(opt.n))continue
+      const optAid=opt.aid&&(!opt.aid.sameFaction&&a.gold<reward(opt.aid)?null:opt.aid)
       if(opt.isPlayer){
         if(playerHit||s.invasion||s.dispatch)continue
-        const troops=opt.aid&&(opt.aid.sameFaction||aiRoll(s)*100<aidChance)?opt.aid:null
+        const troops=optAid&&(optAid.sameFaction||aiRoll(s)*100<aidChance)?optAid:null
         s.invasion={from:opt.from,to:opt.to,n:opt.n,aid:troops}
         s.lastInvasionTurn=s.turn
         s.selected=opt.to
@@ -6234,13 +6721,13 @@ const Game = (() => {
         playerHit=true
         continue
       }
-      if(opt.aid?.owner===s.player){
+      if(optAid?.owner===s.player){
         if(s.dispatch||s.invasion)continue
         s.dispatch={kind:'aid',from:opt.from,to:opt.to,n:opt.n}
-        commitForces(opt,opt.aid)
+        commitForces(opt,optAid)
         continue
       }
-      const troops=opt.aid&&(opt.aid.sameFaction||aiRoll(s)*100<aidChance)?opt.aid:null
+      const troops=optAid&&(optAid.sameFaction||aiRoll(s)*100<aidChance)?optAid:null
       if(rivalAttack(s,opt.from,opt.to,opt.n,troops))commitForces(opt,troops)
     }
     return launched>0
@@ -6266,6 +6753,7 @@ const Game = (() => {
     const fight=start(s,from,to,n,lineup(s,from).map(h=>h.id),enemyFormation(s,from,to,false),false,aid)
     if(!fight)return false
     payProvisions(a,fight.left.muster.goods)
+    if(fight.aid&&!fight.aid.sameFaction)payAidFee(s,from,fight.aid)
     fight.rival=true;fight.spent=true;finish(fight);resolve(s,fight)
     return true
   }
@@ -6354,6 +6842,7 @@ const Game = (() => {
   }
   function musterMorale(city,n,team,advisor,generous=false,aid=null,aidCity=null){
     const goods=provisions(city,n,generous)
+    if(aid&&!aid.sameFaction)goods.gold=Math.min(goods.gold,Math.max(0,city.gold-reward(aid)))
     const extra=aid?provisions(aidCity,aid.n):{food:0,gold:0}
     const total=Math.max(1,n+(aid?.n||0))
     const chief=team[0]||militia,staff=team.find(h=>h.id===advisor&&h.id>=0)
@@ -6399,7 +6888,7 @@ const Game = (() => {
     if(!Number.isInteger(f)||!formations[f]||!team||!T.valid(team,setup)||(!team.length&&at(s,our.id).length))return null
     const contingent=typeof invite==='object'&&invite?invite:invite?support(s,a.owner,to):null
     const refused=!!contingent&&!contingent.sameFaction&&a.owner===s.player&&roll(s)*100>=aidChance
-    const aid=refused?null:contingent,total=n+(aid?.n||0)
+    const aid=refused?null:contingent?{...contingent}:null,total=n+(aid?.n||0)
     const left=side(our,defence?b.army:total,team,f,defence)
     const foeForm=enemyFormation(s,their.id,our.id,!defence)
     const right=side(their,defence?total:b.army,lineup(s,their.id),foeForm,!defence)
@@ -6418,14 +6907,23 @@ const Game = (() => {
   }
   function prepare(s,from,to,n,hid,f,invite=false,setup={}){
     if(!allowed(s,from)||s.cities[from].capturedTurn===s.turn||!adj(from).includes(to)||s.cities[to].owner===s.player||!Number.isInteger(n)||n<500||n>s.cities[from].army-100||cost(n)>s.cities[from].food)return null
+    const contingent=typeof invite==='object'&&invite?invite:invite?support(s,s.player,to):null
+    if(contingent&&!contingent.sameFaction&&s.cities[from].gold<reward(contingent))return null
     const b=start(s,from,to,n,hid,f,false,invite,setup)
-    if(b){payProvisions(s.cities[from],b.left.muster.goods);s.gold=own(s).reduce((v,c)=>v+c.gold,0);s.food=own(s).reduce((v,c)=>v+c.food,0);s.ap--}
+    if(b){
+      payProvisions(s.cities[from],b.left.muster.goods)
+      s.gold=own(s).reduce((v,c)=>v+c.gold,0)
+      if(b.aid&&!b.aid.sameFaction)payAidFee(s,from,b.aid)
+      s.food=own(s).reduce((v,c)=>v+c.food,0);s.ap--
+    }
     return b
   }
   function defend(s,hid,f,setup={}){
     if(!s.invasion)return null
     const {from,to,n,aid}=s.invasion
-    return start(s,from,to,n,hid,f,true,aid,setup)
+    const b=start(s,from,to,n,hid,f,true,aid,setup)
+    if(b&&b.aid&&!b.aid.sameFaction)payAidFee(s,from,b.aid)
+    return b
   }
   const wiped=a=>a.n===0&&a.hp.every(v=>v<=0)
   function result(b) {
@@ -6883,20 +7381,17 @@ const Game = (() => {
     const names=records.map(o=>s.heroes[o.id].name+(o.joined?'归降'+factions[victors.owner].lord:o.hidden?'隐居':o.protected?'仍掌本军':'拒降'))
     return '招降 · '+names.join('，')+'。'
   }
-  function settleAid(s,b,att,captured){
+  function settleAid(s,b,att){
     if(!b.aid)return b.refused?'盟友婉拒出兵，未收取酬劳。':''
-    const {from,owner,n,sameFaction}=b.aid,c=s.cities[from],target=s.cities[b.to]
+    const {from,owner,n,sameFaction}=b.aid,c=s.cities[from],a=s.cities[b.from]
     // Allied or pincer ranks share casualties with the initiator and return home.
-    const returned=Math.round(att.n*n/att.initial),fee=captured&&!sameFaction?reward(target,target.gold):0
+    const returned=Math.round(att.n*n/att.initial)
     c.army-=n-returned;payProvisions(c,att.muster.extra)
-    if(fee){
-      target.gold-=fee
-      deposit(s,c,{gold:fee})
-    }
+    const fee=sameFaction?0:(b.aid.paid?b.aid.fee:payAidFee(s,b.from,b.aid))
     b.aid.returned=returned;b.aid.fee=fee
     if(sameFaction)return '夹击 · '+c.name+'偏师出兵 '+fmt(n)+'，折损 '+fmt(n-returned)+'，归营 '+fmt(returned)+'。'
     return '盟军 · '+factions[owner].lord+'自'+c.name+'出兵 '+fmt(n)+'，折损 '+fmt(n-returned)+'，归营 '+fmt(returned)+'。'+
-      (captured?target.name+'支付酬金 '+fmt(fee)+'。':'未破城，免付酬金。')
+      a.name+'战前已付酬金 '+fmt(fee)+'。'
   }
   function resolve(s,b){
     if(b.done||b.winner===null)return
@@ -7198,22 +7693,28 @@ const Gallery=(()=>{
       <i class="hook">${r?relicIcon(r.id):empty?'＋':'◇'}</i><span><small>${P.slots[slot]}${suited?' · 契合':''}</small>
       <strong>${r?r.name:own?'选取'+P.slots[slot]:'未装备'}</strong></span></button>`
   }
-  let vaultState,officerId,rosterReturn,discoveryReturn
+  let vaultState,officerId,officerTab='dossier',officerHistory=[],vaultOrigin=null,rosterReturn,discoveryReturn
+  const esc=str=>Biographies.escapeHTML(str)
   function readOfficer(b){
     const origin=dialog,search=$('.catalog-tools input')?.value,sort=$('.catalog-tools select')?.value
+    const facets=$('.catalog-facets')
+    const factionFilter=facets?.dataset.faction||'all',provFilter=facets?.dataset.prov||'all'
     const scroll=$('.content').scrollTop,local=$('.window header h2').textContent.includes('驻守武将')
     const visit=$('.search-box')&&visitResult
+    officerHistory=[]
     rosterReturn=()=>{
-      if(origin==='atlas')atlas(search,sort)
+      if(origin==='atlas')atlas(search,sort,factionFilter,provFilter)
       else if(visit)wild(visit)
       else heroList(local)
       $('.content').scrollTop=scroll
     }
-    officer(+b.dataset.id)
+    officer(+b.dataset.id,'dossier')
   }
-  function officer(id){
+  function officer(id,tab=officerTab){
     officerId=id
+    officerTab=tab==='loadout'?'loadout':'dossier'
     const h=s.heroes[id],v=P.stats(h),lv=P.level(h),master=lv===20
+    const bio=Biographies.get(id),prov=Biographies.provenanceInfo(bio?.provenance)
     const state=h.owner<0?'在野':F[h.owner].lord+'军 · '+s.cities[h.city].name
     const cell=(label,n,base)=>`<div><small>${label}</small><b>${n}</b>${n>base?'<em>+'+(n-base)+'</em>':''}</div>`
     const wins=h.xp
@@ -7222,28 +7723,83 @@ const Gallery=(()=>{
     const skill=(advanced,unlocked=!advanced||lv>=10)=>`<button class="recital ${advanced?'ultimate':''}" data-act="rehearse" data-ultimate="${Number(advanced)}">
       <i>${advanced?'绝':'技'}</i><span><strong>${advanced?P.ultimate(h):h.skill}</strong>
       ${unlocked?'':'<em>10 级解锁</em>'}<small>${G.skillStats(h,advanced).text}</small></span><b>▶ 预览</b></button>`
-    const left=`<div class="officer-art ${master?'master':''}" style="${colors(h.owner)}">
-      <div class="crest">${seal(h.owner)}<span>${state}<small>${G.personality(h).name} · 战功 ${wins}</small></span></div>
+    const courtesyTag=bio?.courtesy?`<span class="courtesy-tag">字${esc(bio.courtesy)}</span>`:''
+    const left=`<div class="officer-art ${master?'master':''}">
+      <div class="crest">${seal(h.owner)}<span>${esc(state)}<small>${esc(G.personality(h).name)} · 战功 ${wins}</small></span></div>
+      <span class="provenance-stamp prov-${prov.key}" title="${esc(prov.label)} · ${esc(h.source)}">${esc(prov.short)}</span>
       <div class="hero-figure">${portrait(id)}</div>${shine()}
-      <div class="officer-name">${master?'<strong>'+P.title(h)+'</strong>':''}
-        <h3>${h.name} ${rank(h)}</h3>
+      <div class="officer-name">${master?'<strong>'+esc(P.title(h))+'</strong>':''}
+        <h3>${esc(h.name)}${courtesyTag} ${rank(h)}</h3>
         <div class="experience"><span style="width:${master?100:h.exp%100}%"></span></div>
-        <p>${master?'功成名就 · 满级':'升级经验　'+h.exp%100+' / 100'}<span>${h.source}</span></p>
+        <p>${master?'功成名就 · 满级':'升级经验　'+h.exp%100+' / 100'}<span>${esc(h.source)}</span></p>
       </div></div>`
     const base={...h,gear:[],exp:0}
     const gift=G.governance.talent(h,v.int),plan=G.tactics.specialty(h)
-    const right=`<section class="officer-body">
-      <div class="officer-numbers">${cell('武力',v.war,h.war)}${cell('智力',v.int,h.int)}${cell('体力',G.health(h),G.health(base))}</div>
-      <div class="expertise"><span>主政 · ${gift.name}　${gift.note}</span><span>军师 · ${plan.name}　谋略消耗 −${G.tactics.saving}</span></div>
+    const missing=bio?.provenance==='romance'?'演义无载':'史无载'
+    const metaCell=(label,val)=>`<div class="info-cell"><dt>${label}</dt><dd>${val?esc(val):`<em class="unattested">${missing}</em>`}</dd></div>`
+    const officeMarkup=bio?.offices?.length
+      ? bio.offices.map(o=>`<span class="office-chip">${esc(o)}</span>`).join('')
+      : `<span class="office-role">${esc(bio?.role||missing)}</span>`
+    const relatedBonds=G.bonds.filter(b=>b.ids.includes(id))
+    const partnerMap=new Map()
+    for(const b of relatedBonds){
+      for(const pid of b.ids){
+        if(pid===id)continue
+        if(!partnerMap.has(pid))partnerMap.set(pid,[])
+        partnerMap.get(pid).push(b.name)
+      }
+    }
+    const bondChips=[...partnerMap.entries()].map(([pid,bondNames])=>{
+      const p=s.heroes[pid],label=bondNames.join(' · ')
+      return `<button class="relation-chip" data-act="inspect-link" data-id="${pid}" title="查看${esc(p.name)}列传（${esc(label)}）">
+        ${face(pid)}<span><strong>${esc(p.name)}</strong><small>${esc(label)}</small></span></button>`
+    }).join('')
+    const matchedRelics=P.relics.filter(r=>r.master===id).map(r=>{
+      const got=!!s.relics[r.id]
+      return `<button class="relation-chip relic-chip grade-${r.quality}" data-act="inspect-relic" data-id="${r.id}" title="前往藏珍阁查看${esc(r.name)}">
+        ${relicIcon(r.id)}<span><strong>${esc(r.name)}</strong><small>${got?'已入库':'未收集'} · 契合</small></span></button>`
+    }).join('')
+    const bioHeadingNote=prov.key==='romance'?'演义小传':prov.key==='mixed'?'史演小传':'史实简传'
+    const dossierPanel=`<div class="dossier-view" role="tabpanel" aria-label="人物列传">
+      <dl class="dossier-infobox">
+        ${metaCell('字号',bio?.courtesy?'字'+bio.courtesy:null)}
+        ${metaCell('籍贯',bio?.origin)}
+        ${metaCell('生卒',bio?.lifespan)}
+        <div class="info-cell"><dt>史源</dt><dd><span class="prov-badge prov-${prov.key}">${esc(prov.label)}</span><span class="source-ref">${esc(h.source)}</span></dd></div>
+        <div class="info-cell info-wide"><dt>${bio?.offices?.length?'官职':'身份'}</dt><dd class="office-list">${officeMarkup}</dd></div>
+      </dl>
+      <h4>人物生平<small>${bioHeadingNote}</small></h4>
+      <p class="dossier-bio">${esc(bio?.bio||'')}</p>
+      <h4>主要成就<small>${bio?.achievements?.length||0} 项功绩</small></h4>
+      <ul class="achievement-list">${(bio?.achievements||[]).map(item=>`<li>${esc(item)}</li>`).join('')}</ul>
+      ${(bondChips||matchedRelics)?`<h4>名将渊源<small>点击跳转人物或宝物</small></h4>
+      <div class="dossier-links">${bondChips}${matchedRelics}</div>`:''}
+    </div>`
+    const loadoutPanel=`<div class="loadout-view" role="tabpanel" aria-label="战备演武">
+      <div class="expertise"><span>主政 · ${esc(gift.name)}　${esc(gift.note)}</span><span>军师 · ${esc(plan.name)}　谋略消耗 −${G.tactics.saving}</span></div>
       <h4>随身装备<small>${h.owner===s.player?'点选替换 · 不耗军令':'仅可为麾下武将换装'}</small></h4>
       <div class="gear-row">${[0,1,2].map(i=>gemSlot(h,i)).join('')}</div>
       <h4>战法演武<small>可预览未解锁绝技</small></h4>
       <div class="recitals">${skill(false)}${skill(true)}</div>
       <h4>成长历程<small>每 100 经验提升一级</small></h4>
       <ol class="milestones">${milestones}</ol>
+    </div>`
+    const tabBar=`<div class="officer-tabs" role="tablist" aria-label="武将视图">
+      <button role="tab" data-act="officer-tab" data-tab="dossier" aria-selected="${officerTab==='dossier'}">人物列传</button>
+      <button role="tab" data-act="officer-tab" data-tab="loadout" aria-selected="${officerTab==='loadout'}">战备演武</button>
+    </div>`
+    const right=`<section class="officer-body">
+      <div class="officer-numbers">${cell('武力',v.war,h.war)}${cell('智力',v.int,h.int)}${cell('体力',G.health(h),G.health(base))}</div>
+      ${tabBar}
+      ${officerTab==='dossier'?dossierPanel:loadoutPanel}
     </section>`
-    show('officer','武将列传','<div class="officer-layout">'+left+right+'</div>',
-      hint('内政与征兵 +25　战胜 +70　单挑胜利另加 40 经验')+btn('roster-return','返回')+btn('treasury','藏珍阁','red'),'folio')
+    const prev=officerHistory[officerHistory.length-1]
+    const backLabel=prev?'返回 · '+s.heroes[prev.id].name:'返回'
+    const footHint=officerTab==='dossier'
+      ? `${esc(prov.label)} · ${esc(h.source)}　点「战备演武」换装与演武`
+      : '内政与征兵 +25　战胜 +70　单挑胜利另加 40 经验'
+    show('officer','武将列传',`<div class="officer-shell"><div class="officer-layout" style="${colors(h.owner)}">${left}${right}</div></div>`,
+      hint(footHint)+btn('roster-return',backLabel)+btn('treasury','藏珍阁','red'),'folio')
   }
 
   const hintFor=r=>r.slot===3?'拥城满 8 座且占领洛阳或累计 12 胜，或集齐其余宝物后探索。':r.master!==null?
@@ -7294,8 +7850,9 @@ const Gallery=(()=>{
       <div class="expedition"><div><strong>${city.name} · ${G.date(s).season}季</strong><span>库金 ${fmt(city.gold)}　军令 ${s.ap}</span>
         <small>每城每季一次，必得新宝物</small></div>
         ${btn('explore',blocked||'探索遗迹','green',blocked?'disabled':'')}<small>消耗 400 金 · 1 军令</small></div></section>`
+    const canReturnOfficer=hero||vaultOrigin
     show('vault','藏珍阁','<div class="vault-layout">'+left+right+'</div>',
-      treasureCount()+hint(hero?'同一件宝物只能由一人装备。':'点选宝物查看来历与契合武将。')+btn(hero?'officer-back':'close',hero?'返回列传':'返回舆图'),'folio')
+      treasureCount()+hint(hero?'同一件宝物只能由一人装备。':'点选宝物查看来历与契合武将。')+btn(canReturnOfficer?'officer-back':'close',canReturnOfficer?'返回列传':'返回舆图'),'folio')
     const list=$('.shelves')
     list.scrollTop=scroll
     const chosen=list.querySelector('[aria-pressed="true"]')
@@ -7340,7 +7897,7 @@ const Gallery=(()=>{
     const {id,target}=vaultState,r=P.relics[id],h=s.heroes[+b.dataset.id]
     if(!P.equip(s,h.id,r.slot,remove?null:id))return toast('当前无法换装')
     render()
-    if(target!==null)officer(target)
+    if(target!==null)officer(target,'loadout')
     else returnVault()
     toast(h.name+(remove?'卸下':'装备')+'「'+r.name+'」'+(!remove&&h.id===r.master?' · 契合生效':''))
   }
@@ -7381,10 +7938,30 @@ const Gallery=(()=>{
     return loot+(gains?'<section class="exp-report">'+gains+'</section>':'')
   }
   const controls={
-    treasury:()=>vault(),inspect:readOfficer,
-    'roster-return':()=>rosterReturn?rosterReturn():heroList(),
-    'officer-back':()=>officer(officerId),
-    rehearse:b=>BattleArt.preview(s.heroes[officerId],!!+b.dataset.ultimate,()=>officer(officerId)),
+    treasury:()=>{vaultOrigin=null;vault()},inspect:readOfficer,
+    'officer-tab':b=>{
+      officer(officerId,b.dataset.tab)
+      $(`.officer-tabs [data-tab="${b.dataset.tab}"]`)?.focus({preventScroll:true})
+    },
+    'inspect-link':b=>{
+      officerHistory.push({id:officerId,tab:officerTab})
+      officer(+b.dataset.id,'dossier')
+    },
+    'inspect-relic':b=>{
+      vaultOrigin={id:officerId,tab:officerTab}
+      vault(+b.dataset.id,-1,null,0)
+    },
+    'roster-return':()=>{
+      const prev=officerHistory.pop()
+      if(prev)return officer(prev.id,prev.tab)
+      return rosterReturn?rosterReturn():heroList()
+    },
+    'officer-back':()=>{
+      const origin=vaultOrigin
+      vaultOrigin=null
+      officer(origin?.id??officerId,origin?.tab??'loadout')
+    },
+    rehearse:b=>BattleArt.preview(s.heroes[officerId],!!+b.dataset.ultimate,()=>officer(officerId,'loadout')),
     'reward-art':b=>{
       // Keep the resolved report intact. Replaying a move must never settle the fight again.
       const panel=layer.firstElementChild,scroll=$('.content').scrollTop
@@ -7395,12 +7972,13 @@ const Gallery=(()=>{
     },
     gear:b=>{
       const h=s.heroes[+b.dataset.id],slot=+b.dataset.slot
+      vaultOrigin={id:h.id,tab:'loadout'}
       vault(h.gear[slot],slot,h.id)
     },
     'treasure-filter':b=>vault(null,+b.dataset.group),treasure:pickRelic,
     'vault-return':returnVault,grant,'gear-compare':b=>compare(+b.dataset.id),
     equip:b=>changeGear(b,false),unequip:b=>changeGear(b,true),explore,
-    'find-back':()=>discoveryReturn(),'find-vault':b=>vault(+b.dataset.id),
+    'find-back':()=>discoveryReturn(),'find-vault':b=>{vaultOrigin=null;vault(+b.dataset.id)},
     'claim-loot':b=>discovery(P.relics[+b.dataset.id],()=>closeDialog())
   }
   return {controls,portrait,relicIcon,rank,inspect,discovery,searchLoot,report}
@@ -10703,7 +11281,7 @@ function traitLine(h){
 }
 const hireBlock=city=>!s.ap?'军令已尽':city.gold<1000?'本城金钱不足':''
 function card(h,city){
-  const v=P.stats(h)
+  const v=P.stats(h),bio=Biographies.get(h.id)
   const blocked=h.city<0&&hireBlock(city)
   const action=h.city>=0?btn('locate',s.cities[h.city].name,'',`data-id="${h.city}"`):
     btn('hire',blocked||'征召','red',`data-id="${h.id}" data-target="${city.id}" aria-label="${blocked||'征召'+h.name+'入驻'+city.name}" ${blocked?'disabled':''}`)
@@ -10712,27 +11290,66 @@ function card(h,city){
     return `<p>与${partners}同阵 · <strong>${b.name}</strong> ${stats(b)}</p>`
   }).join(''):''
   const trait=h.city<0?`<span class="trait">${G.personality(h).name}</span> <span class="loyalty">征召必成</span>`:traitLine(h)
-  return `<div class="row hero">${Gallery.inspect(h)}<div class="grow"><h3>${h.name} ${Gallery.rank(h)} ${trait}</h3><small>武力 ${v.war}　智力 ${v.int}　战功 ${h.xp}　体力 ${G.health(h)}</small>
+  const courtesy=bio?.courtesy?`<span class="courtesy-inline">字${Biographies.escapeHTML(bio.courtesy)}</span>`:''
+  return `<div class="row hero">${Gallery.inspect(h)}<div class="grow"><h3>${h.name} ${courtesy} ${Gallery.rank(h)} ${trait}</h3><small>武力 ${v.war}　智力 ${v.int}　战功 ${h.xp}　体力 ${G.health(h)}</small>
       <p><strong>${h.skill}</strong>　${G.skillStats(h).text}</p><small class="source">${h.source} · 拒战机会 ${G.refusalChance(h)}%</small>${links}</div>${action}</div>`
 }
-function atlas(query='',order='war'){
-  const options=`<div class="catalog-tools"><input type="search" placeholder="姓名、战法、绝技或称号" aria-label="查找姓名、战法、绝技或称号">
+function atlas(query='',order='war',factionFilter='all',provFilter='all'){
+  const options=`<div class="catalog-tools"><input type="search" placeholder="姓名、字、官职、成就、战法或称号" aria-label="查找姓名、字、官职、成就、战法或称号">
     <select aria-label="人物排序"><option value="war">武力排序</option><option value="int">智力排序</option><option value="id">名册顺序</option></select></div>`
-  show('atlas','人物志 · '+s.heroes.length+' 人',tabs('atlas')+options+'<div class="catalog"></div>',
-    hint('武将取材自《三国志》含裴注及《三国演义》。数值为游戏设定。')+btn('close','返回'),'wide')
-  const search=$('.catalog-tools input'),select=$('.catalog-tools select')
+  const factionChips=[['all','全部势力'],...F.map((f,i)=>[String(i),f.name]),['wild','在野']]
+    .map(([val,label])=>`<button type="button" class="facet-chip" data-facet-faction="${val}" aria-pressed="${factionFilter===val}">${label}</button>`).join('')
+  const provChips=[['all','全部史源'],['history','正史记载'],['mixed','史演兼采'],['romance','演义人物']]
+    .map(([val,label])=>`<button type="button" class="facet-chip" data-facet-prov="${val}" aria-pressed="${provFilter===val}">${label}</button>`).join('')
+  const facets=`<div class="catalog-facets" data-faction="${factionFilter}" data-prov="${provFilter}">
+    <div class="facet-group" role="group" aria-label="按势力筛选">${factionChips}</div>
+    <div class="facet-group" role="group" aria-label="按史源筛选">${provChips}<span class="facet-count" aria-live="polite"></span></div>
+  </div>`
+  show('atlas','人物志 · '+s.heroes.length+' 人',tabs('atlas')+options+facets+'<div class="catalog"></div>',
+    hint('武将取材自《三国志》含裴注及《三国演义》，点击头像展开完整列传。')+btn('close','返回'),'wide')
+  const search=$('.catalog-tools input'),select=$('.catalog-tools select'),facetBar=$('.catalog-facets'),countEl=$('.facet-count')
   search.value=query;select.value=order
+  let curFaction=factionFilter,curProv=provFilter
   const draw=()=>{
     const text=search.value.trim(),key=select.value
-    const rows=s.heroes.filter(h=>[h.name,h.skill,P.ultimate(h),P.title(h)].some(str=>str.includes(text))).map(h=>({h,v:P.stats(h)}))
+    facetBar.dataset.faction=curFaction
+    facetBar.dataset.prov=curProv
+    const rows=s.heroes.filter(h=>{
+      const bio=Biographies.get(h.id)
+      if(curFaction==='wild'){if(h.owner>=0)return false}
+      else if(curFaction!=='all'&&String(h.owner)!==curFaction)return false
+      if(curProv!=='all'&&bio?.provenance!==curProv)return false
+      if(!text)return true
+      return [h.name,h.skill,P.ultimate(h),P.title(h),h.source,...Biographies.searchTokens(bio)].some(str=>str.includes(text))
+    }).map(h=>({h,v:P.stats(h),bio:Biographies.get(h.id)}))
     rows.sort((a,b)=>key==='id'?a.h.id-b.h.id:b.v[key]-a.v[key]||a.h.id-b.h.id)
-    $('.catalog').innerHTML=rows.map(({h,v})=>`<div class="row hero">${Gallery.inspect(h)}
-      <div class="grow"><h3>${h.name} ${Gallery.rank(h)} ${traitLine(h)}</h3>
+    countEl.textContent=`显示 ${rows.length} / ${s.heroes.length} 人`
+    $('.catalog').innerHTML=rows.map(({h,v,bio})=>{
+      const esc=Biographies.escapeHTML,prov=Biographies.provenanceInfo(bio?.provenance)
+      const courtesy=bio?.courtesy?`<span class="courtesy-inline">字${esc(bio.courtesy)}</span>`:''
+      const office=Biographies.officeText(bio)
+      return `<div class="row hero atlas-card">${Gallery.inspect(h)}
+      <div class="grow"><h3>${esc(h.name)} ${courtesy} ${Gallery.rank(h)} <span class="prov-badge prov-${prov.key}">${esc(prov.short)}</span> ${traitLine(h)}</h3>
+        ${office?`<small class="atlas-office">${esc(office)}</small>`:''}
         <small>武力 <b>${v.war}</b>　智力 <b>${v.int}</b>　体力 ${G.health(h)}</small>
-        <p><strong>${h.skill}</strong>　${G.skillStats(h).text}</p><small class="source">${h.source} · 拒战机会 ${G.refusalChance(h)}%</small>
-      </div>${h.owner>=0?seal(h.owner):'<small>在野</small>'}</div>`).join('')||hint('未找到匹配的武将。')
+        <p><strong>${esc(h.skill)}</strong>　${esc(G.skillStats(h).text)}</p><small class="source">${esc(h.source)} · 拒战机会 ${G.refusalChance(h)}%</small>
+      </div>${h.owner>=0?seal(h.owner):'<small>在野</small>'}</div>`
+    }).join('')||hint('未找到匹配的武将。')
     $('.content').scrollTop=0
   }
+  facetBar.addEventListener('click',e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    if(b.dataset.facetFaction!==undefined){
+      curFaction=b.dataset.facetFaction
+      facetBar.querySelectorAll('[data-facet-faction]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.facetFaction===curFaction)))
+      draw()
+    }else if(b.dataset.facetProv!==undefined){
+      curProv=b.dataset.facetProv
+      facetBar.querySelectorAll('[data-facet-prov]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.facetProv===curProv)))
+      draw()
+    }
+  })
   search.oninput=draw;select.onchange=draw;draw()
 }
 function heroList(local=false){
@@ -10835,12 +11452,12 @@ function dispatchDialog(){
       hint('接受后双方互不攻伐，可相邀合攻。超出容量的盟礼会留待有余量时入库。拒绝则原数退回。'),
       btn('decline-dispatch','婉拒')+btn('accept-dispatch','接受盟约','red'),'',true)
   }else{
-    const aid=G.support(s,a.owner,to),target=s.cities[to]
+    const aid=G.support(s,a.owner,to),target=s.cities[to],fee=G.reward(aid)
     show('dispatch','盟友邀战',sealPair(a.owner,s.player)+
       `<h3>${lord}自${a.name}起兵 ${fmt(n)}，邀我合攻${target.name}</h3>
       <p>敌军 ${fmt(target.army)} · 城防 ${target.wall}</p>
-      <p>我方由${s.cities[aid.from].name}派出 <b>${fmt(aid.n)}</b> 人，消耗 ${fmt(G.cost(aid.n))} 粮。</p>`+
-      hint(`此战由${lord}指挥，自动结算。胜后城归盟友，我方获得 ${fmt(G.reward(target))} 金。援军按比例分担伤亡，余部返回原城。`),
+      <p>我方由${s.cities[aid.from].name}派出 <b>${fmt(aid.n)}</b> 人，消耗 ${fmt(G.cost(aid.n))} 粮；${a.name}战前支付酬金 <b>${fmt(fee)}</b> 金。</p>`+
+      hint(`此战由${lord}指挥，自动结算。无论胜负，酬金均于出征前入我方${s.cities[aid.from].name}（超容记入待入库）。胜后城归盟友，援军按比例分担伤亡，余部返回原城。`),
       btn('decline-dispatch','谢绝')+btn('accept-dispatch','派出援军','red'),'',true)
   }
 }
@@ -10879,7 +11496,7 @@ function help(){
   <h3>绝技演武</h3><p>5 级和 15 级领悟天赋，10 级习得绝技，20 级获得专属称号和金焰披风。实战点金色按钮施放绝技，每人每战一次，与普通战法共用冷却。列传里可以免费预览所有招式。「跳过」只结束特写，战法照常生效。齿轮中可关闭自动特写。</p>
   <h3>群雄动向与难度</h3><p>玩家与电脑遵守同一套经济与缺粮规则，中立城不会凭空无限涨兵。开局可选简单、中等、困难三档电脑智能：中等起电脑会后方调兵补防并在战中下达突击/固守；困难档电脑多线经略、用计更快，且需智力 85 以上军师方可侦破战前敌阵，同时前六月渐进施压避免开局车轮必败。</p>
   <h3>缔结盟约</h3><p>在「势力 → 结盟外交」选择君主、送礼城和盟期。可结盟六个月、一年或两年，双方各限一位盟友，盟期内互不进攻。盟礼为 3,000 金、6,000 粮和 5,000 人，拒绝则全部退回，下月可再请求。超出容量的礼金和物资会在有余量时入库。</p>
-  <h3>盟军合攻</h3><p>出征时可邀请与目标城相邻的盟军，电脑有 85% 的概率应邀。援军由一座邻城派出，最多动用四成守军，上限 5,000 人，至少 500 人，自备军粮。双方按兵力分摊伤亡，援军余部归营。破城后城池归发起方，先从新城库金取三分之一付给援军，舍去零头，最多 1,000 金，再结算赏金。撤军或战败不付酬金。</p>
+  <h3>盟军合攻</h3><p>出征时可邀请与目标城相邻的盟军，电脑有 85% 的概率应邀。援军由一座邻城派出，最多动用四成守军，上限 5,000 人，至少 500 人，自备军粮。双方按兵力分摊伤亡，援军余部归营。应邀出兵时，发起城须在出征前按援军兵力支付酬金（每百人 50 金，最多 5,000 金），无论胜负均不退还；若盟友婉拒则不扣酬金。破城后城池归发起方。</p>
   <h3>治理城池</h3><p>每项城务、开工、征兵、调兵或出征消耗 1 道军令。每月基础 4 道，每 2 名在职武将再加 1 道，最多 10 道，下月刷新，不能累积。粮草耗尽会损失兵力和士气。「势力 → 城务总览」可查看各城收支和工期。</p>
   <h3>任命与施政</h3><p>点「内政 → 任命」可更换主政官，默认按智力择贤。营造加快施工，治粟增粮，理财增税，抚民增加人口，军需节省军粮。武力最高者兼任督军。重农、通商、安民各有取舍，施政前先看月增试算。任命和施政免费，每城每月最多改变一次政策。</p>
   <h3>建设城池</h3><p>每城同时修一项工程。水渠增粮防洪，义仓节粮防蝗，商行增税，民居安置百姓，军械坊增兵修城。学宫让驻将每月获得经验，并为本城出战的军师每级增加 7 点初始谋略。农田与市集升级可扩地，州城起能建二级建筑。工程和建筑随城保留，城池易主后需重新施政。</p>
@@ -10965,12 +11582,14 @@ function aidPanel(d){
   }
   const p=G.ally(s)
   if(p===null)return ''
-  const target=s.cities[d.to],aid=G.support(s,s.player,d.to)
+  const a=s.cities[d.from],target=s.cities[d.to],aid=G.support(s,s.player,d.to)
   if(!aid)return hint(F[p].lord+(G.adj(d.to).some(i=>s.cities[i].owner===p)?'的邻城兵粮不足，无法出援。':'没有城池与'+target.name+'相邻，无法合攻。'))
+  const fee=G.reward(aid),affordable=a.gold>=fee
+  if(!affordable&&d.invite)d.invite=false
   return `<div class="allied-force">${seal(p)}<div><h3>${F[p].lord} · ${s.cities[aid.from].name}可援 ${fmt(aid.n)} 人</h3>
-    <p>应邀率 ${G.aidChance}% · 破城酬金 ${fmt(G.reward(target))}，由${target.name}支付</p>
-    <small>盟军分担伤亡，余部归营。若盟友拒绝，我军将独自出征。</small></div>
-    ${btn('invite',d.invite?'取消邀请':'邀请合攻',d.invite?'sel':'green',`aria-pressed="${d.invite}"`)}</div>`
+    <p>应邀率 ${G.aidChance}% · 出兵酬金 ${fmt(fee)} 金，出征前由${a.name}支付</p>
+    <small>${affordable?'无论胜负不退酬金；若盟友婉拒，则不扣酬金且由我军独自出征。':a.name+'库金不足（需 '+fmt(fee)+' 金），暂无法邀战。'}</small></div>
+    ${btn('invite',!affordable?'金钱不足':d.invite?'取消邀请':'邀请合攻',d.invite?'sel':'green',`aria-pressed="${d.invite}" ${affordable?'':'disabled'}`)}</div>`
 }
 function updateMoralePreview(d){
   const home=s.cities[d.defense?d.to:d.from],foe=s.cities[d.defense?d.from:d.to]
@@ -11033,9 +11652,10 @@ function updateAmount(v){
     else if(gold+b.gold>b.goldCap||food+b.food>b.foodCap)err='目标城资源容量不足'
   }else if(d.n<500)err='出征至少 500 人'
   else if(a.food<G.cost(d.n))err='本城粮草不足'
-  const aid=d.invite&&G.support(s,s.player,d.to)
+  const aid=d.invite&&G.support(s,s.player,d.to),fee=aid?G.reward(aid):0
+  if(!err&&aid&&a.gold<fee)err='本城金钱不足'
   const goods=d.transfer?null:updateMoralePreview(d)
-  $('#cost').innerHTML=err||'军令 1　'+(d.transfer?'':money(goods.gold,goods.food))+(aid?'　应邀后共 '+fmt(d.n+aid.n)+' 人':'')
+  $('#cost').innerHTML=err||'军令 1　'+(d.transfer?'':money(fee+goods.gold,goods.food))+(aid?'　应邀后共 '+fmt(d.n+aid.n)+' 人':'')
   $('[data-act="go"]').disabled=!!err
 }
 function go(){
@@ -11050,7 +11670,7 @@ function go(){
   $('#toast').classList.remove('show');closeDialog(true);fighting=true;audio('gong')
   Battlefield.begin(b,s.cities[b.to].name)
   if(b.refused)toast('盟友婉拒出兵，我军独自出征')
-  if(b.aid)toast(F[b.aid.owner].lord+'派出援军 '+fmt(b.aid.n)+' 人')
+  if(b.aid)toast(F[b.aid.owner].lord+'派出援军 '+fmt(b.aid.n)+' 人'+(!b.defence&&b.aid.fee?'，已付酬金 '+fmt(b.aid.fee):''))
 }
 function surrenderReport(b){
   if(!b.surrenders.length)return ''
